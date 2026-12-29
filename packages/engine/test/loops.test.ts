@@ -47,6 +47,11 @@ describe('one loop, one name', () => {
   test('the reverse direction is a different loop', () => expect(short(find(g).loops)).toEqual(['12', '123', '13', '132', '23']));
   test.each([[['alloc-1']], [['alloc-1', 'alloc-1']], [['alloc-1', 'alloc-2', 'alloc-1']], [['alloc-1', 'nobody']], [[]]])('refuses %j without a reason', (ids) =>
     expect(proposeLoop(g, ids)).toMatchObject({ ok: false, problems: [{ code: 'NOT_AVAILABLE' }] }));
+  test('inviting blocked riders into a larger loop by hand is refused, even when they are not neighbours', () => {
+    const ids = ['alloc-1', 'alloc-2', 'alloc-3', 'alloc-4'];
+    expect(proposeLoop(caseGraph('S01'), ids).ok).toBe(true);
+    expect(proposeLoop(caseGraph('S07'), ids)).toMatchObject({ ok: false, problems: [{ code: 'NOT_AVAILABLE' }] });
+  });
   test('refuses five riders', () => { const five = graphOf(drawn([[2], [3], [4], [5], [1]])); expect(proposeLoop(five, [1, 2, 3, 4, 5].map((n) => `alloc-${n}`)).ok).toBe(false); });
 });
 

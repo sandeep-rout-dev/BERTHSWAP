@@ -37,6 +37,8 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-22 | The repository stays in OneDrive | Moving was offered; the user approved without asking for it |
 | D-23 | A direct invitation that fails says only "not available" | A reason could reveal a block or private wishes |
 | D-24 | Riders with no request are never matched, even if a swap looks harmless | Willingness is never assumed |
+| D-25 | Loop limits apply per group and are shared between riders | A single limit let the first few riders use all the space |
+| D-26 | No time limit by default | The same input must give the same answer |
 
 ## Open
 

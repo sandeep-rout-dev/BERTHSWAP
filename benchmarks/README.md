@@ -2,6 +2,10 @@
 
 `npm run bench` writes [phase2.csv](phase2.csv): four methods, 36 settings, 30 seeds each. Run it with nothing else busy.
 
+`npm run bench:loops` writes [phase3.csv](phase3.csv): loops found, 48 settings, 30 seeds each. `reach` columns count riders who appear in at least one loop, which is not how many can be served together. Its `ms` covers only the loop search. Twenty loops per seed go to the checker.
+
+For `phase2.csv`:
+
 - **All riders and wishes are invented.** "Improved" means a simulated preference, not a satisfied person.
 - It counts proposals. Nobody has declined yet; that comes in Phase 7.
 - Mixed journeys use one spare coach at 72 riders and above, so everyone fits. Do not compare them directly with full journeys.

@@ -20,4 +20,4 @@
 7. **Cost.** Nothing paid.
 8. **Known limits.** Two-person swaps only, same coach, identical whole journeys. None of the methods is the best possible; Phase 4 measures how far off they are. D01 is proved up to the proposal; consent and commit are Phase 7. When journeys vary, far fewer riders match. Half the simulated riders have a second choice, so these figures cannot be compared with the Phase 0 probe.
 9. **Next.** Phase 3: three- and four-way loops.
-10. **Approval.** Waiting for the user.
+10. **Approval.** Approved by the user on 30 December 2026.

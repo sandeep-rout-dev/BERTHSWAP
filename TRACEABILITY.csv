@@ -55,7 +55,7 @@ F053,J06,Party-ordered goals; worst separation per leg; locked pairs,R2,6,Reques
 F054,J06,Indivisible package of several cycles,R2,"6,7",Requests,D06,All or nothing in one transaction,not started,none yet
 F055,J07.1,"Proposal room: presets first, optional text, original with translation",R2,"7,9",Requests,SAFE-01,Mutual opt-in enforced,not started,none yet
 F056,J07.1,"Block links, contact details and solicitation; mute, report, block",R2,"7,9",Requests,SAFE-01,Corpus test,not started,none yet
-F057,J07.1,Block stops group and indirect cycle matching without revealing it,R1,"3,7",Help,D11,Error text identical to no match,not started,none yet
+F057,J07.1,Block stops group and indirect cycle matching without revealing it,R1,"3,7",Help,D11,Error text identical to no match,partly done,loops.test.ts; groups are phase 6
 F058,J07.2,"Private group room, notes, polls, reminders",R2,9,Requests,SAFE-03,Invite only,not started,none yet
 F059,J07.2,Lost-property report to simulated support,R2,"9,10",Help,COMP-06,Not visible to passengers,not started,none yet
 F060,J07.2,General-coach note is unverified and never inventory,R2,9,Requests,COMP-04,Creates no edge,not started,none yet
@@ -94,10 +94,10 @@ F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10
 F093,A5.data,"Three separate records: allocation, assignment, observations",R1,"1,7",n/a,D12,No shared writes,partly done,timeline.test.ts; observations are a type only
 F094,A5.data,Unknown resource mapping freezes plans,R1,"1,7",Staff,D09,Rename without mapping freezes,partly done,eligibility.test.ts; plans are phase 7
 F095,A5.elig,Fail-closed eligibility gates,R1,2,n/a,D14,Missing hard value gives no edge,done in phase 2,engine.test.ts gates
-F096,A5.elig,Pairwise contact-block screen inside every cycle,R1,3,n/a,D11,Indirect block respected,not started,none yet
+F096,A5.elig,Pairwise contact-block screen inside every cycle,R1,3,n/a,D11,Indirect block respected,done in phase 3,loops.test.ts D11 and S07
 F097,A5.elig,No involuntary loss; one strict improvement; neutral helper opt-in,R1,2,n/a,HLP-01,Property test,done in phase 2,"engine, checker tests"
-F098,A5.cand,Canonical rotation; reversal distinct; full candidate record,R1,3,n/a,CYC-01,No duplicates,not started,none yet
-F099,A5.cand,"2, 3 and 4 cycles within SCCs with truncation tracking",R2,3,n/a,"D02,CYC-02",Truncated run never says impossible,not started,none yet
+F098,A5.cand,Canonical rotation; reversal distinct; full candidate record,R1,3,n/a,CYC-01,No duplicates,done in phase 3,loops.test.ts; candidateOf
+F099,A5.cand,"2, 3 and 4 cycles within SCCs with truncation tracking",R2,3,n/a,"D02,CYC-02",Truncated run never says impossible,done in phase 3,loops.test.ts limits
 F100,A5.sel,At most one plan per actor and per resource-leg,R1,4,n/a,"D07,INV-P1",Oracle comparison,not started,none yet
 F101,A5.sel,Independent replay of the full timeline,R1,"2,5",n/a,INV-P2,Separate code from graph builder,partly done,packages/checker; unequal journeys are phase 5
 F102,A5.obj,Objective v1 lexicographic with recorded seed,R1,"4,6",n/a,"D03,OBJ-01","Vectors compared, never summed",not started,none yet
@@ -128,7 +128,7 @@ F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Dem
 F127,A7,Expected labelled apart from actual,R1,12,Demo,DEMO-02,Both columns visible,not started,none yet
 F128,A7,"Side-by-side D02, D03, D04, D08",R2,12,Demo,DEMO-03,All four play,not started,none yet
 F129,D01,Direct pair commits together,R1,"2,7",Requests,D01,Exactly two assignments change,partly done,proposal proved; commit is phase 7
-F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",not started,none yet
+F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",partly done,loop found; decline is phase 7
 F131,D03,Global choice beats pair-first,R2,4,Requests,D03,2 versus 4,not started,none yet
 F132,D04,Unequal interval rejected; lab return protects C,Lab,5,Journey,D04,R1 rejects,not started,none yet
 F133,D05,"Touching legs legal, overlap refused",R1,"1,5",n/a,D05,Fails before optimisation,partly done,"interval, timeline tests; phase 5 to come"
@@ -137,7 +137,7 @@ F135,D07,Races for the same actor and leg,R1,7,Requests,D07,At most one commit i
 F136,D08,Offline accept of replaced version,R1,8,Requests,D08,New decision required,not started,none yet
 F137,D09,Late chart change or revocation,R1,7,Staff,D09,No stale commit,not started,none yet
 F138,D10,Adjacent dates and repeated station,R1,1,Journey,D10,No cross-run contact,done in phase 1,route.test.ts
-F139,D11,Blocked rider in indirect cycle,R1,"3,7",Help,D11,Nothing revealed,not started,none yet
+F139,D11,Blocked rider in indirect cycle,R1,"3,7",Help,D11,Nothing revealed,partly done,loops.test.ts; service response is phase 7
 F140,D12,Physical handover fails after commit,R1,"7,10",Requests,D12,"DISPUTED, no reversal",not started,none yet
 F141,D13,Delayed duplicate watch alert,R1,"7,9",Inbox,D13,"One item, no revival",not started,none yet
 F142,D14,Unsupported or malformed input,R1,"1,9",Journey,D14,No invented eligibility,partly done,"eligibility, chart, cases tests; no screen yet"
@@ -168,7 +168,7 @@ F166,B6.1,Fairness audit without sensitive attributes,R2,"6,11",Staff,FAIR-01,Re
 F167,B6.1,No repeated targeting,R1,7,Requests,G7-01,Invitation cap holds,not started,none yet
 F168,B7.1,Preference graph with edge metadata,R1,2,n/a,CYC-01,No edge if hard rule fails,done in phase 2,graph.ts; engine.test.ts
 F169,B7.2,Four baselines,R1,2,n/a,BEN-03,"No swap, FCFS, greedy, preference ranked",done in phase 2,engine.test.ts; benchmarks/phase2.csv
-F170,B7.3,SCC pruning and bounded enumeration with documented complexity,R2,3,n/a,CYC-02,Growth published,not started,none yet
+F170,B7.3,SCC pruning and bounded enumeration with documented complexity,R2,3,n/a,CYC-02,Growth published,done in phase 3,loops.test.ts; ALGORITHM_DESIGN.md; benchmarks/phase3.csv
 F171,B7.4,"Exact small solver, heuristic large solver, bounds and gap",R2,4,n/a,ORA-01,Zero invalid results,not started,none yet
 F172,B7.5,Segment-aware optimisation,R2,5,n/a,"D04,D05",General timeline proof tests,not started,none yet
 F173,B7.6,Group consolidation (A5/J06 indivisible package governs),R2,6,Requests,D06,See DECISIONS D-07,not started,none yet
@@ -190,8 +190,8 @@ F188,B12,Fourteen scenario types,R2,"1,11",n/a,SIM-03,Named manifest each,partly
 F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05,DECISIONS.md,phase 0 approved,Phase 0 package
 F190,B14,"Typed schemas, migrations, audit fields",R1,7,n/a,AUD-01,All nine audit fields stored,not started,none yet
 F191,B14,"Never expose PNR, phone, name, birth date, access details, credentials",All,"7,11",n/a,PRIV-02,Response scan,not started,none yet
-F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,partly done,"intervals, layouts, compatibility, scoring"
-F193,B15.2,Twelve property-based invariants,R1,2-7,n/a,INV-P1..P12,Zero violations,partly done,INV-P1 to P7 for pairs
+F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,partly done,"intervals, layouts, compatibility, scoring, cycles"
+F193,B15.2,Twelve property-based invariants,R1,2-7,n/a,INV-P1..P12,Zero violations,partly done,INV-P1 to P7 for loops of up to four
 F194,B15.3,Fuzz and adversarial tests,R2,11,n/a,FUZZ-01,Twelve listed inputs,not started,none yet
 F195,B15.4,Solver as test oracle only,R2,4,n/a,ORA-01,Outside shipping path,not started,none yet
 F196,B16,"Eight comparisons, metrics and p50/p95/p99",R2,11,n/a,BEN-01,Scripts reproduce tables,not started,none yet
