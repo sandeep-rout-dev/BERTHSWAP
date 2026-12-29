@@ -35,6 +35,6 @@ Easy pairs · three-way only · four-way only · none feasible · overlapping jo
 | COMP | Journey companion | LAY | Coach templates |
 | API, STM, OUT, ERR, VER | Service contract | OPS | Staff tools |
 | ORA, BEN, FUZZ, CYC, OBJ, DEC | Engine quality | ACC, UI | Accessibility, layout |
-| G, INN, FAIR | Experiments | DEMO, DOC, DOD, GATE, VETO | Release evidence |
+| G, INN, FAIR | Experiments | DEMO, DOC, DOD, GATE, ORIG, VETO | Release evidence |
 
 [TRACEABILITY.csv](TRACEABILITY.csv) says what each test must show.

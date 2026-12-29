@@ -221,5 +221,5 @@ F219,INN-7,Night-only and day-only preferences,Lab,5,Find,INN-B5,Return moves va
 F220,A1,Passenger website installable as a PWA; install never forced,R1,9,All,UI-05,Installs from a browser and works without installing,not started,none yet
 F221,J05,"Handover needs no background GPS or camera, and never asks a rider to show a ticket to a stranger",R1,9,Journey,SAFE-08,Handover completes with location and camera denied; copy never asks for a ticket,not started,none yet
 F222,G9,Printable personal summary with expiry and no credential,R1,9,Journey,G9-02,Printout shows its expiry and cannot authorize a change,not started,none yet
-F223,A2,Interface and code designed independently of competitors,All,0-12,n/a,DOC-08,No competitor code or assets in the repository; checked at each gate,not started,none yet
+F223,A2,Interface and code designed independently of competitors,All,0-12,n/a,ORIG-01,No competitor code or assets in the repository; checked at each gate,not started,none yet
 F224,B14,Service health check,R1,7,n/a,API-20,Reports service and database state without private data,not started,none yet
