@@ -28,4 +28,4 @@
    - One clash still refuses the whole train's chart. That is the safe choice for now.
    - Walking distance between coaches is counted in coaches only.
 10. **Next.** Phase 6: family groups, wider preferences and explanations.
-11. **Approval.** Waiting for the user.
+11. **Approval.** Approved by the user on 30 December 2026.

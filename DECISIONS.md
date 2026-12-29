@@ -44,6 +44,9 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-29 | Decision certificates hold the whole made-up chart | Evaluators need it; passengers must never receive one |
 | D-30 | Part-journey swaps stay a lab experiment | They need everyone to go back on time, and help little unless nearly all agree |
 | D-31 | A swap uses the longest shared stretch, not a shorter one | Fewer changes for the same people; shorter options could be studied later |
+| D-32 | Joining a party is always a clear choice, never assumed from a shared booking | Members are held back from ordinary swaps, which usually helps fewer people |
+| D-33 | A near miss needs at least three possible berths before anything is said | Fewer could point at one person |
+| D-34 | Saving scarce options (G2) is studied in Phase 11 | It only makes sense when riders arrive over time |
 
 ## Open
 

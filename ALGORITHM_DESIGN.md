@@ -43,12 +43,14 @@ These are for comparison. Each always finds at least half as many swaps as the b
 
 Loops overlap, so each rider can use only one. Goals, in strict order:
 
-1. more riders improved;
-2. more total gain;
-3. fewer extra changes of berth, including going back;
-4. a seeded order for exact ties, recorded in the result.
+1. more riders improved, counting every member of a party that is brought closer;
+2. more parties brought closer;
+3. more total gain;
+4. fewer extra changes of berth, including going back;
+5. for exact ties, longer waits and shorter walks (without parties) or closer parties (with them);
+6. a seeded order, recorded in the result.
 
-Complete group goals, walking and waiting time join this list in Phase 6. Until then they are not counted.
+The proof covers goals 1 to 4. Goal 5 is applied afterwards, within a small budget, and can never change them.
 
 **Step 1: a ceiling.** Forget the limit of four and ask for the best exchange with loops of any length. That is a classic assignment problem, solved exactly by the Hungarian method. No set of short loops can beat it.
 
@@ -96,6 +98,24 @@ Gain is reduced to the share of the journey covered, rounded down, but never bel
 **Ceiling.** It uses the stretch each pair shares, which is never shorter than what a larger loop shares. It may be too high, never too low.
 
 **Other coaches (lab, off).** Same class, and no more coaches away than the rider accepted.
+
+## Parties
+
+A party's members never take part in ordinary swaps. They move only in a **package**: one to three loops, decided together, committed together. Each party gets at most one package per round. A package is allowed when:
+
+- nobody is blocked from anybody else in it, across all its loops;
+- the two members furthest apart end up no further apart, and the party meets at least as good a goal on its own list as before;
+- locked pairs share a bay afterwards;
+- an all-or-none party has every member moving;
+- a member who gains nothing personally agreed to move for the party, **and** the package really brings it closer. Otherwise it must be a single loop with ordinary personal gains.
+
+This replaces the specification's sequence of steps (B7.6) with an indivisible package (J06), so nobody can be stranded halfway. See D-07.
+
+Packages and ordinary loops then compete in the same exact search. A party takes one extra slot, which is how "at most one package" is enforced.
+
+**Limits.** Every combination is tried when that takes at most 60,000 steps per party. Beyond that, only promising combinations are tried, bay by bay, and the result is never called proved.
+
+**Ceiling.** Each member of a party that could still be brought closer counts as improved. That is often too high, and no price proof is given, so certificates with parties say NEEDS_SEARCH.
 
 ## Decision certificate
 

@@ -8,6 +8,8 @@
 
 `npm run bench:journeys` writes [phase5.csv](phase5.csv): riders with different journeys. `part_30` and `part_100` are the share of riders who agree to part-journey swaps. The `careless` columns count what goes wrong when overlapping riders swap and keep the new berth to the end, judged one swap at a time.
 
+`npm run bench:groups` writes [phase6.csv](phase6.csv): the same trains with families respected and with everyone treated alone. `could_be_closer` counts parties with some package on its own; several may need the same berths. The `gap` columns are the largest difference in share helped between wishes, over all 30 seeds; 0.00 can mean only one group was large enough to show.
+
 For `phase2.csv`:
 
 - **All riders and wishes are invented.** "Improved" means a simulated preference, not a satisfied person.

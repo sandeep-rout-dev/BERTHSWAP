@@ -1,11 +1,11 @@
 # Architecture
 
-What exists after Phase 5. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
+What exists after Phase 6. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
 
 | Package | Job | Depends on |
 |---|---|---|
 | `packages/domain` | The rules: routes, runs, journeys, layouts, charts, berth timelines, eligibility | Nothing |
-| `packages/engine` | Decides who could swap, finds loops and chooses the best set | `domain` |
+| `packages/engine` | Decides who could swap, finds loops, forms family packages, chooses the best set and explains it | `domain` |
 | `packages/checker` | Second opinion on proposals and saved decisions; shares no matching code | Types and layouts from `domain` |
 | `packages/simulator` | Made-up worlds, requests, mock bookings, written cases | `domain` |
 | `packages/lab` | Command line and benchmark | All of the above |

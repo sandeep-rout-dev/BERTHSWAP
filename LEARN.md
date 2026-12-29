@@ -20,6 +20,8 @@
 
 **Pareto improvement.** At least one person is better off and nobody is worse off.
 
+**Package.** Several exchanges tied together so that all happen or none do. A family of three may need two swaps to sit together; doing only one could leave them worse off.
+
 **Optimality gap.** The distance between our answer and the proven best, or a proven ceiling.
 
 **Atomic commit and idempotency.** Atomic: every berth change in a plan is saved together, or none is. Idempotent: pressing Accept twice on a bad connection counts once.

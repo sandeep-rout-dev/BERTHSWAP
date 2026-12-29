@@ -25,8 +25,8 @@ F023,J02,Ticket seat shown apart from agreed demo seat,R1,9,Journey,D01,Both vis
 F024,J02,"Station timeline, next change, return obligation, last update",R1,"5,9",Journey,D04,Matches ledger by leg,partly done,itineraryOf; screen is phase 9
 F025,J02,Berth calculator from layout template; unknown orientation stays unknown,R1,"1,9",Journey,LAY-01,All 72 numbers map correctly,partly done,layout.test.ts; no screen yet
 F026,J02,"Keyboard rows, zoom, labels; no manifest",R1,9,Journey,"D16,PRIV-01",No stranger data in responses,not started,none yet
-F027,J03.1,"Quick mode and Smart mode with required, preferred, irrelevant",R1,"6,9",Find,PREF-01,Plain-language preview equals stored request,not started,none yet
-F028,J03.1,Personal reasons stay private,R1,"6,7",Find,PRIV-03,Never returned to others,not started,none yet
+F027,J03.1,"Quick mode and Smart mode with required, preferred, irrelevant",R1,"6,9",Find,PREF-01,Plain-language preview equals stored request,partly done,preferences.test.ts; screen is phase 9
+F028,J03.1,Personal reasons stay private,R1,"6,7",Find,PRIV-03,Never returned to others,partly done,preferences.test.ts; storage is phase 7
 F029,J03.2,Direct invitation by single-use expiring code,R1,"7,9",Find,INV-01,Second redemption fails,not started,none yet
 F030,J03.2,Restricted board and automatic private matching share one validator,R1,"2,7,9",Find,"D01,D11",Same result by all three routes,partly done,proposePair; routes are phase 7
 F031,J03.3,"Filters, sort and stable pagination",R1,"7,9",Find,PAGE-01,No skip or repeat while data changes,not started,none yet
@@ -35,8 +35,8 @@ F033,J03.4,"Draft, publish, pause, resume, edit, duplicate, withdraw, archive",R
 F034,J03.4,One active intent per allocation interval; edits retire plans,R1,7,Find,"D08,REQ-02",Two tabs cannot double-post,not started,none yet
 F035,J03.5,Watches with expiry and deduplicated alerts,R1,"7,9",Inbox,D13,At most one inbox item,not started,none yet
 F036,J03.5,"Quiet hours, digest, mute, read, delete, clear, unsubscribe",R1,9,Inbox,D13,Deleting an alert leaves consent alone,not started,none yet
-F037,J03.6,Five distinct empty states with next actions,R1,9,Find,D15,Each reachable by fixture,not started,none yet
-F038,J04,Compare keeping seat with up to three alternatives,R1,"6,9",Requests,CMP-01,"Shows before, after, moves, expiry, policy",not started,none yet
+F037,J03.6,Five distinct empty states with next actions,R1,9,Find,D15,Each reachable by fixture,partly done,choicesFor and compilePreferences reasons; screens are phase 9
+F038,J04,Compare keeping seat with up to three alternatives,R1,"6,9",Requests,CMP-01,"Shows before, after, moves, expiry, policy",partly done,explain.test.ts; screen is phase 9
 F039,J04,Readable list equivalent for cycle diagram,R2,9,Requests,"D02,D16",Same facts without picture,not started,none yet
 F040,J04,State whether search was exhaustive,R1,"4,9",Requests,D15,Capped run says best found,partly done,result says so; screen is phase 9
 F041,J04,"Explicit accept, keep, decide later; no default or penalty",R1,"7,9",Requests,D02,Holdout never identified,not started,none yet
@@ -48,14 +48,14 @@ F046,J05,Short-lived handover phrase or accessible code,R1,"7,9",Requests,RDY-02
 F047,J05,"Handover card with moved, not moved, help and discreet exit",R1,9,Requests,D12,Only on fresh authorized read,not started,none yet
 F048,J05,Missing report is unknown; incident path; no auto-reversal,R1,"7,10",Requests,D12,DISPUTED shown,not started,none yet
 F049,J05,Close session and expire links on arrival,R1,"7,9",Journey,LIFE-01,Fake clock test,not started,none yet
-F050,J06,Private party by invitation across mock bookings,R2,"6,7,9",Requests,INV-01,Membership is not swap consent,not started,none yet
-F051,J06,Dependants stay with guardian; unverified excluded,R2,"6,7",Requests,D14,Never matched alone,not started,none yet
+F050,J06,Private party by invitation across mock bookings,R2,"6,7,9",Requests,INV-01,Membership is not swap consent,partly done,party rules; invitations are phase 7
+F051,J06,Dependants stay with guardian; unverified excluded,R2,"6,7",Requests,D14,Never matched alone,partly done,dependants excluded; guardian process is phase 7
 F052,J06,Private poll; votes are not consent,R2,9,Requests,SAFE-03,Votes change no plan state,not started,none yet
-F053,J06,Party-ordered goals; worst separation per leg; locked pairs,R2,6,Requests,"D06,G5-01",Worst-member value shown,not started,none yet
-F054,J06,Indivisible package of several cycles,R2,"6,7",Requests,D06,All or nothing in one transaction,not started,none yet
+F053,J06,Party-ordered goals; worst separation per leg; locked pairs,R2,6,Requests,"D06,G5-01",Worst-member value shown,done in phase 6,groups.test.ts
+F054,J06,Indivisible package of several cycles,R2,"6,7",Requests,D06,All or nothing in one transaction,partly done,"groups, checker party tests; one transaction is phase 7"
 F055,J07.1,"Proposal room: presets first, optional text, original with translation",R2,"7,9",Requests,SAFE-01,Mutual opt-in enforced,not started,none yet
 F056,J07.1,"Block links, contact details and solicitation; mute, report, block",R2,"7,9",Requests,SAFE-01,Corpus test,not started,none yet
-F057,J07.1,Block stops group and indirect cycle matching without revealing it,R1,"3,7",Help,D11,Error text identical to no match,partly done,loops.test.ts; groups are phase 6
+F057,J07.1,Block stops group and indirect cycle matching without revealing it,R1,"3,7",Help,D11,Error text identical to no match,partly done,"loops, groups tests; service response is phase 7"
 F058,J07.2,"Private group room, notes, polls, reminders",R2,9,Requests,SAFE-03,Invite only,not started,none yet
 F059,J07.2,Lost-property report to simulated support,R2,"9,10",Help,COMP-06,Not visible to passengers,not started,none yet
 F060,J07.2,General-coach note is unverified and never inventory,R2,9,Requests,COMP-04,Creates no edge,not started,none yet
@@ -80,14 +80,14 @@ F078,J08,"Approve exact version, reject by template, suggest revision",R1,10,Sta
 F079,J08,Pause new matches; freeze affected run; safe resume,R1,"7,10",Staff,OPS-04,Tickets and reports still open,not started,none yet
 F080,J08,"Case number, appeal, redacted export, auditable closure",R1,10,Staff,OPS-05,Export has no identity data,not started,none yet
 F081,A4,"Each research bet has a comparison, a counterexample and a keep-or-drop result",Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,phase 0 approved,Phase 0 package
-F082,G1,Private near-miss explanation,Lab,6,Find,G1-01,Beats generic empty result without leaking,not started,none yet
-F083,G2,Preserve scarce options as tie-break,Lab,6,n/a,G2-01,Includes a throughput-loss case,not started,none yet
+F082,G1,Private near-miss explanation,Lab,6,Find,G1-01,Beats generic empty result without leaking,done in phase 6,explain.test.ts G1; repeated-query limits are phase 7
+F083,G2,Preserve scarce options as tie-break,Lab,6,n/a,G2-01,Includes a throughput-loss case,not started,moved to phase 11: needs riders arriving over time
 F084,G3,Private backup after decline,Lab,7,n/a,G3-01,Zero stale consents,not started,none yet
 F085,G4,Return plan for partial overlap,Lab,5,Journey,"D04,G4-01",Rejects missing return,done in phase 5,lab.test.ts; benchmarks/phase5.csv
-F086,G5,Worst-member group optimisation,R2,6,Requests,G5-01,Beats average-only on asymmetric groups,not started,none yet
+F086,G5,Worst-member group optimisation,R2,6,Requests,G5-01,Beats average-only on asymmetric groups,done in phase 6,groups.test.ts G5; benchmarks/phase6.csv
 F087,G6,Disruption rehearsal,Lab,11,Staff,G6-01,No invented probability,not started,none yet
 F088,G7,Quiet participation,R1,"7,9",Requests,G7-01,Opt-out holds on second device,not started,none yet
-F089,G8,Explain optimizer decision,R2,"6,10",Staff,G8-01,Agrees with enumeration,not started,none yet
+F089,G8,Explain optimizer decision,R2,"6,10",Staff,G8-01,Agrees with enumeration,partly done,explain.test.ts G8; staff screen is phase 10
 F090,G9,Shared-device journey,R1,9,All,G9-01,Back button reveals nothing,not started,none yet
 F091,G10,Learn when waiting helps,Lab,11,n/a,G10-01,Sparse and dense results reported,not started,none yet
 F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10",Repeated station resolved,done in phase 1,"route, timeline tests"
@@ -100,7 +100,7 @@ F098,A5.cand,Canonical rotation; reversal distinct; full candidate record,R1,3,n
 F099,A5.cand,"2, 3 and 4 cycles within SCCs with truncation tracking",R2,3,n/a,"D02,CYC-02",Truncated run never says impossible,done in phase 3,loops.test.ts limits
 F100,A5.sel,At most one plan per actor and per resource-leg,R1,4,n/a,"D07,INV-P1",Oracle comparison,done in phase 4,"best, pack tests; checker"
 F101,A5.sel,Independent replay of the full timeline,R1,"2,5",n/a,INV-P2,Separate code from graph builder,done in phase 5,packages/checker; checker.test.ts
-F102,A5.obj,Objective v1 lexicographic with recorded seed,R1,"4,6",n/a,"D03,OBJ-01","Vectors compared, never summed",partly done,"people, gain, moves, seed; groups, walking and wait are phase 6"
+F102,A5.obj,Objective v1 lexicographic with recorded seed,R1,"4,6",n/a,"D03,OBJ-01","Vectors compared, never summed",done in phase 6,"best.test.ts; people, groups, gain, changes, then waiting, walking and seed"
 F103,A5.impl,"Deterministic greedy warm start, bounded improvement, exact search",R1,4,n/a,"D03,ORA-01",Exact optimum on small cases,done in phase 4,pack.ts; pack.test.ts
 F104,A5.impl,Component split only when independence is proved,R2,4,n/a,DEC-01,Whole equals sum on random cases,done in phase 4,"best.test.ts two coaches, two bookings"
 F105,A5.impl,Timeout returns validated incumbent and status,R1,4,n/a,D15,Forced timeout test,done in phase 4,best.test.ts budget tests
@@ -132,7 +132,7 @@ F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",par
 F131,D03,Global choice beats pair-first,R2,4,Requests,D03,2 versus 4,done in phase 4,best.test.ts; npm run case -- D03
 F132,D04,Unequal interval rejected; lab return protects C,Lab,5,Journey,D04,R1 rejects,done in phase 5,lab.test.ts; npm run case -- D04
 F133,D05,"Touching legs legal, overlap refused",R1,"1,5",n/a,D05,Fails before optimisation,done in phase 5,"interval, timeline, journey tests"
-F134,D06,Locked group bundle,R2,"6,7",Requests,D06,Both or neither,not started,none yet
+F134,D06,Locked group bundle,R2,"6,7",Requests,D06,Both or neither,partly done,D06 proposal proved; commit is phase 7
 F135,D07,Races for the same actor and leg,R1,7,Requests,D07,At most one commit in all orders,not started,none yet
 F136,D08,Offline accept of replaced version,R1,8,Requests,D08,New decision required,not started,none yet
 F137,D09,Late chart change or revocation,R1,7,Staff,D09,No stale commit,not started,none yet
@@ -162,18 +162,18 @@ F160,B5.2,Berth occupancy timeline; vacancy is not free,R1,"1,5",n/a,INV-P2,No v
 F161,B5.3,"Versioned, sourced coach templates; no universal formula",R1,1,Journey,LAY-01,Unsupported class refused,done in phase 1,layout.test.ts
 F162,B5.3,"Cross-coach exchange configurable, off by default",Lab,5,n/a,XC-01,Flag test,done in phase 5,lab.test.ts F162
 F163,B5.3,More layouts and classes,Lab,1,Journey,LAY-02,Each has provenance,not started,none yet
-F164,B6,"Berth, window/aisle, bay, companion, coach, quiet, access, safety, no-chat preferences",R1,"6,9",Find,PREF-01,Window/aisle waits for a seated template,not started,none yet
-F165,B6,Abstain when a declared constraint cannot be evaluated,R1,6,Find,PREF-02,Explains abstention,not started,none yet
-F166,B6.1,Fairness audit without sensitive attributes,R2,"6,11",Staff,FAIR-01,Reports who benefits and who does not,not started,none yet
+F164,B6,"Berth, window/aisle, bay, companion, coach, quiet, access, safety, no-chat preferences",R1,"6,9",Find,PREF-01,Window/aisle waits for a seated template,partly done,"berth, bay, companion and helper work; unsupported wishes are refused or set aside"
+F165,B6,Abstain when a declared constraint cannot be evaluated,R1,6,Find,PREF-02,Explains abstention,done in phase 6,preferences.test.ts
+F166,B6.1,Fairness audit without sensitive attributes,R2,"6,11",Staff,FAIR-01,Reports who benefits and who does not,partly done,audit.ts; full audit is phase 11
 F167,B6.1,No repeated targeting,R1,7,Requests,G7-01,Invitation cap holds,not started,none yet
 F168,B7.1,Preference graph with edge metadata,R1,2,n/a,CYC-01,No edge if hard rule fails,done in phase 2,graph.ts; engine.test.ts
 F169,B7.2,Four baselines,R1,2,n/a,BEN-03,"No swap, FCFS, greedy, preference ranked",done in phase 2,engine.test.ts; benchmarks/phase2.csv
 F170,B7.3,SCC pruning and bounded enumeration with documented complexity,R2,3,n/a,CYC-02,Growth published,done in phase 3,loops.test.ts; ALGORITHM_DESIGN.md; benchmarks/phase3.csv
 F171,B7.4,"Exact small solver, heuristic large solver, bounds and gap",R2,4,n/a,ORA-01,Zero invalid results,done in phase 4,"best, pack, oracle tests; benchmarks/phase4.csv"
 F172,B7.5,Segment-aware optimisation,R2,5,n/a,"D04,D05",General timeline proof tests,done in phase 5,"lab.test.ts; whole-journey rules are normal, part journeys are lab"
-F173,B7.6,Group consolidation (A5/J06 indivisible package governs),R2,6,Requests,D06,See DECISIONS D-07,not started,none yet
+F173,B7.6,Group consolidation (A5/J06 indivisible package governs),R2,6,Requests,D06,See DECISIONS D-07,done in phase 6,groups.test.ts
 F174,B7.7,Dynamic repair with fresh consent,R2,7,Requests,REP-01,Unrelated plans untouched,not started,none yet
-F175,B7.8,Explanation (other riders' berths hidden per A1),R1,"6,9",Requests,EXP-01,Actor-specific projection,not started,none yet
+F175,B7.8,Explanation (other riders' berths hidden per A1),R1,"6,9",Requests,EXP-01,Actor-specific projection,partly done,explain.test.ts; screen is phase 9
 F176,B8,"Decline, withdraw, expire, duplicate and concurrent handling",R1,7,Requests,"STM-01,D07",All orders tested,not started,none yet
 F177,B9,Rate limits and abuse controls,R1,7,n/a,SEC-02,Limits tested,not started,none yet
 F178,B9.1,Queued acceptance is never committed consent,R1,8,Requests,D08,Pending label,not started,none yet
@@ -191,7 +191,7 @@ F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05
 F190,B14,"Typed schemas, migrations, audit fields",R1,7,n/a,AUD-01,All nine audit fields stored,not started,none yet
 F191,B14,"Never expose PNR, phone, name, birth date, access details, credentials",All,"7,11",n/a,PRIV-02,Response scan,not started,none yet
 F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,partly done,"intervals, layouts, compatibility, scoring, cycles, objective"
-F193,B15.2,Twelve property-based invariants,R1,2-7,n/a,INV-P1..P12,Zero violations,partly done,INV-P1 to P7 for chosen sets
+F193,B15.2,Twelve property-based invariants,R1,2-7,n/a,INV-P1..P12,Zero violations,partly done,INV-P1 to P7 for chosen sets and packages
 F194,B15.3,Fuzz and adversarial tests,R2,11,n/a,FUZZ-01,Twelve listed inputs,not started,none yet
 F195,B15.4,Solver as test oracle only,R2,4,n/a,ORA-01,Outside shipping path,done in phase 4,tests/oracle; oracle.test.ts
 F196,B16,"Eight comparisons, metrics and p50/p95/p99",R2,11,n/a,BEN-01,Scripts reproduce tables,not started,none yet
@@ -213,7 +213,7 @@ F211,B22,CV.md holds only measured results,R2,12,n/a,DOC-10,Each number links to
 F212,B23,Twenty-five non-negotiable rules,All,0-12,n/a,GATE-01,Rule checklist at every gate,not started,none yet
 F213,INN-1,Type-exchange bound: fast exact ceiling for berth-type wishes,R2,4,n/a,INN-B1,Matches brute force; used as bound,done in phase 4,"ceiling.ts, as an assignment ceiling"
 F214,INN-2,Ask card for riders with no partner on the app,R2,9,Find,INN-01,Works with one user,not started,none yet
-F215,INN-3,Flexible-helper mode,R2,"6,9",Find,INN-02,Helper effect measured,not started,none yet
+F215,INN-3,Flexible-helper mode,R2,"6,9",Find,INN-02,Helper effect measured,partly done,helper option; screen is phase 9
 F216,INN-4,Database overlap guard as second line of defence,R1,7,n/a,INN-B2,Bad write refused with engine bypassed,not started,none yet
 F217,INN-5,Decision certificate anyone can replay,R2,"4,12",Demo,INN-B3,Separate checker agrees,partly done,certificate.test.ts; public demo is phase 12
 F218,INN-6,Adoption curve: riders served by opt-in rate,R2,11,n/a,INN-B4,Curve with failed seeds,not started,none yet
