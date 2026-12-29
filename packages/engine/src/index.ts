@@ -5,3 +5,6 @@ export * from './loops.ts';
 export * from './ceiling.ts';
 export * from './pack.ts';
 export * from './best.ts';
+export * from './groups.ts';
+export * from './explain.ts';
+export * from './audit.ts';

@@ -1,19 +1,21 @@
 import {
-  berthKind, buildTimeline, eligibilityOf, fail, ok, problem, resourceId, runId, validateRequests,
-  type Allocation, type BerthKind, type Interval, type MatchInput, type Move, type ResourceId, type Result, type Swap, type SwapRequest,
+  bayPosition, berthKind, buildTimeline, eligibilityOf, fail, ok, problem, resourceId, runId, validateParties, validateRequests,
+  type Allocation, type BerthKind, type Interval, type MatchInput, type Move, type Party, type ResourceId, type Result, type Swap, type SwapRequest,
 } from '@berthswap/domain';
 import { gainOver, remaining, windowOf, type Window } from './window.ts';
 
-export interface Rider { readonly allocation: Allocation; readonly request: SwapRequest; readonly resource: ResourceId; readonly kind: BerthKind; readonly span: Interval; readonly coachAt: number }
+export interface Rider { readonly allocation: Allocation; readonly request: SwapRequest; readonly resource: ResourceId; readonly kind: BerthKind; readonly span: Interval; readonly coachAt: number; readonly bay: number }
 /** `from` would take the berth `to` has now. */
 export interface Arc { readonly from: string; readonly to: string; readonly resource: ResourceId; readonly rank: number;
   /** Ranks gained if the whole journey is covered. */
   readonly ranks: number;
   /** Gain on the stretch these two share. In a larger loop it can be less, never more. */
-  readonly gain: number; readonly source: 'STATED'; readonly requestRevision: number; readonly expiresAt: number }
-export interface Graph { readonly input: MatchInput; readonly riders: ReadonlyMap<string, Rider>; readonly arcs: ReadonlyMap<string, ReadonlyMap<string, Arc>>; readonly blocked: ReadonlySet<string> }
+  readonly gain: number;
+  /** Allowed only inside a package that brings the taker's party closer. */
+  readonly forParty: boolean; readonly source: 'STATED'; readonly requestRevision: number; readonly expiresAt: number }
+export interface Graph { readonly input: MatchInput; readonly riders: ReadonlyMap<string, Rider>; readonly arcs: ReadonlyMap<string, ReadonlyMap<string, Arc>>; readonly blocked: ReadonlySet<string>; /** Party of each member, by booking. */ readonly partyOf: ReadonlyMap<string, Party> }
 
-export type ArcVerdict = 'ALLOWED' | 'SAME_RIDER' | 'NOT_ELIGIBLE' | 'NO_REQUEST' | 'EXPIRED' | 'DIFFERENT_COACH' | 'DIFFERENT_JOURNEY' | 'BLOCKED' | 'NOT_ACCEPTED' | 'WOULD_BE_WORSE' | 'NO_IMPROVEMENT';
+export type ArcVerdict = 'ALLOWED' | 'ONLY_FOR_PARTY' | 'SAME_RIDER' | 'NOT_ELIGIBLE' | 'NO_REQUEST' | 'EXPIRED' | 'DIFFERENT_COACH' | 'DIFFERENT_JOURNEY' | 'BLOCKED' | 'NOT_ACCEPTED' | 'WOULD_BE_WORSE' | 'NO_IMPROVEMENT';
 
 const blockKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const blockSet = (input: MatchInput) => new Set(input.blocks.map(([a, b]) => blockKey(a, b)));
@@ -42,6 +44,7 @@ function judge(input: MatchInput, taker: Rider, target: Rider, blocks: ReadonlyS
     : !coachAllowed(input, taker, target) ? 'DIFFERENT_COACH'
     : !window ? 'DIFFERENT_JOURNEY'
     : blocks.has(blockKey(a.holder, b.holder)) ? 'BLOCKED'
+    : (rank === null || rank > taker.request.currentRank || (rank === taker.request.currentRank && !taker.request.neutralHelper)) && taker.request.partyMove?.kinds.includes(target.kind) ? 'ONLY_FOR_PARTY'
     : rank === null ? 'NOT_ACCEPTED'
     : rank > taker.request.currentRank ? 'WOULD_BE_WORSE'
     : rank === taker.request.currentRank && !taker.request.neutralHelper ? 'NO_IMPROVEMENT'
@@ -58,7 +61,7 @@ function readRiders(input: MatchInput): Map<string, Rider> {
     const eligible = eligibilityOf(chart, allocation.id);
     const kind = berthKind(chart, allocation.coachId, allocation.berthNumber);
     if (!eligible.ok || !eligible.value.eligible || !kind || !(request.expiresAt > now) || allocation.alight <= fromLeg) continue;
-    riders.set(allocation.id, { allocation, request, kind, resource: resourceId(runId(chart.run), allocation.coachId!, allocation.berthNumber!), span: remaining(allocation, fromLeg), coachAt: chart.coaches.findIndex((c) => c.physicalId === allocation.coachId) });
+    riders.set(allocation.id, { allocation, request, kind, resource: resourceId(runId(chart.run), allocation.coachId!, allocation.berthNumber!), span: remaining(allocation, fromLeg), coachAt: chart.coaches.findIndex((c) => c.physicalId === allocation.coachId), bay: bayPosition(chart, resourceId(runId(chart.run), allocation.coachId!, allocation.berthNumber!)) ?? 0 });
   }
   return new Map([...riders].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -69,6 +72,9 @@ export function buildGraph(input: MatchInput): Result<Graph> {
   if (!timeline.ok) return timeline;
   const valid = validateRequests(input.chart, input.requests);
   if (!valid.ok) return valid;
+  const parties = validateParties(input.chart, input.parties ?? []);
+  if (!parties.ok) return parties;
+  const partyOf = new Map(parties.value.flatMap((p) => p.members.map((m) => [m, p] as const)));
   const { fromLeg = 0 } = input;
   if (!Number.isInteger(fromLeg) || fromLeg < 0 || fromLeg >= timeline.value.legCount) return fail(problem('BAD_POSITION', 'The train is not on a leg of this route.', 'fromLeg'));
   const riders = readRiders(input);
@@ -79,14 +85,16 @@ export function buildGraph(input: MatchInput): Result<Graph> {
     const out = new Map<string, Arc>();
     for (const target of group) {
       const { verdict, rank, window } = judge(input, taker, target, blocks);
-      if (verdict === 'ALLOWED') out.set(target.allocation.id, {
-        from: taker.allocation.id, to: target.allocation.id, resource: target.resource, rank, ranks: taker.request.currentRank - rank, gain: gainOver(input, taker, taker.request.currentRank - rank, window!),
+      const forParty = verdict === 'ONLY_FOR_PARTY';
+      if (forParty && !partyOf.has(taker.allocation.id)) continue;
+      if (verdict === 'ALLOWED' || forParty) out.set(target.allocation.id, {
+        from: taker.allocation.id, to: target.allocation.id, resource: target.resource, rank, ranks: forParty ? 0 : taker.request.currentRank - rank, gain: forParty ? 0 : gainOver(input, taker, taker.request.currentRank - rank, window!), forParty,
         source: 'STATED', requestRevision: taker.request.revision, expiresAt: taker.request.expiresAt,
       });
     }
     arcs.set(taker.allocation.id, out);
   }
-  return ok({ input, riders, arcs, blocked: blocks });
+  return ok({ input, riders, arcs, blocked: blocks, partyOf });
 }
 
 /** For tests and staff tools only: the reason could reveal a block or another rider's wishes. */
@@ -113,9 +121,10 @@ export const mayNotShare = (graph: Graph, a: Rider, b: Rider): boolean =>
 
 /**
  * Checks one possible loop of two to four riders, each taking the next one's berth.
+ * Party members move only as part of a package, so they are refused unless their `party` is given.
  * Invitations, the board and automatic matching all come through here. It never says why it refuses.
  */
-export function proposeLoop(graph: Graph, ids: readonly string[]): Result<Swap> {
+export function proposeLoop(graph: Graph, ids: readonly string[], party?: Party): Result<Swap> {
   if (ids.length < 2 || ids.length > MAX_LOOP || new Set(ids).size !== ids.length) return unavailable();
   const lowest = ids.reduce((best, id, i) => (id < ids[best]! ? i : best), 0);
   const participants = [...ids.slice(lowest), ...ids.slice(0, lowest)];
@@ -124,18 +133,19 @@ export function proposeLoop(graph: Graph, ids: readonly string[]): Result<Swap> 
   for (const [i, id] of participants.entries()) {
     const rider = graph.riders.get(id);
     const arc = graph.arcs.get(id)?.get(participants[(i + 1) % participants.length]!);
-    if (!rider || !arc || riders.some((r) => mayNotShare(graph, r, rider))) return unavailable();
+    const theirs = graph.partyOf.get(id);
+    if (!rider || !arc || (theirs && theirs !== party) || (arc.forParty && !party) || riders.some((r) => mayNotShare(graph, r, rider))) return unavailable();
     riders.push(rider);
     arcs.push(arc);
   }
   const window = windowOf(graph.input, riders);
-  if (!window) return unavailable();
+  if (!window || (party && !window.whole)) return unavailable();
   const { board, alight } = window;
   const moves = riders.map((r, i): Move => ({
     allocationId: r.allocation.id, holder: r.allocation.holder, from: r.resource, to: arcs[i]!.resource, board, alight,
     gain: gainOver(graph.input, r, arcs[i]!.ranks, window), handovers: r.span.alight > alight ? 2 : 1,
   }));
-  if (!moves.some((m) => m.gain > 0)) return unavailable();
+  if (!party && !moves.some((m) => m.gain > 0)) return unavailable();
   return ok({
     participants, moves, chartRevision: graph.input.chart.sourceRevision,
     requestRevisions: Object.fromEntries(riders.map((r) => [r.allocation.id, r.request.revision])),

@@ -1,5 +1,6 @@
-import type { Allocation, MatchInput, Swap, SwapRequest } from '@berthswap/domain';
+import type { Allocation, Bundle, MatchInput, Swap, SwapRequest } from '@berthswap/domain';
 import { check } from './check.ts';
+import { checkParties } from './party.ts';
 import { reader } from './read.ts';
 
 export interface CertificateVerdict {
@@ -19,23 +20,27 @@ export function verifyCertificate(file: unknown): CertificateVerdict {
 }
 
 interface Certificate {
-  readonly format: string; readonly simulated: boolean; readonly input: MatchInput; readonly swaps: readonly Swap[];
-  readonly score: { readonly improved: number; readonly totalGain: number; readonly moves: number };
+  readonly format: string; readonly simulated: boolean; readonly input: MatchInput; readonly swaps: readonly Swap[]; readonly bundles: readonly Bundle[];
+  readonly score: { readonly improved: number; readonly groups: number; readonly totalGain: number; readonly moves: number };
   readonly bound: number; readonly ceiling: number;
   readonly ceilingProof: readonly { readonly riders: readonly string[]; readonly give: readonly number[]; readonly take: readonly number[] }[];
 }
 
 function judge(c: Certificate): CertificateVerdict {
-  if (c.format !== 'berthswap-certificate-1' || c.simulated !== true || c.input.chart.simulated !== true || !Array.isArray(c.swaps) || !Array.isArray(c.ceilingProof)) return refuse('NOT_A_CERTIFICATE');
+  if (c.format !== 'berthswap-certificate-1' || c.simulated !== true || c.input.chart.simulated !== true || !Array.isArray(c.swaps) || !Array.isArray(c.bundles) || !Array.isArray(c.ceilingProof)) return refuse('NOT_A_CERTIFICATE');
   const problems: string[] = [];
-  if (check(c.input, c.swaps).length) problems.push('SWAPS_REJECTED');
+  if (check(c.input, c.swaps, c.bundles).length) problems.push('SWAPS_REJECTED');
   const moves = c.swaps.flatMap((s) => s.moves);
-  const improved = moves.filter((m) => m.gain > 0).length;
-  if (c.score.improved !== improved || c.score.totalGain !== moves.reduce((t, m) => t + m.gain, 0) || c.score.moves !== moves.reduce((t, m) => t + m.handovers, 0)) problems.push('WRONG_SCORE');
-  if (!ceilingHolds(c)) problems.push('BAD_CEILING');
+  const closer = checkParties(c.input, c.swaps, c.bundles).closer;
+  const together = new Set(c.input.parties?.filter((p) => closer.has(p.id)).flatMap((p) => p.members));
+  const improved = new Set([...moves.filter((m) => m.gain > 0).map((m) => m.allocationId), ...together]).size;
+  if (c.score.improved !== improved || c.score.groups !== closer.size || c.score.totalGain !== moves.reduce((t, m) => t + m.gain, 0) || c.score.moves !== moves.reduce((t, m) => t + m.handovers, 0)) problems.push('WRONG_SCORE');
+  // Prices prove the ceiling only when there are no parties; with parties, only the search can.
+  const priced = !c.input.parties?.length;
+  if (priced && !ceilingHolds(c)) problems.push('BAD_CEILING');
   if (!(c.bound >= improved && c.bound <= c.ceiling)) problems.push('BAD_BOUND');
   if (problems.length) return refuse(...problems);
-  return { valid: true, problems, proof: improved === c.ceiling ? 'PROVED_HERE' : 'NEEDS_SEARCH' };
+  return { valid: true, problems, proof: priced && improved === c.ceiling ? 'PROVED_HERE' : 'NEEDS_SEARCH' };
 }
 
 function ceilingHolds({ input, ceiling, ceilingProof }: Certificate): boolean {

@@ -118,8 +118,8 @@ describe('how the methods differ', () => {
 
 describe('written cases', () => {
   const usable = CASES.flatMap((c) => { const x = caseMatchInput(c); return x ? [[c.id, c, x] as const] : []; });
-  test.each(usable)('%s: every method serves what pairs can serve, and the checker agrees', (_id, c, x) => {
-    for (const m of PAIRING) { const r = run(m, x); expect([m, r.improved]).toEqual([m, c.served.pairs]); expect(check(x, r.swaps)).toEqual([]); }
+  test.each(usable)('%s: every method serves what pairs can serve (never splitting a party), and the checker agrees', (_id, c, x) => {
+    for (const m of PAIRING) { const r = run(m, x); expect([m, r.improved]).toEqual([m, c.locked.length ? 0 : c.served.pairs]); expect(check(x, r.swaps)).toEqual([]); }
   });
 });
 

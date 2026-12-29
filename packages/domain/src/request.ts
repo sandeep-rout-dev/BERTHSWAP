@@ -1,4 +1,5 @@
 import type { Chart } from './chart.ts';
+import type { Party } from './party.ts';
 import { createInterval, type Interval } from './interval.ts';
 import type { BerthKind } from './layout.ts';
 import { isWhole, ok, problem, type Problem, type Result } from './result.ts';
@@ -21,12 +22,17 @@ export interface SwapRequest {
   readonly within?: Interval;
   /** Lab only. How many coaches away the rider would move. Absent means none. */
   readonly maxCoaches?: number;
+  /** Agrees to move to these berth types for no personal gain, but only if it brings their own party closer. */
+  readonly partyMove?: { readonly kinds: readonly BerthKind[] };
+  /** Minutes since this request first became eligible. Used only to settle exact ties. */
+  readonly waitedMinutes?: number;
 }
 /** Experiments. All off unless switched on, and never offered in the normal journey. */
 export interface LabFlags { readonly partialJourneys?: boolean; readonly crossCoach?: boolean }
 export const WORST_RANK = 5;
 
 export interface MatchInput { readonly chart: Chart; readonly requests: readonly SwapRequest[]; readonly blocks: readonly (readonly [string, string])[]; readonly now: number; readonly lab?: LabFlags;
+  readonly parties?: readonly Party[];
   /** The leg the train is on. Earlier legs are over. */
   readonly fromLeg?: number }
 export interface Move { readonly allocationId: string; readonly holder: string; readonly from: ResourceId; readonly to: ResourceId; readonly board: number; readonly alight: number; readonly gain: number;
@@ -41,10 +47,19 @@ export interface Swap {
   readonly partial: boolean;
 }
 
-function labWishesOk({ partial, within, maxCoaches }: SwapRequest, calls: number): boolean {
+function labWishesOk({ partial, within, maxCoaches, waitedMinutes = 0 }: SwapRequest, calls: number): boolean {
   if (partial && (!isWhole(partial.maxHandovers, 1, 2) || !(partial.minMinutes >= 0 && partial.minMinutes < Infinity))) return false;
   if (within && (!createInterval(within.board, within.alight).ok || within.alight >= calls)) return false;
+  if (!(waitedMinutes >= 0 && waitedMinutes < Infinity)) return false;
   return maxCoaches === undefined || isWhole(maxCoaches, 0, 99);
+}
+
+/** Swaps that happen together or not at all, to bring one party closer. */
+export interface Bundle {
+  readonly party: string;
+  /** Positions in the list of swaps. */
+  readonly swaps: readonly number[];
+  readonly before: { readonly level: string; readonly worst: number }; readonly after: { readonly level: string; readonly worst: number };
 }
 
 export function validateRequests(chart: Chart, requests: readonly SwapRequest[]): Result<readonly SwapRequest[]> {

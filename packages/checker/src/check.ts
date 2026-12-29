@@ -1,4 +1,5 @@
-import type { Allocation, MatchInput, Move, Swap, SwapRequest } from '@berthswap/domain';
+import type { Allocation, Bundle, MatchInput, Move, Swap, SwapRequest } from '@berthswap/domain';
+import { checkParties } from './party.ts';
 import { reader } from './read.ts';
 
 /**
@@ -6,7 +7,7 @@ import { reader } from './read.ts';
  * It deliberately repeats rules instead of importing them, so one bug cannot hide in both places.
  * Returns the codes of everything wrong; an empty list means the swaps passed.
  */
-export function check(input: MatchInput, swaps: readonly Swap[]): string[] {
+export function check(input: MatchInput, swaps: readonly Swap[], bundles: readonly Bundle[] = []): string[] {
   const wrong = new Set<string>();
   const { chart, requests, blocks, now } = input;
   const seated = chart.allocations.filter((a) => a.status !== 'CANCELLED' && a.status !== 'PENDING');
@@ -30,7 +31,9 @@ export function check(input: MatchInput, swaps: readonly Swap[]): string[] {
 
   const newBerth = new Map<string, { to: string; board: number; alight: number }>();
   const busy = new Set<string>();
-  for (const swap of swaps) {
+  const party = checkParties(input, swaps, bundles);
+  party.wrong.forEach((w) => wrong.add(w));
+  for (const [at, swap] of swaps.entries()) {
     const people: Allocation[] = [];
     const asked: { a: Allocation; r: SwapRequest; move: Move }[] = [];
     if (swap.participants.length < 2 || swap.participants.length > 4) wrong.add('BAD_SIZE');
@@ -66,6 +69,9 @@ export function check(input: MatchInput, swaps: readonly Swap[]): string[] {
       const giver = seated.find((x) => berthOf(x) === move.to && x.board <= move.board && x.alight >= move.alight);
       if (giver && !coachAllowed(a, request, giver)) wrong.add('COACHES_DIFFER');
       const rank = rankFor(request, move.to, giver);
+      // A member may move for no gain if they agreed to and the package really brings the party closer.
+      const forParty = party.reunites.has(at) && request.partyMove !== undefined && giver !== undefined && request.partyMove.kinds.includes(kindOf(giver)!);
+      if (forParty && (rank === Infinity || rank > request.currentRank || (rank === request.currentRank && !request.neutralHelper))) { if (move.gain !== 0) wrong.add('WRONG_GAIN'); continue; }
       if (rank === Infinity) { wrong.add('NOT_ACCEPTED'); continue; }
       const ranks = request.currentRank - rank;
       const gain = ranks > 0 && !shared!.whole ? Math.max(1, Math.floor((ranks * minutes(shared!.from, shared!.to)) / minutes(start(a), a.alight))) : ranks;
@@ -73,7 +79,7 @@ export function check(input: MatchInput, swaps: readonly Swap[]): string[] {
       if (gain < 0 || (gain === 0 && !request.neutralHelper)) wrong.add('WORSE_OFF');
       if (gain > 0) someoneGains = true;
     }
-    if (!someoneGains) wrong.add('NOBODY_GAINS');
+    if (!someoneGains && !party.packaged.has(at)) wrong.add('NOBODY_GAINS');
     if (earliest !== Infinity && swap.expiresAt !== earliest) wrong.add('WRONG_EXPIRY');
     const given = swap.moves.map((m) => m.from);
     const taken = swap.moves.map((m) => m.to);

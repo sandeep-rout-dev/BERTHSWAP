@@ -58,7 +58,7 @@ describe('written cases', () => {
     expect(r).toMatchObject({ score: { improved: 4 }, primaryProven: true, fullyProven: true });
   });
   test.each(CASES.flatMap((c) => { const i = caseMatchInput(c); return i ? [[c.id, c, i] as const] : []; }))('%s: serves the stated best, with pairs only and with up to four', (_id, c, i) => {
-    for (const [maxLength, want] of [[2, c.served.pairs], [4, c.served.upTo4]] as const) { const r = best(i, { maxLength }); expect([r.score.improved, r.primaryProven]).toEqual([want, true]); expect(check(i, r.swaps)).toEqual([]); }
+    for (const [maxLength, want] of [[2, c.served.pairs], [4, c.served.upTo4]] as const) { const r = best(i, { maxLength }); expect([r.score.improved, r.primaryProven]).toEqual([want, true]); expect(check(i, r.swaps, r.bundles)).toEqual([]); }
   });
 });
 
@@ -128,6 +128,20 @@ describe('whole coaches', () => {
     const winners = Array.from({ length: 40 }, (_, k) => best(i, { seed: `s${k}` }).swaps[0]!.moves[1]!.holder);
     expect(winners.filter((w) => w === 'rider-2').length).toBeGreaterThan(8);
     expect(winners.filter((w) => w === 'rider-3').length).toBeGreaterThan(8);
+  });
+  test('among exact ties, a longer wait wins, then a shorter walk, whatever the seed', () => {
+    const tie = drawn([[{ to: 2, rank: 0 }, { to: 3, rank: 0 }], [{ to: 1, rank: 0 }], [{ to: 1, rank: 0 }]], [1, 1, 1]);
+    const partner = (i: MatchInput, k: number) => best(i, { seed: `s${k}` }).swaps[0]!.moves[1]!.holder;
+    const waited = { ...tie, requests: tie.requests.map((r, n) => (n === 2 ? { ...r, waitedMinutes: 90 } : r)) };
+    const far = parseChart({ ...tie.chart, route: tie.chart.route.calls, coaches: [{ ...tie.chart.coaches[0]!, travelClass: '3A', layoutId: '3A-LHB-72' }], allocations: tie.chart.allocations.map((a, n) => (n === 1 ? { ...a, berthNumber: 70 } : a)) });
+    if (!far.ok) throw new Error();
+    const walk = { ...tie, chart: far.value, requests: tie.requests.map((r, n) => (n ? r : { ...r, options: [{ rank: 0, resources: [70, 3].map((b) => `D9001@2027-01-10#1/coach-1/${b}`) }] })) };
+    for (let k = 0; k < 20; k++) { expect(partner(waited, k)).toBe('rider-3'); expect(partner(walk, k)).toBe('rider-3'); }
+  });
+  test('waiting and walking never outweigh the real goals', () => {
+    // Rider 2 gains more; rider 3 has waited all day.
+    const i = drawn([[{ to: 2, rank: 0 }, { to: 3, rank: 0 }], [{ to: 1, rank: 0 }], [{ to: 1, rank: 0 }]], [1, 2, 1]);
+    expect(best({ ...i, requests: i.requests.map((r, n) => (n === 2 ? { ...r, waitedMinutes: 9999 } : r)) }).swaps[0]!.moves[1]!.holder).toBe('rider-2');
   });
   test('two coaches are solved apart and add up', () => {
     const two = world({ riders: 144, composition: [{ ...COACH, count: 2 }] });

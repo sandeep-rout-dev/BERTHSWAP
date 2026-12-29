@@ -53,10 +53,12 @@ export interface Ceiling {
   /** Per group: prices that prove it. For every arrow, give[i] + take[j] is at least 1 if the rider gains and at least 0 otherwise. */
   readonly proof: readonly { readonly riders: readonly string[]; readonly give: readonly number[]; readonly take: readonly number[] }[];
 }
-export function ceilingOf(graph: Graph): Ceiling {
-  let improved = 0;
+/** `hopeful` names the parties that might still be brought closer; each of their members may count as improved. */
+export function ceilingOf(graph: Graph, hopeful: ReadonlySet<string> = new Set()): Ceiling {
+  const counted = new Set([...graph.partyOf].filter(([, p]) => hopeful.has(p.id)).map(([id]) => id));
+  let improved = counted.size;
   const proof = coachGroups(graph).map((riders) => {
-    const r = assign(riders.length, (i, j) => { const arc = graph.arcs.get(riders[i]!)!.get(riders[j]!); return arc ? Number(arc.gain > 0) : NaN; });
+    const r = assign(riders.length, (i, j) => { const arc = graph.arcs.get(riders[i]!)!.get(riders[j]!); return arc ? Number(arc.gain > 0 && !counted.has(riders[i]!)) : NaN; });
     improved += r.total;
     return { riders, give: r.give, take: r.take };
   });

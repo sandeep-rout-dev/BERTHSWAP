@@ -68,7 +68,9 @@ export function findLoops(graph: Graph, limits: Partial<LoopLimits> = {}): LoopS
   const ids = [...graph.riders.keys()];
   const riders = [...graph.riders.values()];
   const indexOf = new Map(ids.map((id, i) => [id, i]));
-  const groups = components(ids.map((id) => [...graph.arcs.get(id)!.keys()].map((to) => indexOf.get(to)!))).filter((g) => g.length > 1);
+  // Party members are handled as packages, not here.
+  const free = (id: string) => !graph.partyOf.has(id);
+  const groups = components(ids.map((id) => (free(id) ? [...graph.arcs.get(id)!.keys()].filter(free).map((to) => indexOf.get(to)!) : []))).filter((g) => g.length > 1);
   const lengths = Array.from({ length: maxLength - 1 }, (_, i) => ({ length: i + 2, loops: [] as string[][], complete: true }));
   const deadline = clock() + maxMillis;
   let steps = 0;

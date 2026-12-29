@@ -28,7 +28,7 @@ describe('decision certificates', () => {
     ['a move to another berth', (c) => { c.swaps[0].moves[0].to = c.swaps[0].moves[0].from; }, 'SWAPS_REJECTED'],
     ['a missing move', (c) => { c.swaps[0].moves.pop(); }, 'SWAPS_REJECTED'],
     ['a ceiling lowered to match a worse answer', (c) => { c.ceiling = 2; }, 'BAD_CEILING'],
-    ['prices lowered along with the ceiling', (c) => { c.ceiling = 0; c.swaps = []; c.score = { improved: 0, totalGain: 0, moves: 0 }; for (const g of c.ceilingProof) { g.give = g.give.map(() => 0); g.take = g.take.map(() => 0); } }, 'BAD_CEILING'],
+    ['prices lowered along with the ceiling', (c) => { c.ceiling = 0; c.swaps = []; c.score = { improved: 0, groups: 0, totalGain: 0, moves: 0 }; for (const g of c.ceilingProof) { g.give = g.give.map(() => 0); g.take = g.take.map(() => 0); } }, 'BAD_CEILING'],
     ['a rider left out of the ceiling proof', (c) => { c.ceilingProof[0].riders.pop(); c.ceilingProof[0].give.pop(); c.ceilingProof[0].take.pop(); }, 'BAD_CEILING'],
     ['a price that is not a number', (c) => { c.ceilingProof[0].give[0] = null; }, 'BAD_CEILING'],
     ['a different chart', (c) => { c.input.chart.allocations[0].alight = 3; }, 'SWAPS_REJECTED'],

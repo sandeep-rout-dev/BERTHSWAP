@@ -60,6 +60,14 @@ describe('command line', () => {
     expect(run(...args, '--lab', 'part')).toMatch(/LAB EXPERIMENT[\s\S]*\d+ of them for part of the journey/);
     expect(spawnSync(process.execPath, [cli, ...args, '--lab', 'odd'], { encoding: 'utf8' }).status).toBe(1);
   });
+  test('case D06 shows a package that happens together', () => expect(run('case', 'D06')).toMatch(/Best up to 4 +4 improved.*passed/));
+  test('best --families reports parties brought closer', () => expect(run('best', '--seed', 'fam', '--riders', '72', '--journeys', 'FULL', '--families')).toMatch(/\d+ parties were apart\. \d+ would be brought closer/));
+  test('explain shows one rider’s choices and nobody else’s name', () => {
+    const out = run('explain', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL');
+    expect(out).toMatch(/Keep berth \d+/); expect(out).toMatch(/Everyone must agree/);
+    expect(out).not.toMatch(/rider-|alloc-/);
+  });
+  test('audit reports who was helped by what they asked for', () => expect(run('audit', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL')).toMatch(/Asked for[\s\S]*Largest gap/));
   test('match compares the four methods on one made-up train', () => {
     const out = run('match', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL');
     expect(out.match(/(No swap|First come|Greedy|Ranked).*passed/g)).toHaveLength(4);

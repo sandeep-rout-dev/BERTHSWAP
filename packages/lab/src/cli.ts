@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { applySwaps, buildTimeline, callDate, eligibilityOf, findLayout, itineraryOf, parseChart, resourceId, runId, type Chart, type LabFlags, type MatchInput, type Swap, type Timeline } from '@berthswap/domain';
+import { applySwaps, buildTimeline, callDate, eligibilityOf, findLayout, itineraryOf, parseChart, resourceId, runId, type Bundle, type Chart, type LabFlags, type MatchInput, type Swap, type Timeline } from '@berthswap/domain';
 import { check, verifyCertificate } from '@berthswap/checker';
-import { METHODS, buildGraph, certify, findLoops, matchBest, matchWith, proposeLoop, type LoopLimits, type MethodName } from '@berthswap/engine';
+import { METHODS, buildGraph, certify, findLoops, auditOutcome, choicesFor, groupAnswer, matchBest, matchWith, proposeLoop, type AuditRow, type LoopLimits, type MethodName } from '@berthswap/engine';
 import { CASES, DEFAULT_PARAMS, NOTICE, caseMatchInput, fixtureFiles, generateWorld, worldMatchInput, type Case, type World } from '@berthswap/simulator';
 
 const HELP = `Commands:
@@ -12,8 +12,12 @@ const HELP = `Commands:
            compare four ways of making two-person swaps
   loops [the same options as match] [--limit number]
            find every swap loop of two, three and four people
-  best [the same options as match] [--save file] [--lab part|coaches|all] [--at leg]
+  best [the same options as match] [--save file] [--families] [--lab part|coaches|all] [--at leg]
            choose the best set of swaps for the whole train
+  explain [the same options] [--rider number]
+           what one rider would see
+  audit [the same options as best]
+           who was helped, by what they asked for
   verify <file>
            check a saved decision without the matching engine
   reset    write the saved test cases again
@@ -41,14 +45,14 @@ function table(chart: Chart, t: Timeline): string {
 }
 
 const TITLES: Record<MethodName, string> = { NO_SWAP: 'No swap', FIRST_COME: 'First come', GREEDY: 'Greedy', RANKED: 'Ranked' };
-const judged = (input: MatchInput, swaps: readonly Swap[]) => { const wrong = check(input, swaps); return `checker: ${wrong.length ? `FAILED ${wrong.join(', ')}` : 'passed'}`; };
+const judged = (input: MatchInput, swaps: readonly Swap[], bundles: readonly Bundle[] = []) => { const wrong = check(input, swaps, bundles); return `checker: ${wrong.length ? `FAILED ${wrong.join(', ')}` : 'passed'}`; };
 /** The best choice with loops of up to two, three and four people. */
 function compareBest(input: MatchInput): string[] {
   return ([[2, 'Best pairs'], [3, 'Best up to 3'], [4, 'Best up to 4']] as const).map(([maxLength, title]) => {
     const r = matchBest(input, { maxLength });
     if (!r.ok) throw new Stop(r.problems[0]!.message);
-    const { score, swaps, bound, primaryProven } = r.value;
-    return `  ${title.padEnd(12)}${String(score.improved).padStart(3)} improved ${String(swaps.length).padStart(3)} swaps ${String(score.totalGain).padStart(4)} gain   ${judged(input, swaps)}   ${primaryProven ? 'proved best' : `best found; at most ${bound} possible`}`;
+    const { score, swaps, bundles, bound, primaryProven } = r.value;
+    return `  ${title.padEnd(12)}${String(score.improved).padStart(3)} improved ${String(swaps.length).padStart(3)} swaps ${String(score.totalGain).padStart(4)} gain   ${judged(input, swaps, bundles)}   ${primaryProven ? 'proved best' : `best found; at most ${bound} possible`}`;
   });
 }
 
@@ -75,10 +79,10 @@ function searchLoops(input: MatchInput, limits: Partial<LoopLimits> = {}) {
 }
 
 const WORLD_OPTIONS = ['seed', 'riders', 'journeys', 'rac'];
-function makeWorld(args: string[], extra: string[] = []): { world: World; helpers: number; limit: number; save: string | undefined; lab: LabFlags | undefined; at: number } {
+function makeWorld(args: string[], extra: string[] = []): { world: World; helpers: number; limit: number; save: string | undefined; lab: LabFlags | undefined; at: number; families: boolean; rider: number | undefined } {
   let values: Record<string, string | undefined>;
   try {
-    ({ values } = parseArgs({ args, options: Object.fromEntries([...WORLD_OPTIONS, ...extra].map((name) => [name, { type: 'string' as const }])) }) as { values: Record<string, string | undefined> });
+    ({ values } = parseArgs({ args, options: Object.fromEntries([...WORLD_OPTIONS, ...extra].map((name) => [name, { type: name === 'families' ? 'boolean' as const : 'string' as const }])) }) as { values: Record<string, string | undefined> });
   } catch { throw new Stop(`That option is not recognised or has no value.\n${HELP}`); }
   const world = generateWorld({
     ...DEFAULT_PARAMS, seed: values['seed'] ?? DEFAULT_PARAMS.seed, riders: Number(values['riders'] ?? DEFAULT_PARAMS.riders),
@@ -92,7 +96,7 @@ function makeWorld(args: string[], extra: string[] = []): { world: World; helper
   const labs: Record<string, LabFlags> = { part: { partialJourneys: true }, coaches: { crossCoach: true }, all: { partialJourneys: true, crossCoach: true } };
   const lab = values['lab'] === undefined ? undefined : labs[values['lab']];
   if (values['lab'] !== undefined && !lab) throw new Stop('The lab option must be part, coaches or all.');
-  return { world: world.value, helpers, limit, save: values['save'], lab, at: Number(values['at'] ?? 0) };
+  return { world: world.value, helpers, limit, save: values['save'], lab, at: Number(values['at'] ?? 0), families: 'families' in values, rider: values['rider'] === undefined ? undefined : Number(values['rider']) };
 }
 
 function show(args: string[]): string {
@@ -110,8 +114,8 @@ function match(args: string[]): string {
 }
 
 function best(args: string[]): string {
-  const { world, helpers, save, lab, at } = makeWorld(args, ['helpers', 'save', 'lab', 'at']);
-  const input: MatchInput = { ...worldMatchInput(world, { helperShare: helpers, ...(lab && { lab, partialShare: 1, coachShare: 1 }) }), fromLeg: at };
+  const { world, helpers, save, lab, at, families } = makeWorld(args, ['helpers', 'save', 'lab', 'at', 'families']);
+  const input: MatchInput = { ...worldMatchInput(world, { helperShare: helpers, families, ...(lab && { lab, partialShare: 1, coachShare: 1 }) }), fromLeg: at };
   const graph = buildGraph(input);
   if (!graph.ok) throw new Stop(graph.problems[0]!.message);
   const c = certify(input);
@@ -119,9 +123,32 @@ function best(args: string[]): string {
   return [
     `Seed "${world.params.seed}": ${world.riders.length} riders, ${input.requests.length} asking.`, '', ...compareMethods(input), ...compareBest(input), '',
     `No swaps of any length could help more than ${c.ceiling}.`,
-    ...(lab ? ['', 'LAB EXPERIMENT: not part of the normal journey. Every rider is assumed to agree to it.', `${c.swaps.length} swaps, ${c.swaps.filter((s) => s.partial).length} of them for part of the journey. ${c.swaps.flatMap((s) => s.moves).filter((m) => m.handovers === 2).length} riders would have to go back to their own berth.`] : []), ...(save ? ['Saved the decision. Check it with: npm run verify -- <file>'] : []),
+    ...(lab ? ['', 'LAB EXPERIMENT: not part of the normal journey. Every rider is assumed to agree to it.', `${c.swaps.length} swaps, ${c.swaps.filter((s) => s.partial).length} of them for part of the journey. ${c.swaps.flatMap((s) => s.moves).filter((m) => m.handovers === 2).length} riders would have to go back to their own berth.`] : []), ...(families ? [`${input.parties!.length} parties booked together. ${input.parties!.filter((p) => groupAnswer(input, p.id).state !== 'ALREADY_TOGETHER').length} parties were apart. ${c.score.groups} would be brought closer.`] : []),
+    ...(save ? ['Saved the decision. Check it with: npm run verify -- <file>'] : []),
     '', 'These are proposals only. Nobody has agreed and nothing has moved.',
   ].join('\n');
+}
+
+function explain(args: string[]): string {
+  const { world, helpers, families, rider } = makeWorld(args, ['helpers', 'families', 'rider']);
+  const input = worldMatchInput(world, { helperShare: helpers, families });
+  const id = rider === undefined ? input.requests[0]?.allocationId : world.chart.allocations[rider - 1]?.id;
+  if (!id) throw new Stop('There is no such rider.');
+  const c = choicesFor(input, id);
+  const own = world.chart.allocations.find((a) => a.id === id)!;
+  const why = { OPTIONS: '', NOBODY_COMPATIBLE: 'Nobody compatible yet.', NOT_ASKING: 'You have not asked for a swap.', IN_A_PARTY: 'You are travelling in a party, so any change is decided for the party together.', NOT_AVAILABLE: 'This is not available.' }[c.reason];
+  return [`1. Keep berth ${own.berthNumber}. This is always fine and needs no reason.`, ...c.options.flatMap((o, i) => ['', `${i + 2}. Berth ${o.to.berth}`, ...o.text.map((t) => `   ${t}`)]), ...(why ? ['', why] : []), '',
+    c.search === 'FINISHED' ? 'We looked at every possible swap of up to four people for you.' : 'We did not finish looking, so there may be other choices.'].join('\n');
+}
+
+function audit(args: string[]): string {
+  const { world, helpers, families } = makeWorld(args, ['helpers', 'families']);
+  const input = worldMatchInput(world, { helperShare: helpers, families });
+  const r = matchBest(input);
+  if (!r.ok) throw new Stop(r.problems[0]!.message);
+  const a = auditOutcome(input, r.value.swaps);
+  const lines = (rows: readonly AuditRow[]) => rows.map((x) => `  ${words(x.group).replaceAll('_', ' ').padEnd(24)}${x.asked === null ? 'fewer than 5, hidden' : `${String(x.helped).padStart(3)} of ${String(x.asked).padStart(3)}`}`);
+  return [`${a.overall.helped} of ${a.overall.asked} riders would get a berth they like better.`, '', 'Asked for:', ...lines(a.byWish), '', 'Holding now:', ...lines(a.byPresentBerth), '', `Largest gap between wishes shown: ${Math.round(a.largestGap * 100)} percentage points.`, 'This measures one made-up train. It does not promise fairness.'].join('\n');
 }
 
 function verify(file: string | undefined): string {
@@ -181,7 +208,7 @@ function showCase(id: string | undefined): string {
     out.push('', summary, ...found.loops.map((l) => `  ${[...l, l[0]!].map((id) => name.get(id)).join(' > ')}`));
   }
   if (c.lab) out.push('', ...labCase(c));
-  const later = c.phases.filter((p) => p > 5);
+  const later = c.phases.filter((p) => p > 6);
   if (later.length) out.push('', `The rest of this case is not built yet (phase ${later.join(', ')}).`);
   return out.join('\n');
 }
@@ -191,6 +218,8 @@ function main([command, ...rest]: string[]): string {
   if (command === 'match') return match(rest);
   if (command === 'loops') return loops(rest);
   if (command === 'best') return best(rest);
+  if (command === 'explain') return explain(rest);
+  if (command === 'audit') return audit(rest);
   if (command === 'verify') return verify(rest[0]);
   if (command === 'case') return showCase(rest[0]);
   if (command !== 'reset' && command !== 'check') throw new Stop(HELP);
