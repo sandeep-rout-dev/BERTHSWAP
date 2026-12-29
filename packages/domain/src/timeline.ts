@@ -23,8 +23,17 @@ export function berthKind(chart: Chart, coachId: string | null, berth: number | 
   return found?.ok ? found.value.kind : null;
 }
 
-/** Refuses the whole chart when any berth or rider is used twice on a leg. */
+const built = new WeakMap<Chart, Result<Timeline>>();
+/** Refuses the whole chart when any berth or rider is used twice on a leg. Charts are frozen, so each is checked once. */
 export function buildTimeline(chart: Chart): Result<Timeline> {
+  const known = built.get(chart);
+  if (known) return known;
+  const result = compute(chart);
+  built.set(chart, result);
+  return result;
+}
+
+function compute(chart: Chart): Result<Timeline> {
   const legCount = chart.route.calls.length - 1;
   const run = runId(chart.run);
   const held = new Map<ResourceId, Allocation[][]>();

@@ -39,6 +39,11 @@ describe('berth timeline', () => {
     const coaches = [{ physicalId: 'coach-1', displayName: 'M1', travelClass: '3E', layoutId: 'x', layoutRevision: 1 }];
     expect(codes(build([['a', 80, 0, 4], ['b', 80, 0, 4]], { coaches }))).toEqual(['BERTH_OVERLAP']);
   });
+  test('a chart is checked once and the answer reused; a new revision is checked again', () => {
+    const c = must(parseChart(chart([['asha', 1, 0, 4]])));
+    expect(buildTimeline(c)).toBe(buildTimeline(c));
+    expect(buildTimeline(must(parseChart(chart([['asha', 1, 0, 4]]))))).not.toBe(buildTimeline(c));
+  });
   test('property INV-P2: accepted exactly when no berth or rider is used twice on a leg', () => {
     const row = fc.tuple(fc.constantFrom('a', 'b', 'c', 'd', 'e'), fc.integer({ min: 1, max: 3 }), fc.nat(3), fc.integer({ min: 1, max: 4 }))
       .map(([who, berth, from, n]): Row => [who, berth, from, Math.min(4, from + n)]);

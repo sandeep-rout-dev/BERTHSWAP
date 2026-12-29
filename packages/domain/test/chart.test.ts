@@ -1,5 +1,6 @@
+import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
-import { parseChart } from '../src/index.ts';
+import { eligibilityOf, parseChart } from '../src/index.ts';
 import { chart, codes, must } from './helpers.ts';
 
 const good = () => chart([['asha', 1, 0, 4], ['dev', 2, 0, 4]]);
@@ -39,5 +40,20 @@ describe('reading a chart', () => {
   test('reports every problem, not only the first', () => {
     const c = good();
     expect(codes(parseChart({ ...c, allocations: c.allocations.map((a) => ({ ...a, alight: 9 })) }))).toHaveLength(2);
+  });
+});
+
+describe('damaged charts', () => {
+  test('property: any value placed anywhere is read or refused, never a crash', () => {
+    const paths = [['run'], ['run', 'originDate'], ['route'], ['route', 1], ['route', 1, 'arrival'], ['coaches', 0, 'layoutId'], ['allocations', 0], ['allocations', 0, 'board'], ['allocations', 0, 'holder'], ['allocations', 1, 'berthNumber'], ['sourceRevision']];
+    fc.assert(fc.property(fc.constantFrom(...paths), fc.anything(), (path, junk) => {
+      const c = structuredClone(good()) as unknown as Record<string | number, unknown>;
+      let at = c;
+      for (const k of path.slice(0, -1)) at = at[k] as typeof at;
+      at[path.at(-1)!] = junk;
+      const r = parseChart(c);
+      if (r.ok) for (const a of r.value.allocations) expect(eligibilityOf(r.value, a.id).ok).toBe(true);
+      else expect(r.problems.length).toBeGreaterThan(0);
+    }), { numRuns: 2000 });
   });
 });
