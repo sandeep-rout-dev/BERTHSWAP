@@ -10,12 +10,14 @@
     "packages/*"
   ],
   "scripts": {
-    "demo": "node packages/simulator/src/cli.ts show",
-    "case": "node packages/simulator/src/cli.ts case",
-    "reset": "node packages/simulator/src/cli.ts reset",
+    "demo": "node packages/lab/src/cli.ts show",
+    "match": "node packages/lab/src/cli.ts match",
+    "bench": "node packages/lab/src/bench.ts",
+    "case": "node packages/lab/src/cli.ts case",
+    "reset": "node packages/lab/src/cli.ts reset",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "fixtures:check": "node packages/simulator/src/cli.ts check",
+    "fixtures:check": "node packages/lab/src/cli.ts check",
     "check": "npm run typecheck && npm test && npm run fixtures:check"
   },
   "devDependencies": {

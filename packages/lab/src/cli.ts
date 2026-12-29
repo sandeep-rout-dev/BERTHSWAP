@@ -1,12 +1,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { buildTimeline, callDate, eligibilityOf, findLayout, parseChart, resourceId, runId, type Chart, type Timeline } from '@berthswap/domain';
-import { CASES, fixtureFiles } from './cases.ts';
-import { DEFAULT_PARAMS, NOTICE, generateWorld } from './generate.ts';
+import { buildTimeline, callDate, eligibilityOf, findLayout, parseChart, resourceId, runId, type Chart, type MatchInput, type Timeline } from '@berthswap/domain';
+import { check } from '@berthswap/checker';
+import { METHODS, matchWith, type MethodName } from '@berthswap/engine';
+import { CASES, DEFAULT_PARAMS, NOTICE, caseMatchInput, fixtureFiles, generateWorld, worldMatchInput, type World } from '@berthswap/simulator';
 
 const HELP = `Commands:
   show [--seed text] [--riders number] [--journeys FULL|MIXED|SHORT] [--rac pairs]
   case <${CASES[0]!.id}..${CASES.at(-1)!.id}>
+  match [the same options as show] [--helpers share]
+           compare four ways of making two-person swaps
   reset    write the saved test cases again
   check    compare the saved test cases with the code`;
 const FIXTURES = new URL('../../../fixtures/', import.meta.url);
@@ -31,20 +34,44 @@ function table(chart: Chart, t: Timeline): string {
   return [...out, '', '. = no booking seen on this chart. It is never offered to anyone.'].join('\n');
 }
 
-function show(args: string[]): string {
-  let values;
+const TITLES: Record<MethodName, string> = { NO_SWAP: 'No swap', FIRST_COME: 'First come', GREEDY: 'Greedy', RANKED: 'Ranked' };
+/** One line per method, each result judged by the separate checker. */
+function compareMethods(input: MatchInput): string[] {
+  return (Object.keys(METHODS) as MethodName[]).map((m) => {
+    const r = matchWith(m, input);
+    if (!r.ok) throw new Stop(r.problems[0]!.message);
+    const wrong = check(input, r.value.swaps);
+    return `  ${TITLES[m].padEnd(12)}${String(r.value.improved).padStart(3)} improved ${String(r.value.swaps.length).padStart(3)} swaps ${String(r.value.totalGain).padStart(4)} gain   checker: ${wrong.length ? `FAILED ${wrong.join(', ')}` : 'passed'}`;
+  });
+}
+
+function makeWorld(args: string[], extra: { helpers?: { type: 'string' } } = {}): { world: World; helpers: number } {
+  let values: Record<string, string | undefined>;
   try {
-    ({ values } = parseArgs({ args, options: { seed: { type: 'string' }, riders: { type: 'string' }, journeys: { type: 'string' }, rac: { type: 'string' } } }));
+    ({ values } = parseArgs({ args, options: { seed: { type: 'string' }, riders: { type: 'string' }, journeys: { type: 'string' }, rac: { type: 'string' }, ...extra } }) as { values: Record<string, string | undefined> });
   } catch { throw new Stop(`That option is not recognised or has no value.\n${HELP}`); }
   const world = generateWorld({
-    ...DEFAULT_PARAMS, seed: values.seed ?? DEFAULT_PARAMS.seed, riders: Number(values.riders ?? DEFAULT_PARAMS.riders),
-    journeys: (values.journeys ?? DEFAULT_PARAMS.journeys) as 'FULL', racPairs: Number(values.rac ?? 0),
+    ...DEFAULT_PARAMS, seed: values['seed'] ?? DEFAULT_PARAMS.seed, riders: Number(values['riders'] ?? DEFAULT_PARAMS.riders),
+    journeys: (values['journeys'] ?? DEFAULT_PARAMS.journeys) as 'FULL', racPairs: Number(values['rac'] ?? 0),
   });
   if (!world.ok) throw new Stop(world.problems[0]!.message);
-  const chart = parseChart(world.value.chart);
+  const helpers = Number(values['helpers'] ?? 0);
+  if (!(helpers >= 0 && helpers <= 1)) throw new Stop('The helper share must be between 0 and 1.');
+  return { world: world.value, helpers };
+}
+
+function show(args: string[]): string {
+  const { world } = makeWorld(args);
+  const chart = parseChart(world.chart);
   const t = chart.ok ? buildTimeline(chart.value) : chart;
   if (!chart.ok || !t.ok) throw new Stop('The generated chart did not pass its own checks.');
-  return `Train ${runId(chart.value.run)}, seed "${world.value.params.seed}", ${chart.value.allocations.length} riders\nFingerprint ${world.value.digest.slice(0, 16)}\n\n${table(chart.value, t.value)}`;
+  return `Train ${runId(chart.value.run)}, seed "${world.params.seed}", ${chart.value.allocations.length} riders\nFingerprint ${world.digest.slice(0, 16)}\n\n${table(chart.value, t.value)}`;
+}
+
+function match(args: string[]): string {
+  const { world, helpers } = makeWorld(args, { helpers: { type: 'string' } });
+  const input = worldMatchInput(world, { helperShare: helpers });
+  return [`Seed "${world.params.seed}": ${world.riders.length} riders, ${input.requests.length} asking.`, '', ...compareMethods(input), '', 'These are proposals only. Nobody has agreed and nothing has moved.'].join('\n');
 }
 
 function showCase(id: string | undefined): string {
@@ -57,13 +84,16 @@ function showCase(id: string | undefined): string {
     out.push(`  ${name}: ${t.ok ? 'ACCEPTED' : t.problems[0]!.code}`);
     if (parsed.ok) for (const a of parsed.value.allocations) { const e = eligibilityOf(parsed.value, a.id); if (e.ok) out.push(`    ${a.holder.slice(6)}: ${e.value.state}`); }
   }
-  const later = c.phases.filter((p) => p > 1);
-  if (later.length) out.push('', `Matching, consent or screens for this case are not built yet (phase ${later.join(', ')}).`);
+  const input = caseMatchInput(c);
+  if (input?.requests.length) out.push('', `Two-person swaps (expected best: ${c.served.pairs} improved; loops of up to four: ${c.served.upTo4}):`, ...compareMethods(input));
+  const later = c.phases.filter((p) => p > 2);
+  if (later.length) out.push('', `The rest of this case is not built yet (phase ${later.join(', ')}).`);
   return out.join('\n');
 }
 
 function main([command, ...rest]: string[]): string {
   if (command === 'show') return show(rest);
+  if (command === 'match') return match(rest);
   if (command === 'case') return showCase(rest[0]);
   if (command !== 'reset' && command !== 'check') throw new Stop(HELP);
   const files = Object.entries(fixtureFiles());

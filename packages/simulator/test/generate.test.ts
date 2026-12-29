@@ -24,9 +24,9 @@ describe('SIM-01: same seed, same world', () => {
 });
 
 describe('every generated chart is legal', () => {
-  test('property: any seed and mix of settings gives a chart the domain accepts, or a clear capacity error', () => {
+  test('property: any seed and mix of settings gives a chart the domain accepts, or a clear capacity error', async () => {
     let built = 0;
-    fc.assert(fc.property(fc.record({
+    await fc.assert(fc.property(fc.record({
       seed: fc.string({ minLength: 1, maxLength: 8 }), stations: fc.integer({ min: 2, max: 20 }), coaches: fc.integer({ min: 1, max: 3 }), riders: fc.integer({ min: 0, max: 150 }),
       journeys: fc.constantFrom('FULL' as const, 'MIXED' as const, 'SHORT' as const), groupShare: fc.constantFrom(0, 0.5, 1), racPairs: fc.nat(5), emptyBerths: fc.nat(10),
     }), ({ coaches, ...over }) => {

@@ -44,9 +44,9 @@ describe('reading a chart', () => {
 });
 
 describe('damaged charts', () => {
-  test('property: any value placed anywhere is read or refused, never a crash', () => {
+  test('property: any value placed anywhere is read or refused, never a crash', async () => {
     const paths = [['run'], ['run', 'originDate'], ['route'], ['route', 1], ['route', 1, 'arrival'], ['coaches', 0, 'layoutId'], ['allocations', 0], ['allocations', 0, 'board'], ['allocations', 0, 'holder'], ['allocations', 1, 'berthNumber'], ['sourceRevision']];
-    fc.assert(fc.property(fc.constantFrom(...paths), fc.anything(), (path, junk) => {
+    await fc.assert(fc.property(fc.constantFrom(...paths), fc.anything(), (path, junk) => {
       const c = structuredClone(good()) as unknown as Record<string | number, unknown>;
       let at = c;
       for (const k of path.slice(0, -1)) at = at[k] as typeof at;

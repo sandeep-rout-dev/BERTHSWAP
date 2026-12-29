@@ -44,11 +44,11 @@ describe('berth timeline', () => {
     expect(buildTimeline(c)).toBe(buildTimeline(c));
     expect(buildTimeline(must(parseChart(chart([['asha', 1, 0, 4]]))))).not.toBe(buildTimeline(c));
   });
-  test('property INV-P2: accepted exactly when no berth or rider is used twice on a leg', () => {
+  test('property INV-P2: accepted exactly when no berth or rider is used twice on a leg', async () => {
     const row = fc.tuple(fc.constantFrom('a', 'b', 'c', 'd', 'e'), fc.integer({ min: 1, max: 3 }), fc.nat(3), fc.integer({ min: 1, max: 4 }))
       .map(([who, berth, from, n]): Row => [who, berth, from, Math.min(4, from + n)]);
     let accepted = 0;
-    fc.assert(fc.property(fc.array(row, { maxLength: 6 }), (rows) => {
+    await fc.assert(fc.property(fc.array(row, { maxLength: 6 }), (rows) => {
       const used = rows.flatMap(([w, b, f, t]) => Array.from({ length: t - f }, (_, i) => [`berth${b}/${f + i}`, `${w}/${f + i}`]));
       const legal = [0, 1].every((k) => new Set(used.map((u) => u[k])).size === used.length);
       if (legal) accepted++;

@@ -16,6 +16,16 @@ describe('command line', () => {
     expect(run('case', 'D05')).toMatch(/Expected[\s\S]*Actual[\s\S]*BERTH_OVERLAP/);
     expect(run('case', 'D02')).toMatch(/not built yet/i);
   });
+  test('case D01 shows each method, what it served, and the checker’s verdict', () => {
+    const out = run('case', 'D01');
+    expect(out).toMatch(/No swap +0/);
+    expect(out.match(/ 2 improved.*passed/g)).toHaveLength(3);
+  });
+  test('match compares the four methods on one made-up train', () => {
+    const out = run('match', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL');
+    expect(out.match(/(No swap|First come|Greedy|Ranked).*passed/g)).toHaveLength(4);
+    expect(out).toMatch(/proposals only/i);
+  });
   test.each([['case', 'D99'], ['show', '--riders', 'many'], ['show', '--riders'], ['show', '--colour', 'x'], ['nonsense']])('fails clearly: %s %s', (...a) => {
     const r = spawnSync(process.execPath, [cli, ...a.filter(Boolean)], { encoding: 'utf8' });
     expect(r.status).toBe(1);
