@@ -23,6 +23,8 @@ describe('decision certificates', () => {
   test.each<[string, (c: any) => void, string]>([
     ['a better score than the swaps give', (c) => { c.score.improved = 5; }, 'WRONG_SCORE'],
     ['a changed total gain', (c) => { c.score.totalGain = 9; }, 'WRONG_SCORE'],
+    ['a bound below the score', (c) => { c.bound = 3; }, 'BAD_BOUND'],
+    ['a bound above the ceiling', (c) => { c.bound = 99; }, 'BAD_BOUND'],
     ['a move to another berth', (c) => { c.swaps[0].moves[0].to = c.swaps[0].moves[0].from; }, 'SWAPS_REJECTED'],
     ['a missing move', (c) => { c.swaps[0].moves.pop(); }, 'SWAPS_REJECTED'],
     ['a ceiling lowered to match a worse answer', (c) => { c.ceiling = 2; }, 'BAD_CEILING'],

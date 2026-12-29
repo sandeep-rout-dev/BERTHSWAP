@@ -45,8 +45,8 @@ function brute(arrows: Arrow[][], now: number[], blocks: [number, number][], hel
   return top;
 }
 const small = fc.record({
-  raw: fc.array(fc.uniqueArray(fc.record({ to: fc.integer({ min: 1, max: 7 }), rank: fc.integer({ min: 0, max: 3 }) }), { maxLength: 4, selector: (a) => a.to }), { minLength: 2, maxLength: 7 }),
-  now: fc.array(fc.integer({ min: 1, max: 4 }), { minLength: 7, maxLength: 7 }),
+  raw: fc.array(fc.uniqueArray(fc.record({ to: fc.integer({ min: 1, max: 7 }), rank: fc.integer({ min: 0, max: 4 }) }), { maxLength: 4, selector: (a) => a.to }), { minLength: 2, maxLength: 7 }),
+  now: fc.array(fc.integer({ min: 1, max: 5 }), { minLength: 7, maxLength: 7 }),
   blocks: fc.uniqueArray(fc.tuple(fc.integer({ min: 1, max: 7 }), fc.integer({ min: 1, max: 7 })), { maxLength: 2 }),
   helpers: fc.uniqueArray(fc.integer({ min: 1, max: 7 }), { maxLength: 3 }),
 }).map(({ raw, now, blocks, helpers }) => ({ now, helpers, blocks: blocks.filter(([a, b]) => a !== b), arrows: raw.map((l, i) => l.filter((a) => a.to <= raw.length && a.to !== i + 1)) }));
@@ -90,6 +90,12 @@ describe('is it really the best?', () => {
     const r = best(drawn([[{ to: 2, rank: 0 }, { to: 3, rank: 3 }], [{ to: 1, rank: 0 }, { to: 4, rank: 3 }], [{ to: 1, rank: 0 }], [{ to: 2, rank: 0 }]], [4, 4, 1, 1]));
     expect(scoreOf(r)).toEqual([4, 4, -4]);
   });
+  test('more people wins even against a very large gain, and the gain is then the best for that many', () => {
+    // Loop 1-2-3 gains 15 for three. Pairs 1-4 and 2-5 help four but gain only 4; pairs 1-4 and 2-6 gain 6.
+    const r = best(drawn([[{ to: 2, rank: 0 }, { to: 4, rank: 4 }], [{ to: 3, rank: 0 }, { to: 5, rank: 4 }, { to: 6, rank: 4 }], [{ to: 1, rank: 0 }], [{ to: 1, rank: 0 }], [{ to: 2, rank: 0 }], [{ to: 2, rank: 0 }]], [5, 5, 5, 1, 1, 3]));
+    expect(scoreOf(r)).toEqual([4, 6, -4]);
+    expect(r.fullyProven).toBe(true);
+  });
   test('a helper is not moved when it makes no difference', () => {
     const r = best(drawn([[{ to: 2, rank: 0 }, { to: 3, rank: 0 }], [{ to: 1, rank: 0 }], [{ to: 2, rank: 1 }]], [1, 1, 1], [], [3]));
     expect(scoreOf(r)).toEqual([2, 2, -2]);
@@ -116,6 +122,13 @@ describe('whole coaches', () => {
     expect(a!.seed).toBe('one');
     expect(a!.score.improved).toBe(b!.score.improved);
   });
+  test('a tie is not always won by the same rider', () => {
+    // Rider 1 can swap with 2 or with 3, and nothing separates them.
+    const i = drawn([[{ to: 2, rank: 0 }, { to: 3, rank: 0 }], [{ to: 1, rank: 0 }], [{ to: 1, rank: 0 }]], [1, 1, 1]);
+    const winners = Array.from({ length: 40 }, (_, k) => best(i, { seed: `s${k}` }).swaps[0]!.moves[1]!.holder);
+    expect(winners.filter((w) => w === 'rider-2').length).toBeGreaterThan(8);
+    expect(winners.filter((w) => w === 'rider-3').length).toBeGreaterThan(8);
+  });
   test('two coaches are solved apart and add up', () => {
     const two = world({ riders: 144, composition: [{ ...COACH, count: 2 }] });
     const only = (coach: string) => ({ ...two, requests: two.requests.filter((r) => two.chart.allocations.find((a) => a.id === r.allocationId)!.coachId === coach) });
@@ -137,6 +150,22 @@ describe('whole coaches', () => {
 });
 
 describe('running out of budget', () => {
+  test('property: whatever is switched off, every claim made is true', async () => {
+    const seen = { proven: 0, unproven: 0, cut: 0 };
+    await fc.assert(fc.property(small, fc.constantFrom(0, 200), fc.constantFrom(0, 5, Infinity), fc.constantFrom(0, 1, 3, Infinity), ({ arrows, now, blocks, helpers }, rounds, maxSteps, maxLoopsPerGroup) => {
+      const i = drawn(arrows, now, blocks, helpers);
+      const want = brute(arrows, now, blocks, helpers, 4);
+      const r = best(i, { rounds, maxSteps, maxLoopsPerGroup });
+      expect(check(i, r.swaps)).toEqual([]);
+      expect(r.bound).toBeGreaterThanOrEqual(want[0]);
+      expect(r.score.improved).toBeLessThanOrEqual(want[0]);
+      if (r.primaryProven) expect(r.score.improved).toBe(want[0]);
+      if (r.fullyProven) expect(scoreOf(r).map((x) => x + 0)).toEqual(want.map((x) => x + 0));
+      seen[r.fullyProven ? 'proven' : 'unproven']++;
+      if (!r.search.complete) seen.cut++;
+    }), { numRuns: 2000 });
+    expect(Math.min(seen.proven, seen.unproven, seen.cut)).toBeGreaterThan(20);
+  });
   const i = world({ seed: 'p' });
   test('no time at all still gives a valid answer and claims nothing it cannot support', () => {
     let t = 0;

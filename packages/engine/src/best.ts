@@ -110,7 +110,9 @@ export function bestOf(graph: Graph, options: Partial<BestOptions> = {}): BestRe
   let steps = 0, bound = 0;
   let primary = search.complete, full = search.complete;
   const picked: Loop[] = [];
-  groups.forEach((group, g) => {
+  groups.forEach((listed, g) => {
+    // The seed sets the order of riders, so who wins an exact tie does not depend on booking numbers.
+    const group = [...listed].sort((a, b) => tieOrder(o.seed, a) - tieOrder(o.seed, b) || (a < b ? -1 : 1));
     const holders = new Map<string, number>();
     const memberOf = new Map(group.map((id) => { const who = graph.riders.get(id)!.allocation.holder; if (!holders.has(who)) holders.set(who, holders.size); return [id, holders.get(who)!] as const; }));
     const strict = strictWeights(group.length);
