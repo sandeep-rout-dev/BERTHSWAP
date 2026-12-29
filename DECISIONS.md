@@ -39,6 +39,9 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-24 | Riders with no request are never matched, even if a swap looks harmless | Willingness is never assumed |
 | D-25 | Loop limits apply per group and are shared between riders | A single limit let the first few riders use all the space |
 | D-26 | No time limit by default | The same input must give the same answer |
+| D-27 | One exact method with a budget, for small and large trains alike | It proved the best on every benchmark train, so a separate rough method is not needed |
+| D-28 | More riders improved always comes before more gain | Specification A5; the trade-off is reported |
+| D-29 | Decision certificates hold the whole made-up chart | Evaluators need it; passengers must never receive one |
 
 ## Open
 

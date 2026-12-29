@@ -4,6 +4,8 @@
 
 `npm run bench:loops` writes [phase3.csv](phase3.csv): loops found, 48 settings, 30 seeds each. `reach` columns count riders who appear in at least one loop, which is not how many can be served together. Its `ms` covers only the loop search. Twenty loops per seed go to the checker.
 
+`npm run bench:best` writes [phase4.csv](phase4.csv) (riders improved by five methods on 780 trains, and how many were proved best) and [phase4-time.csv](phase4-time.csv) (time to choose, run alone).
+
 For `phase2.csv`:
 
 - **All riders and wishes are invented.** "Improved" means a simulated preference, not a satisfied person.

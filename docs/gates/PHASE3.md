@@ -28,4 +28,4 @@
 7. **Screenshots and cost.** No screen yet. Nothing paid.
 8. **Known limits.** Finding loops is not choosing them: the best set comes in Phase 4. Same coach and identical journeys only. Loops of five or more are never looked for. When a limit is hit, the share per rider is even but the choice within a share follows booking order.
 9. **Next.** Phase 4: choose the best set of loops, with an exact method, a fast method and an outside solver used only in tests.
-10. **Approval.** Waiting for the user.
+10. **Approval.** Approved by the user on 30 December 2026.

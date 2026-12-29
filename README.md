@@ -2,18 +2,20 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 3 (loops of three and four) complete, waiting for approval. Choosing the best set of loops, consent and the website are not built yet.
+**Status:** Phase 4 (choosing the best set of swaps) complete, waiting for approval. Different journeys, consent and the website are not built yet.
 
 ```
 npm install
 npm run demo              # a made-up train: who holds each berth on each leg
 npm run match             # four ways of making two-person swaps, compared
 npm run loops             # every possible swap of two, three and four people
+npm run best              # simple pairing against the best choice for the whole train
 npm run case -- D05       # one written case, expected beside actual
 npm run check             # types, tests and saved cases
 npm run reset             # write the saved cases again
 npm run bench             # about 40 seconds; run it with nothing else busy
 npm run bench:loops       # about 80 seconds; the same applies
+npm run bench:best        # about 50 seconds; the same applies
 ```
 
 Needs Node 24 or newer. To change the train: `npm run demo -- --seed anything --riders 72 --journeys FULL`.
@@ -24,7 +26,7 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE3.md](docs/gates/PHASE3.md) |
+| Latest gate report | [PHASE4.md](docs/gates/PHASE4.md) |
 | Order of work | [BACKLOG.md](BACKLOG.md) |
 | Decisions and open questions | [DECISIONS.md](DECISIONS.md) |
 | Screens and sequences | [SCREEN_FLOWS.md](SCREEN_FLOWS.md) |
