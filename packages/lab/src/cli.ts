@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { buildTimeline, callDate, eligibilityOf, findLayout, parseChart, resourceId, runId, type Chart, type MatchInput, type Timeline } from '@berthswap/domain';
 import { check } from '@berthswap/checker';
-import { METHODS, matchWith, type MethodName } from '@berthswap/engine';
+import { METHODS, buildGraph, findLoops, matchWith, proposeLoop, type LoopLimits, type MethodName } from '@berthswap/engine';
 import { CASES, DEFAULT_PARAMS, NOTICE, caseMatchInput, fixtureFiles, generateWorld, worldMatchInput, type World } from '@berthswap/simulator';
 
 const HELP = `Commands:
@@ -10,6 +10,8 @@ const HELP = `Commands:
   case <${CASES[0]!.id}..${CASES.at(-1)!.id}>
   match [the same options as show] [--helpers share]
            compare four ways of making two-person swaps
+  loops [the same options as match] [--limit number]
+           find every swap loop of two, three and four people
   reset    write the saved test cases again
   check    compare the saved test cases with the code`;
 const FIXTURES = new URL('../../../fixtures/', import.meta.url);
@@ -45,10 +47,24 @@ function compareMethods(input: MatchInput): string[] {
   });
 }
 
-function makeWorld(args: string[], extra: { helpers?: { type: 'string' } } = {}): { world: World; helpers: number } {
+/** Finds loops and has the separate checker judge each one on its own. */
+function searchLoops(input: MatchInput, limits: Partial<LoopLimits> = {}) {
+  const graph = buildGraph(input);
+  if (!graph.ok) throw new Stop(graph.problems[0]!.message);
+  const found = findLoops(graph.value, limits);
+  // Checking replays the whole train, so very long lists are sampled evenly, and the summary says so.
+  const step = Math.ceil(found.loops.length / 4000) || 1;
+  const sample = found.loops.filter((_, i) => i % step === 0);
+  const failed = sample.filter((l) => { const s = proposeLoop(graph.value, l); return !s.ok || check(input, [s.value]).length > 0; }).length;
+  const counts = found.byLength.map((l) => `${l.found} of ${['two', 'three', 'four'][l.length - 2]}`).join(', ');
+  return { found, summary: `Loops found: ${counts}. ${failed ? `${failed} FAILED the checker.` : step > 1 ? `All ${sample.length} sampled passed the checker.` : 'Every one passed the checker.'}` };
+}
+
+const WORLD_OPTIONS = ['seed', 'riders', 'journeys', 'rac'];
+function makeWorld(args: string[], extra: string[] = []): { world: World; helpers: number; limit: number } {
   let values: Record<string, string | undefined>;
   try {
-    ({ values } = parseArgs({ args, options: { seed: { type: 'string' }, riders: { type: 'string' }, journeys: { type: 'string' }, rac: { type: 'string' }, ...extra } }) as { values: Record<string, string | undefined> });
+    ({ values } = parseArgs({ args, options: Object.fromEntries([...WORLD_OPTIONS, ...extra].map((name) => [name, { type: 'string' as const }])) }) as { values: Record<string, string | undefined> });
   } catch { throw new Stop(`That option is not recognised or has no value.\n${HELP}`); }
   const world = generateWorld({
     ...DEFAULT_PARAMS, seed: values['seed'] ?? DEFAULT_PARAMS.seed, riders: Number(values['riders'] ?? DEFAULT_PARAMS.riders),
@@ -57,7 +73,9 @@ function makeWorld(args: string[], extra: { helpers?: { type: 'string' } } = {})
   if (!world.ok) throw new Stop(world.problems[0]!.message);
   const helpers = Number(values['helpers'] ?? 0);
   if (!(helpers >= 0 && helpers <= 1)) throw new Stop('The helper share must be between 0 and 1.');
-  return { world: world.value, helpers };
+  const limit = Number(values['limit'] ?? 100_000);
+  if (!Number.isInteger(limit) || limit < 0) throw new Stop('The limit must be a whole number.');
+  return { world: world.value, helpers, limit };
 }
 
 function show(args: string[]): string {
@@ -69,9 +87,23 @@ function show(args: string[]): string {
 }
 
 function match(args: string[]): string {
-  const { world, helpers } = makeWorld(args, { helpers: { type: 'string' } });
+  const { world, helpers } = makeWorld(args, ['helpers']);
   const input = worldMatchInput(world, { helperShare: helpers });
   return [`Seed "${world.params.seed}": ${world.riders.length} riders, ${input.requests.length} asking.`, '', ...compareMethods(input), '', 'These are proposals only. Nobody has agreed and nothing has moved.'].join('\n');
+}
+
+function loops(args: string[]): string {
+  const { world, helpers, limit } = makeWorld(args, ['helpers', 'limit']);
+  const input = worldMatchInput(world, { helperShare: helpers });
+  const { found, summary } = searchLoops(input, { maxLoopsPerGroup: limit });
+  const reach = found.byLength.map(({ length }) => new Set(found.loops.filter((l) => l.length <= length).flat()).size);
+  return [
+    `Seed "${world.params.seed}": ${world.riders.length} riders, ${input.requests.length} asking, ${found.ridersInGroups} who could be in some loop.`, '', summary,
+    `Riders with at least one possible swap: ${reach[0]} with pairs only, ${reach[1]} with up to three people, ${reach[2]} with up to four.`,
+    found.complete ? 'The search finished: these are all the loops of up to four people.' : 'The search was NOT finished: the limit was reached, so other loops exist.',
+    ...(found.longerLoopsPossible ? ['Loops of five or more people were not looked for.'] : []),
+    '', 'Loops overlap: one rider can appear in many. Choosing the best set comes in phase 4.',
+  ].join('\n');
 }
 
 function showCase(id: string | undefined): string {
@@ -86,7 +118,12 @@ function showCase(id: string | undefined): string {
   }
   const input = caseMatchInput(c);
   if (input?.requests.length) out.push('', `Two-person swaps (expected best: ${c.served.pairs} improved; loops of up to four: ${c.served.upTo4}):`, ...compareMethods(input));
-  const later = c.phases.filter((p) => p > 2);
+  if (input) {
+    const { found, summary } = searchLoops(input);
+    const name = new Map(input.chart.allocations.map((a) => [a.id, a.holder.slice(6)]));
+    out.push('', summary, ...found.loops.map((l) => `  ${[...l, l[0]!].map((id) => name.get(id)).join(' > ')}`));
+  }
+  const later = c.phases.filter((p) => p > 3);
   if (later.length) out.push('', `The rest of this case is not built yet (phase ${later.join(', ')}).`);
   return out.join('\n');
 }
@@ -94,6 +131,7 @@ function showCase(id: string | undefined): string {
 function main([command, ...rest]: string[]): string {
   if (command === 'show') return show(rest);
   if (command === 'match') return match(rest);
+  if (command === 'loops') return loops(rest);
   if (command === 'case') return showCase(rest[0]);
   if (command !== 'reset' && command !== 'check') throw new Stop(HELP);
   const files = Object.entries(fixtureFiles());

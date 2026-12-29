@@ -1,12 +1,12 @@
 import {
   berthKind, buildTimeline, eligibilityOf, fail, ok, problem, resourceId, runId, validateRequests,
-  type Allocation, type BerthKind, type MatchInput, type ResourceId, type Result, type Swap, type SwapRequest,
+  type Allocation, type BerthKind, type MatchInput, type Move, type ResourceId, type Result, type Swap, type SwapRequest,
 } from '@berthswap/domain';
 
 export interface Rider { readonly allocation: Allocation; readonly request: SwapRequest; readonly resource: ResourceId; readonly kind: BerthKind }
 /** `from` would take the berth `to` has now. */
 export interface Arc { readonly from: string; readonly to: string; readonly resource: ResourceId; readonly rank: number; readonly gain: number; readonly source: 'STATED'; readonly requestRevision: number; readonly expiresAt: number }
-export interface Graph { readonly input: MatchInput; readonly riders: ReadonlyMap<string, Rider>; readonly arcs: ReadonlyMap<string, ReadonlyMap<string, Arc>> }
+export interface Graph { readonly input: MatchInput; readonly riders: ReadonlyMap<string, Rider>; readonly arcs: ReadonlyMap<string, ReadonlyMap<string, Arc>>; readonly blocked: ReadonlySet<string> }
 
 export type ArcVerdict = 'ALLOWED' | 'SAME_RIDER' | 'NOT_ELIGIBLE' | 'NO_REQUEST' | 'EXPIRED' | 'DIFFERENT_COACH' | 'DIFFERENT_JOURNEY' | 'BLOCKED' | 'NOT_ACCEPTED' | 'WOULD_BE_WORSE' | 'NO_IMPROVEMENT';
 
@@ -70,7 +70,7 @@ export function buildGraph(input: MatchInput): Result<Graph> {
     }
     arcs.set(taker.allocation.id, out);
   }
-  return ok({ input, riders, arcs });
+  return ok({ input, riders, arcs, blocked: blocks });
 }
 
 /** For tests and staff tools only: the reason could reveal a block or another rider's wishes. */
@@ -88,17 +88,36 @@ export function explainArc(input: MatchInput, from: string, to: string): ArcVerd
   return 'NOT_ELIGIBLE';
 }
 
-/** Checks one possible pair. Invitations, the board and automatic matching all come through here. */
-export function proposePair(graph: Graph, one: string, other: string): Result<Swap> {
-  const participants = [one, other].sort((a, b) => (a < b ? -1 : 1));
-  const [a, b] = participants.map((id) => graph.riders.get(id));
-  const there = graph.arcs.get(participants[0]!)?.get(participants[1]!);
-  const back = graph.arcs.get(participants[1]!)?.get(participants[0]!);
-  if (!a || !b || !there || !back || there.gain + back.gain <= 0) return fail(problem('NOT_AVAILABLE', 'This is not available.'));
-  const move = (r: Rider, arc: Arc) => ({ allocationId: r.allocation.id, holder: r.allocation.holder, from: r.resource, to: arc.resource, board: r.allocation.board, alight: r.allocation.alight, gain: arc.gain });
+export const MAX_LOOP = 4;
+const unavailable = () => fail(problem('NOT_AVAILABLE', 'This is not available.'));
+
+/** Two people who may not share any swap: a contact block, or the same rider on two bookings. */
+export const mayNotShare = (graph: Graph, a: Rider, b: Rider): boolean =>
+  a.allocation.holder === b.allocation.holder || graph.blocked.has(blockKey(a.allocation.holder, b.allocation.holder));
+
+/**
+ * Checks one possible loop of two to four riders, each taking the next one's berth.
+ * Invitations, the board and automatic matching all come through here. It never says why it refuses.
+ */
+export function proposeLoop(graph: Graph, ids: readonly string[]): Result<Swap> {
+  if (ids.length < 2 || ids.length > MAX_LOOP || new Set(ids).size !== ids.length) return unavailable();
+  const lowest = ids.reduce((best, id, i) => (id < ids[best]! ? i : best), 0);
+  const participants = [...ids.slice(lowest), ...ids.slice(0, lowest)];
+  const moves: Move[] = [];
+  const riders: Rider[] = [];
+  for (const [i, id] of participants.entries()) {
+    const rider = graph.riders.get(id);
+    const arc = graph.arcs.get(id)?.get(participants[(i + 1) % participants.length]!);
+    if (!rider || !arc || riders.some((r) => mayNotShare(graph, r, rider))) return unavailable();
+    riders.push(rider);
+    const { holder, board, alight } = rider.allocation;
+    moves.push({ allocationId: id, holder, from: rider.resource, to: arc.resource, board, alight, gain: arc.gain });
+  }
+  if (!moves.some((m) => m.gain > 0)) return unavailable();
   return ok({
-    participants, moves: [move(a, there), move(b, back)], chartRevision: graph.input.chart.sourceRevision,
-    requestRevisions: { [a.allocation.id]: a.request.revision, [b.allocation.id]: b.request.revision },
-    expiresAt: Math.min(a.request.expiresAt, b.request.expiresAt),
+    participants, moves, chartRevision: graph.input.chart.sourceRevision,
+    requestRevisions: Object.fromEntries(riders.map((r) => [r.allocation.id, r.request.revision])),
+    expiresAt: Math.min(...riders.map((r) => r.request.expiresAt)),
   });
 }
+export const proposePair = (graph: Graph, one: string, other: string): Result<Swap> => proposeLoop(graph, [one, other]);

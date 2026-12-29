@@ -21,6 +21,15 @@ describe('command line', () => {
     expect(out).toMatch(/No swap +0/);
     expect(out.match(/ 2 improved.*passed/g)).toHaveLength(3);
   });
+  test('case D02 lists the three-way loop and D11 lists none', () => {
+    expect(run('case', 'D02')).toMatch(/Loops found: 0 of two, 1 of three, 0 of four\. Every one passed/);
+    expect(run('case', 'D02')).toContain('a > b > c > a');
+    expect(run('case', 'D11')).toMatch(/Loops found: 0 of two, 0 of three, 0 of four/);
+  });
+  test('loops reports counts and whether the search finished', () => {
+    expect(run('loops', '--seed', 'cli', '--riders', '40')).toMatch(/search finished/i);
+    expect(run('loops', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL', '--limit', '50')).toMatch(/not finished/i);
+  });
   test('match compares the four methods on one made-up train', () => {
     const out = run('match', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL');
     expect(out.match(/(No swap|First come|Greedy|Ranked).*passed/g)).toHaveLength(4);

@@ -12,6 +12,8 @@
   "scripts": {
     "demo": "node packages/lab/src/cli.ts show",
     "match": "node packages/lab/src/cli.ts match",
+    "loops": "node packages/lab/src/cli.ts loops",
+    "bench:loops": "node packages/lab/src/bench-loops.ts",
     "bench": "node packages/lab/src/bench.ts",
     "case": "node packages/lab/src/cli.ts case",
     "reset": "node packages/lab/src/cli.ts reset",
