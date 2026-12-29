@@ -20,7 +20,7 @@
 
    It could help many more riders, **but only if nearly everyone agrees**, and it nearly doubles the moving about. At 30 percent agreement the benefit is small.
 6. **Why the checks matter.** Matching riders whose journeys merely overlap, and letting them keep the new berth, looks fine until someone else boards. With 72 riders, mixed journeys and balanced wishes, of 20.3 such pair swaps per train, 5.0 double-booked a berth and 6.2 put someone in a berth with no booking for them. BerthSwap refuses all of these.
-7. **Speed.** Up to 72 riders: 0.2 seconds at most. 144 riders: 1.1 seconds at most.
+7. **Speed.** Up to 72 riders: 0.2 seconds at most. 144 riders: 1.1 seconds at most. Another project was using the processor heavily during these runs, so true times are probably shorter.
 8. **Screenshots and cost.** No screen yet. Nothing paid.
 9. **Known limits.**
    - A part-journey swap depends on everyone going back on time. A rider who will not move back is a real problem that no algorithm solves. It stays a lab feature.

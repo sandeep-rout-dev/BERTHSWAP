@@ -31,7 +31,7 @@
    | 720 | 50% | 93 / 233 / 233 | 66 / 134 / 134 | 5,000 |
    | 720 | 100% | 1,489 / 2,865 / 2,865 | 1,006 / 2,343 / 2,343 | 5,000 |
 
-   Only 6 to 10 trains were timed at 720 riders. Ryzen 7 8840HS, Node 26.14.
+   Only 6 to 10 trains were timed at 720 riders. Ryzen 7 8840HS, Node 26.14. Another project was using the processor heavily during these runs, so true times are probably shorter.
 7. **Screenshots and cost.** No screen yet. Nothing paid. HiGHS is installed only in an ignored test folder.
 8. **Known limits.**
    - Proposals only. Every member of a loop must agree, and larger loops are more likely to fail. That cost is **not** in these figures; it comes with consent in Phase 7.
