@@ -167,6 +167,14 @@ test('property: groups and everyone else together match trying every possible re
   expect(reunited).toBeGreaterThan(100); expect(packages).toBeGreaterThan(20);
 });
 
+test('a dense coach of families is decided in seconds, not minutes', () => {
+  // The densest train found while building this phase. The limit here is loose so a busy computer cannot fail it.
+  const w = generateWorld({ ...DEFAULT_PARAMS, seed: 'phase6-0', riders: 72, optIn: 1, journeys: 'FULL', groupShare: 0.5 }); if (!w.ok) throw new Error();
+  const i = worldMatchInput(w.value, { families: true });
+  const start = performance.now();
+  expect(best(i).score.groups).toBeGreaterThanOrEqual(5);
+  expect(performance.now() - start).toBeLessThan(10_000);
+});
 test('made-up trains with families: checked, bounded, and repeatable', () => {
   for (const seed of ['f1', 'f2', 'f3']) {
     const w = generateWorld({ ...DEFAULT_PARAMS, seed, riders: 72, journeys: 'FULL', optIn: 0.6, groupShare: 0.6 }); if (!w.ok) throw new Error();

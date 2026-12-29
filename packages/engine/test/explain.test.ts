@@ -78,5 +78,6 @@ describe('F166: fairness audit', () => {
     for (const g of [...a.byWish, ...a.byPresentBerth]) if (g.asked === null) expect(g.helped).toBeNull(); else expect(g.asked).toBeGreaterThanOrEqual(5);
     expect(JSON.stringify(a)).not.toMatch(/access|age|gender|rider-|alloc-/i);
   });
+  test('two riders are too few to show', () => { const i = ofCase('D01'); const b = matchBest(i); if (!b.ok) throw new Error(); expect(auditOutcome(i, b.value.swaps).byWish).toEqual([{ group: 'SEVERAL_OR_PARTICULAR', asked: null, helped: null }]); });
   test('states the largest gap', () => { expect(a.largestGap).toBeGreaterThanOrEqual(0); expect(a.largestGap).toBeLessThanOrEqual(1); });
 });

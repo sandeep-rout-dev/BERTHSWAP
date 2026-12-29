@@ -117,7 +117,7 @@ const unavailable = () => fail(problem('NOT_AVAILABLE', 'This is not available.'
 
 /** Two people who may not share any swap: a contact block, or the same rider on two bookings. */
 export const mayNotShare = (graph: Graph, a: Rider, b: Rider): boolean =>
-  a.allocation.holder === b.allocation.holder || graph.blocked.has(blockKey(a.allocation.holder, b.allocation.holder));
+  a.allocation.holder === b.allocation.holder || (graph.blocked.size > 0 && graph.blocked.has(blockKey(a.allocation.holder, b.allocation.holder)));
 
 /**
  * Checks one possible loop of two to four riders, each taking the next one's berth.

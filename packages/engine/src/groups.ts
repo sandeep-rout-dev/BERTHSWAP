@@ -11,7 +11,7 @@ export interface Package {
   readonly before: PartyShape; readonly after: PartyShape;
 }
 export interface PackageLimits { readonly maxSteps: number; readonly maxTries: number; readonly maxLength: number }
-export const PACKAGE_LIMITS: PackageLimits = Object.freeze({ maxSteps: 400_000, maxTries: 200_000, maxLength: MAX_LOOP });
+export const PACKAGE_LIMITS: PackageLimits = Object.freeze({ maxSteps: 60_000, maxTries: 60_000, maxLength: MAX_LOOP });
 
 const ownBerths = ({ input: { chart } }: Graph) => new Map(chart.allocations.filter((a) => a.coachId !== null && a.berthNumber !== null).map((a) => [a.id, resourceId(runId(chart.run), a.coachId!, a.berthNumber!)]));
 
@@ -23,9 +23,10 @@ export function loopsThrough(graph: Graph, start: string, maxSteps: number, part
     for (const next of graph.arcs.get(path.at(-1)!)?.keys() ?? []) {
       if (++steps > maxSteps) return false;
       const theirs = graph.partyOf.get(next);
+      const closing = path.length === length - 1;
+      if (closing && !graph.arcs.get(next)!.has(start)) continue;
       if (path.includes(next) || (theirs && theirs !== party) || path.some((p) => mayNotShare(graph, graph.riders.get(p)!, graph.riders.get(next)!))) continue;
-      if (path.length === length - 1) {
-        if (!graph.arcs.get(next)!.has(start)) continue;
+      if (closing) {
         const s = proposeLoop(graph, [...path, next], party);
         if (s.ok) loops.push(s.value);
       } else if (!walk([...path, next], length)) return false;
@@ -43,14 +44,13 @@ const sameJourney = (graph: Graph, party: Party) => {
   return new Set(spans).size === 1;
 };
 
-function judge(graph: Graph, party: Party, swaps: readonly Swap[], own: ReadonlyMap<string, ResourceId>): Package | null {
-  const { chart } = graph.input;
+/** Bay of every berth that could be involved, worked out once. */
+const bayTable = (graph: Graph, own: ReadonlyMap<string, ResourceId>) => new Map([...own.values()].map((r) => [r, bayPosition(graph.input.chart, r)]));
+
+function judge(graph: Graph, party: Party, swaps: readonly Swap[], own: ReadonlyMap<string, ResourceId>, bayOf: ReadonlyMap<ResourceId, number | null>): Package | null {
   const moves = swaps.flatMap((s) => s.moves);
-  const touched = moves.map((m) => m.allocationId);
-  const riders = touched.map((id) => graph.riders.get(id)!);
-  if (new Set(touched).size !== touched.length || riders.some((a, i) => riders.slice(i + 1).some((b) => mayNotShare(graph, a, b)))) return null;
   const to = new Map(moves.map((m) => [m.allocationId, m.to]));
-  const bays = (after: boolean) => party.members.map((m) => { const r = (after && to.get(m)) || own.get(m); return r === undefined ? null : bayPosition(chart, r); });
+  const bays = (after: boolean) => party.members.map((m) => { const r = (after && to.get(m)) || own.get(m); return r === undefined ? null : bayOf.get(r) ?? null; });
   const [was, is] = [bays(false), bays(true)];
   if ([...was, ...is].includes(null)) return null;
   const [before, after] = [partyShape(was as number[]), partyShape(is as number[])];
@@ -64,6 +64,9 @@ function judge(graph: Graph, party: Party, swaps: readonly Swap[], own: Readonly
     const personal = moves.every((m) => { const s = swaps.find((x) => x.moves.includes(m))!; return !graph.arcs.get(m.allocationId)!.get(s.participants[(s.participants.indexOf(m.allocationId) + 1) % s.participants.length]!)!.forParty; });
     if (!personal || !moves.some((m) => m.gain > 0)) return null;
   }
+  const touched = moves.map((m) => m.allocationId);
+  const riders = touched.map((id) => graph.riders.get(id)!);
+  if (new Set(touched).size !== touched.length || riders.some((a, i) => riders.slice(i + 1).some((b) => mayNotShare(graph, a, b)))) return null;
   const better = new Set([...moves.filter((m) => m.gain > 0).map((m) => m.allocationId), ...(reunites ? party.members : [])]);
   return { party, swaps, touched, people: better.size, reunites, gain: moves.reduce((t, m) => t + m.gain, 0), idle: moves.length - moves.filter((m) => m.gain > 0).length, apart: Math.min(99, after.worst) * 10 + Math.min(9, after.total), before, after };
 }
@@ -76,12 +79,13 @@ export function packagesFor(graph: Graph, party: Party, options: Partial<Package
   const limits = { ...PACKAGE_LIMITS, ...options };
   if (!sameJourney(graph, party)) return { packages: [], complete: true };
   const own = ownBerths(graph);
+  const bayOf = bayTable(graph, own);
   const live = party.members.filter((m) => graph.riders.has(m));
   let complete = true;
   const through = new Map(live.map((m) => { const r = loopsThrough(graph, m, limits.maxSteps, party, limits.maxLength); complete &&= r.complete; return [m, r.loops] as const; }));
   const best = new Map<string, Package>();
   const keep = (swaps: Swap[]) => {
-    const p = judge(graph, party, swaps, own);
+    const p = judge(graph, party, swaps, own, bayOf);
     if (!p) return;
     const key = [...p.touched].sort().join();
     const old = best.get(key);
@@ -113,9 +117,9 @@ export function packagesFor(graph: Graph, party: Party, options: Partial<Package
   complete = false;
   for (const loops of through.values()) for (const s of loops) keep([s]);
   const good = (s: Swap) => s.moves.filter((m) => m.gain > 0).length * 100 - s.moves.length;
-  const bays = [...new Set([...through.values()].flat().flatMap((s) => s.moves.map((m) => bayPosition(graph.input.chart, m.to)!)))].sort((a, b) => a - b);
+  const bays = [...new Set([...through.values()].flat().flatMap((s) => s.moves.map((m) => bayOf.get(m.to)!)))].sort((a, b) => a - b);
   for (const width of [0, 1]) for (const bay of bays) {
-    const inside = (r: ResourceId | undefined) => { const b = r === undefined ? null : bayPosition(graph.input.chart, r); return b !== null && b >= bay && b <= bay + width; };
+    const inside = (r: ResourceId | undefined) => { const b = r === undefined ? null : bayOf.get(r) ?? null; return b !== null && b >= bay && b <= bay + width; };
     if (party.members.some((m) => !through.has(m) && !inside(own.get(m)))) continue;
     const offered = new Map([...through].map(([m, loops]) => [m, loops.filter((s) => s.moves.every((x) => !party.members.includes(x.allocationId) || inside(x.to))).sort((a, b) => good(b) - good(a)).slice(0, 24)]));
     tries = 0;
