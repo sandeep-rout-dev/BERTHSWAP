@@ -1,4 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 const cli = new URL('../src/cli.ts', import.meta.url).pathname.replace(/^\/([A-Z]:)/i, '$1').replaceAll('%20', ' ');
@@ -19,7 +22,7 @@ describe('command line', () => {
   test('case D01 shows each method, what it served, and the checker’s verdict', () => {
     const out = run('case', 'D01');
     expect(out).toMatch(/No swap +0/);
-    expect(out.match(/ 2 improved.*passed/g)).toHaveLength(3);
+    expect(out.match(/ 2 improved.*passed/g)).toHaveLength(6);
   });
   test('case D02 lists the three-way loop and D11 lists none', () => {
     expect(run('case', 'D02')).toMatch(/Loops found: 0 of two, 1 of three, 0 of four\. Every one passed/);
@@ -30,12 +33,27 @@ describe('command line', () => {
     expect(run('loops', '--seed', 'cli', '--riders', '40')).toMatch(/search finished/i);
     expect(run('loops', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL', '--limit', '50')).toMatch(/not finished/i);
   });
+  test('case D03 shows the best choice beating pairs', () => expect(run('case', 'D03')).toMatch(/Best pairs +2 improved[\s\S]*Best up to 4 +4 improved.*passed.*proved best/));
+  test('best compares pairing with whole-coach choice', () => {
+    const out = run('best', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL');
+    expect(out).toMatch(/Greedy[\s\S]*Best pairs[\s\S]*Best up to 3[\s\S]*Best up to 4/);
+    expect(out).toMatch(/No swaps of any length could help more than \d+/);
+  });
+  test('a saved certificate can be verified, and a changed one is rejected', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'berthswap-'));
+    const file = join(dir, 'c.json');
+    run('best', '--seed', 'cli', '--riders', '30', '--save', file);
+    expect(run('verify', file)).toMatch(/valid/i);
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/"improved": (\d+)/, (_m, n) => `"improved": ${Number(n) + 1}`));
+    expect(spawnSync(process.execPath, [cli, 'verify', file], { encoding: 'utf8' })).toMatchObject({ status: 1, stderr: expect.stringMatching(/WRONG_SCORE/) });
+    rmSync(dir, { recursive: true });
+  });
   test('match compares the four methods on one made-up train', () => {
     const out = run('match', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL');
     expect(out.match(/(No swap|First come|Greedy|Ranked).*passed/g)).toHaveLength(4);
     expect(out).toMatch(/proposals only/i);
   });
-  test.each([['case', 'D99'], ['show', '--riders', 'many'], ['show', '--riders'], ['show', '--colour', 'x'], ['nonsense']])('fails clearly: %s %s', (...a) => {
+  test.each([['case', 'D99'], ['show', '--riders', 'many'], ['show', '--riders'], ['show', '--colour', 'x'], ['nonsense'], ['verify', 'no-such-file.json'], ['verify']])('fails clearly: %s %s', (...a) => {
     const r = spawnSync(process.execPath, [cli, ...a.filter(Boolean)], { encoding: 'utf8' });
     expect(r.status).toBe(1);
     expect(r.stderr).not.toMatch(/node:internal|^\s+at /m);

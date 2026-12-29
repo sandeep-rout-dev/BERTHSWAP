@@ -61,7 +61,7 @@ describe('the independent checker', () => {
   test('uses no matching or timeline code: only types and the layout list', () => {
     const dir = new URL('../src/', import.meta.url);
     const imports = readdirSync(dir).flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/^(?:import|export) .*from .*$/gm)].map((m) => m[0]));
-    for (const line of imports) expect(line).toMatch(/^import type |^import \{ LAYOUTS \} from '@berthswap\/domain'|^export \* from '\.\//);
+    for (const line of imports) expect(line).toMatch(/^import type |^import \{ LAYOUTS \} from '@berthswap\/domain'|^(import|export) .* from '\.\//);
     expect(imports.length).toBeGreaterThan(1);
   });
 });

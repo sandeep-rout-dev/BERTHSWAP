@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { buildTimeline, callDate, eligibilityOf, findLayout, parseChart, resourceId, runId, type Chart, type MatchInput, type Timeline } from '@berthswap/domain';
-import { check } from '@berthswap/checker';
-import { METHODS, buildGraph, findLoops, matchWith, proposeLoop, type LoopLimits, type MethodName } from '@berthswap/engine';
+import { buildTimeline, callDate, eligibilityOf, findLayout, parseChart, resourceId, runId, type Chart, type MatchInput, type Swap, type Timeline } from '@berthswap/domain';
+import { check, verifyCertificate } from '@berthswap/checker';
+import { METHODS, buildGraph, certify, findLoops, matchBest, matchWith, proposeLoop, type LoopLimits, type MethodName } from '@berthswap/engine';
 import { CASES, DEFAULT_PARAMS, NOTICE, caseMatchInput, fixtureFiles, generateWorld, worldMatchInput, type World } from '@berthswap/simulator';
 
 const HELP = `Commands:
@@ -12,6 +12,10 @@ const HELP = `Commands:
            compare four ways of making two-person swaps
   loops [the same options as match] [--limit number]
            find every swap loop of two, three and four people
+  best [the same options as match] [--save file]
+           choose the best set of swaps for the whole train
+  verify <file>
+           check a saved decision without the matching engine
   reset    write the saved test cases again
   check    compare the saved test cases with the code`;
 const FIXTURES = new URL('../../../fixtures/', import.meta.url);
@@ -37,13 +41,23 @@ function table(chart: Chart, t: Timeline): string {
 }
 
 const TITLES: Record<MethodName, string> = { NO_SWAP: 'No swap', FIRST_COME: 'First come', GREEDY: 'Greedy', RANKED: 'Ranked' };
+const judged = (input: MatchInput, swaps: readonly Swap[]) => { const wrong = check(input, swaps); return `checker: ${wrong.length ? `FAILED ${wrong.join(', ')}` : 'passed'}`; };
+/** The best choice with loops of up to two, three and four people. */
+function compareBest(input: MatchInput): string[] {
+  return ([[2, 'Best pairs'], [3, 'Best up to 3'], [4, 'Best up to 4']] as const).map(([maxLength, title]) => {
+    const r = matchBest(input, { maxLength });
+    if (!r.ok) throw new Stop(r.problems[0]!.message);
+    const { score, swaps, bound, primaryProven } = r.value;
+    return `  ${title.padEnd(12)}${String(score.improved).padStart(3)} improved ${String(swaps.length).padStart(3)} swaps ${String(score.totalGain).padStart(4)} gain   ${judged(input, swaps)}   ${primaryProven ? 'proved best' : `best found; at most ${bound} possible`}`;
+  });
+}
+
 /** One line per method, each result judged by the separate checker. */
 function compareMethods(input: MatchInput): string[] {
   return (Object.keys(METHODS) as MethodName[]).map((m) => {
     const r = matchWith(m, input);
     if (!r.ok) throw new Stop(r.problems[0]!.message);
-    const wrong = check(input, r.value.swaps);
-    return `  ${TITLES[m].padEnd(12)}${String(r.value.improved).padStart(3)} improved ${String(r.value.swaps.length).padStart(3)} swaps ${String(r.value.totalGain).padStart(4)} gain   checker: ${wrong.length ? `FAILED ${wrong.join(', ')}` : 'passed'}`;
+    return `  ${TITLES[m].padEnd(12)}${String(r.value.improved).padStart(3)} improved ${String(r.value.swaps.length).padStart(3)} swaps ${String(r.value.totalGain).padStart(4)} gain   ${judged(input, r.value.swaps)}`;
   });
 }
 
@@ -61,7 +75,7 @@ function searchLoops(input: MatchInput, limits: Partial<LoopLimits> = {}) {
 }
 
 const WORLD_OPTIONS = ['seed', 'riders', 'journeys', 'rac'];
-function makeWorld(args: string[], extra: string[] = []): { world: World; helpers: number; limit: number } {
+function makeWorld(args: string[], extra: string[] = []): { world: World; helpers: number; limit: number; save: string | undefined } {
   let values: Record<string, string | undefined>;
   try {
     ({ values } = parseArgs({ args, options: Object.fromEntries([...WORLD_OPTIONS, ...extra].map((name) => [name, { type: 'string' as const }])) }) as { values: Record<string, string | undefined> });
@@ -75,7 +89,7 @@ function makeWorld(args: string[], extra: string[] = []): { world: World; helper
   if (!(helpers >= 0 && helpers <= 1)) throw new Stop('The helper share must be between 0 and 1.');
   const limit = Number(values['limit'] ?? 100_000);
   if (!Number.isInteger(limit) || limit < 0) throw new Stop('The limit must be a whole number.');
-  return { world: world.value, helpers, limit };
+  return { world: world.value, helpers, limit, save: values['save'] };
 }
 
 function show(args: string[]): string {
@@ -92,6 +106,27 @@ function match(args: string[]): string {
   return [`Seed "${world.params.seed}": ${world.riders.length} riders, ${input.requests.length} asking.`, '', ...compareMethods(input), '', 'These are proposals only. Nobody has agreed and nothing has moved.'].join('\n');
 }
 
+function best(args: string[]): string {
+  const { world, helpers, save } = makeWorld(args, ['helpers', 'save']);
+  const input = worldMatchInput(world, { helperShare: helpers });
+  const c = certify(input);
+  if (save) writeFileSync(save, `${JSON.stringify(c, null, 1)}\n`);
+  return [
+    `Seed "${world.params.seed}": ${world.riders.length} riders, ${input.requests.length} asking.`, '', ...compareMethods(input), ...compareBest(input), '',
+    `No swaps of any length could help more than ${c.ceiling}.`, ...(save ? ['Saved the decision. Check it with: npm run verify -- <file>'] : []),
+    '', 'These are proposals only. Nobody has agreed and nothing has moved.',
+  ].join('\n');
+}
+
+function verify(file: string | undefined): string {
+  if (!file) throw new Stop(HELP);
+  let saved: unknown;
+  try { saved = JSON.parse(readFileSync(file, 'utf8')); } catch { throw new Stop('That file could not be read.'); }
+  const r = verifyCertificate(saved);
+  if (!r.valid) throw new Stop(`Rejected: ${r.problems.join(', ')}`);
+  return r.proof === 'PROVED_HERE' ? 'Valid. The file itself proves that no exchange could improve more riders.' : 'Valid swaps. The file alone does not prove they are the best; rerun the search to check that.';
+}
+
 function loops(args: string[]): string {
   const { world, helpers, limit } = makeWorld(args, ['helpers', 'limit']);
   const input = worldMatchInput(world, { helperShare: helpers });
@@ -102,7 +137,7 @@ function loops(args: string[]): string {
     `Riders with at least one possible swap: ${reach[0]} with pairs only, ${reach[1]} with up to three people, ${reach[2]} with up to four.`,
     found.complete ? 'The search finished: these are all the loops of up to four people.' : 'The search was NOT finished: the limit was reached, so other loops exist.',
     ...(found.longerLoopsPossible ? ['Loops of five or more people were not looked for.'] : []),
-    '', 'Loops overlap: one rider can appear in many. Choosing the best set comes in phase 4.',
+    '', 'Loops overlap: one rider can appear in many. "npm run best" chooses the best set.',
   ].join('\n');
 }
 
@@ -117,13 +152,13 @@ function showCase(id: string | undefined): string {
     if (parsed.ok) for (const a of parsed.value.allocations) { const e = eligibilityOf(parsed.value, a.id); if (e.ok) out.push(`    ${a.holder.slice(6)}: ${e.value.state}`); }
   }
   const input = caseMatchInput(c);
-  if (input?.requests.length) out.push('', `Two-person swaps (expected best: ${c.served.pairs} improved; loops of up to four: ${c.served.upTo4}):`, ...compareMethods(input));
+  if (input?.requests.length) out.push('', `Swaps (expected best: ${c.served.pairs} improved with pairs, ${c.served.upTo4} with up to four):`, ...compareMethods(input), ...compareBest(input));
   if (input) {
     const { found, summary } = searchLoops(input);
     const name = new Map(input.chart.allocations.map((a) => [a.id, a.holder.slice(6)]));
     out.push('', summary, ...found.loops.map((l) => `  ${[...l, l[0]!].map((id) => name.get(id)).join(' > ')}`));
   }
-  const later = c.phases.filter((p) => p > 3);
+  const later = c.phases.filter((p) => p > 4);
   if (later.length) out.push('', `The rest of this case is not built yet (phase ${later.join(', ')}).`);
   return out.join('\n');
 }
@@ -132,6 +167,8 @@ function main([command, ...rest]: string[]): string {
   if (command === 'show') return show(rest);
   if (command === 'match') return match(rest);
   if (command === 'loops') return loops(rest);
+  if (command === 'best') return best(rest);
+  if (command === 'verify') return verify(rest[0]);
   if (command === 'case') return showCase(rest[0]);
   if (command !== 'reset' && command !== 'check') throw new Stop(HELP);
   const files = Object.entries(fixtureFiles());

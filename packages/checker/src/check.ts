@@ -1,5 +1,5 @@
-import { LAYOUTS } from '@berthswap/domain';
 import type { Allocation, MatchInput, Swap } from '@berthswap/domain';
+import { reader } from './read.ts';
 
 /**
  * Second opinion on proposed swaps, worked out from the raw chart and requests.
@@ -9,14 +9,8 @@ import type { Allocation, MatchInput, Swap } from '@berthswap/domain';
 export function check(input: MatchInput, swaps: readonly Swap[]): string[] {
   const wrong = new Set<string>();
   const { chart, requests, blocks, now } = input;
-  const run = `${chart.run.serviceNumber}@${chart.run.originDate}#${chart.run.instance}`;
   const seated = chart.allocations.filter((a) => a.status !== 'CANCELLED' && a.status !== 'PENDING');
-  const berthOf = (a: Allocation) => `${run}/${a.coachId}/${a.berthNumber}`;
-  const kindOf = (a: Allocation) => {
-    const coach = chart.coaches.find((c) => c.physicalId === a.coachId);
-    const layout = LAYOUTS.find((l) => l.id === coach?.layoutId && l.revision === coach.layoutRevision && l.travelClass === coach.travelClass);
-    return layout?.berths.find((b) => b.number === a.berthNumber)?.kind;
-  };
+  const { berthOf, kindOf, rankFor, mayTakePart } = reader(input);
 
   /** Seats everyone leg by leg and looks for a berth or a rider used twice. */
   const replay = (where: (a: Allocation) => string, code: string) => {
@@ -52,7 +46,7 @@ export function check(input: MatchInput, swaps: readonly Swap[]): string[] {
       busy.add(a.holder);
       if (berthOf(a) !== move.from) wrong.add('WRONG_START');
       if (a.board !== move.board || a.alight !== move.alight) wrong.add('JOURNEY_CHANGED');
-      if (a.status !== 'CONFIRMED' || a.quota !== 'GENERAL' || a.dependant !== 'NONE' || !kindOf(a)) wrong.add('NOT_ELIGIBLE');
+      if (!mayTakePart(a)) wrong.add('NOT_ELIGIBLE');
       newBerth.set(a.id, move.to);
 
       const request = requests.find((r) => r.allocationId === a.id);
@@ -60,9 +54,7 @@ export function check(input: MatchInput, swaps: readonly Swap[]): string[] {
       if (swap.requestRevisions[a.id] !== request.revision) wrong.add('STALE');
       earliest = Math.min(earliest, request.expiresAt);
       const giver = seated.find((x) => berthOf(x) === move.to && x.board === a.board && x.alight === a.alight);
-      const kind = giver && kindOf(giver);
-      let rank = Infinity;
-      for (const o of request.options) if ((kind && o.kinds?.includes(kind)) || o.resources?.includes(move.to)) rank = Math.min(rank, o.rank);
+      const rank = rankFor(request, move.to, giver);
       if (rank === Infinity) { wrong.add('NOT_ACCEPTED'); continue; }
       const gain = request.currentRank - rank;
       if (gain !== move.gain) wrong.add('WRONG_GAIN');
