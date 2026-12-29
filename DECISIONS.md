@@ -1,0 +1,43 @@
+# Decisions
+
+Status: **proposed** until Phase 0 is approved. The spec is in [docs/MASTER_SPEC_v3.md](docs/MASTER_SPEC_v3.md).
+
+## Where the spec disagrees with itself
+
+Section A wins over Section B; the stricter safety rule wins over both.
+
+| ID | Conflict | Resolution |
+|---|---|---|
+| D-01 | A uses `/v1`, `plans` and one `decisions` route; B14 uses `/api/v1`, `proposals` and separate accept, decline and withdraw routes | Use A's interface |
+| D-02 | A1 hides other riders' exact berths; the B7.8 example lists all of them | Each rider sees only their own before and after; staff see the full mapping |
+| D-03 | B8 has an ABORTED state and no readiness or handover states | Use A6's states; an abort is recorded as WITHDRAWN, EXPIRED, STALE or REJECTED |
+| D-04 | B11 lets staff edit a proposal; J08 says a revision restarts consent | Staff can suggest a revision, which creates a new version |
+| D-05 | B8 commits after approval; A6 adds a readiness check | Follow A6 |
+| D-06 | B6 lists seated-class preferences; the MVP template has only berths | Window and aisle wait for a seated template |
+| D-07 | B7.6 describes a group plan as a sequence of steps; J06 forbids a first step that depends on a later one | One indivisible package |
+| D-08 | R1 needs both the web app (Phase 9) and staff tools (Phase 10), but R2 also lives in those phases | Split them: 9a and 10a deliver R1, 9b and 10b deliver R2. Phase numbers stay the same |
+| D-09 | Phase 3 and 4 build multi-way matching before R1, which only offers direct swaps | Build it, test it, and keep it behind a flag until R2. The public three-person example uses it in the sandbox |
+| D-10 | B21 requires a verified coach layout; no official drawing was found | See D-14 |
+
+## Design decisions
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-11 | TypeScript monorepo, pure engine package, PostgreSQL | [Technology choices](research/TECH_STACK_DECISIONS.md) |
+| D-12 | React Native for R2, not started before Phase 9b | Shares the engine and contracts |
+| D-13 | Same coach, same class, identical intervals first | Spec A5; also keeps each problem near 72 riders |
+| D-14 | First template: 3A LHB, 72 berths, labelled "third-party corroborated, not official" | Best-supported layout found. A photo of a coach's berth plates would upgrade it |
+| D-15 | RAC and disability-quota berths are ineligible | Shared or protected accommodation |
+| D-16 | No age, gender, pregnancy or disability weighting | Spec 4.2, 6 and 6.1. Riders may set private limits instead |
+| D-17 | Staff review is on by default in the demo and labelled a prototype policy | No rule requiring it was found |
+| D-18 | Truncated searches always say so | The probe showed a cap can hide almost every match |
+
+## Open
+
+| ID | Question | Needed by | Default if unanswered |
+|---|---|---|---|
+| O-1 | Can you photograph berth plates in a 3A LHB coach? | Phase 1 | Keep the "not official" label |
+| O-2 | Do you prefer Flutter? | Phase 9b | React Native |
+| O-3 | PostgreSQL install or Docker? | Phase 7 | PostgreSQL install |
+| O-4 | Is a women-only option wanted, given the sensitive data it needs? | Before R2 | Not built; block, no-chat and quiet mode only |
+| O-5 | Who can review the legal and railway-domain questions? | Before any live use | Synthetic demo only |
