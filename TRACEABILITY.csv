@@ -2,12 +2,12 @@
 F001,A1,"Browser demo works with no install, account, key or railway link",R1,"9,12",Journey,DEMO-01,Fresh browser completes D01,not started,none yet
 F002,A1,One domain model and one decision service for all clients,R1,7,All,ARCH-01,"Web, staff and mobile call the same service",not started,none yet
 F003,A1,"Product name, project ID P5, custom solver and gates preserved",All,0-12,n/a,GATE-01,Checked at every gate,not started,none yet
-F004,A1,Original ticket always visible and unchanged; keeping it is default,R1,"1,9",Journey,"D01,D15",Ticket record has no update path,not started,none yet
+F004,A1,Original ticket always visible and unchanged; keeping it is default,R1,"1,9",Journey,"D01,D15",Ticket record has no update path,partly done,chart.test.ts; no screen yet
 F005,A1,No paid visibility or queue position,All,9,n/a,COPY-02,No price or boost field exists,not started,none yet
 F006,A1,Separate staff workspace,R1,10,Staff,ROLE-01,Staff routes refuse passenger sessions,not started,none yet
 F007,A1,Native mobile client,R2,9,All,PAR-01,Parity checklist passes,not started,none yet
 F008,A1,"Lab features behind independent flags, never in default journey",Lab,"5,6",n/a,FLAG-01,Default session cannot see lab results,not started,none yet
-F009,A2,Atomic competitor matrix with allowed decisions,All,0,n/a,DOC-01,Every row has one allowed decision,phase 0 draft done,Phase 0 package
+F009,A2,Atomic competitor matrix with allowed decisions,All,0,n/a,DOC-01,Every row has one allowed decision,phase 0 approved,Phase 0 package
 F010,A2,Revisit matrix before each release; link rows to proof,All,"11,12",n/a,DOC-02,No released row without proof path,not started,none yet
 F011,A3,"Five destinations on narrow screens: Journey, Find, Requests, Inbox, Help",R1,9,All,UI-01,Works at 360 px,not started,none yet
 F012,A3,"Journey, connection age and simulation label always visible",R1,9,All,UI-02,Present on every route,not started,none yet
@@ -15,15 +15,15 @@ F013,A3,"Desktop list, synchronized coach view and details panel",R1,9,Find,UI-0
 F014,A3,"No fake counters, testimonials or dead controls",R1,9,All,UI-04,Every control has a handler,not started,none yet
 F015,J01.1,Public explainer with playable three-person example and sample journey,R1,9,Journey,D02,Guest sandbox is isolated,not started,none yet
 F016,J01.1,"Resume, switch trip, sign out of shared phone, clear local data",R1,9,Journey,G9-01,Second user sees nothing of first,not started,none yet
-F017,J01.2,"Demo code, manual search, mock booking lookup",R1,"1,9",Journey,AUTH-01,Only synthetic references accepted,not started,none yet
+F017,J01.2,"Demo code, manual search, mock booking lookup",R1,"1,9",Journey,AUTH-01,Only synthetic references accepted,partly done,pnr.test.ts; no sign-in screen yet
 F018,J01.2,Local OTP inbox with throttle and expiry,R1,"7,9",Journey,AUTH-01,Fourth fast retry refused; expired code refused,not started,none yet
-F019,J01.2,Entitlement required; manual entry cannot publish until bound,R1,"1,7",Journey,AUTH-02,Reference alone gives no membership,not started,none yet
-F020,J01.3,"Origin date versus boarding date, day offsets, repeated stations",R1,"1,9",Journey,D10,Rider picks the exact instance and call,not started,none yet
-F021,J01.4,Distinct eligibility states with reason and next step,R1,"1,9",Journey,D14,Seven states each demonstrated,not started,none yet
+F019,J01.2,Entitlement required; manual entry cannot publish until bound,R1,"1,7",Journey,AUTH-02,Reference alone gives no membership,partly done,pnr.test.ts; publishing is phase 7
+F020,J01.3,"Origin date versus boarding date, day offsets, repeated stations",R1,"1,9",Journey,D10,Rider picks the exact instance and call,partly done,route.test.ts; no screen yet
+F021,J01.4,Distinct eligibility states with reason and next step,R1,"1,9",Journey,D14,Seven states each demonstrated,partly done,eligibility.test.ts; no screen yet
 F022,J01.5,Import synthetic PDF locally with review and rejection rules,R2,9,Journey,"D14,IMP-01",Bad files rejected; nothing uploaded; no duplicate trip,not started,none yet
 F023,J02,Ticket seat shown apart from agreed demo seat,R1,9,Journey,D01,Both visible on conflict screen,not started,none yet
 F024,J02,"Station timeline, next change, return obligation, last update",R1,"5,9",Journey,D04,Matches ledger by leg,not started,none yet
-F025,J02,Berth calculator from layout template; unknown orientation stays unknown,R1,"1,9",Journey,LAY-01,All 72 numbers map correctly,not started,none yet
+F025,J02,Berth calculator from layout template; unknown orientation stays unknown,R1,"1,9",Journey,LAY-01,All 72 numbers map correctly,partly done,layout.test.ts; no screen yet
 F026,J02,"Keyboard rows, zoom, labels; no manifest",R1,9,Journey,"D16,PRIV-01",No stranger data in responses,not started,none yet
 F027,J03.1,"Quick mode and Smart mode with required, preferred, irrelevant",R1,"6,9",Find,PREF-01,Plain-language preview equals stored request,not started,none yet
 F028,J03.1,Personal reasons stay private,R1,"6,7",Find,PRIV-03,Never returned to others,not started,none yet
@@ -79,7 +79,7 @@ F077,J08,"Compare original, overlay and proposal on station slider",R1,10,Staff,
 F078,J08,"Approve exact version, reject by template, suggest revision",R1,10,Staff,OPS-03,Revision restarts consent,not started,none yet
 F079,J08,Pause new matches; freeze affected run; safe resume,R1,"7,10",Staff,OPS-04,Tickets and reports still open,not started,none yet
 F080,J08,"Case number, appeal, redacted export, auditable closure",R1,10,Staff,OPS-05,Export has no identity data,not started,none yet
-F081,A4,"Each research bet has a comparison, a counterexample and a keep-or-drop result",Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,phase 0 draft done,Phase 0 package
+F081,A4,"Each research bet has a comparison, a counterexample and a keep-or-drop result",Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,phase 0 approved,Phase 0 package
 F082,G1,Private near-miss explanation,Lab,6,Find,G1-01,Beats generic empty result without leaking,not started,none yet
 F083,G2,Preserve scarce options as tie-break,Lab,6,n/a,G2-01,Includes a throughput-loss case,not started,none yet
 F084,G3,Private backup after decline,Lab,7,n/a,G3-01,Zero stale consents,not started,none yet
@@ -90,9 +90,9 @@ F088,G7,Quiet participation,R1,"7,9",Requests,G7-01,Opt-out holds on second devi
 F089,G8,Explain optimizer decision,R2,"6,10",Staff,G8-01,Agrees with enumeration,not started,none yet
 F090,G9,Shared-device journey,R1,9,All,G9-01,Back button reveals nothing,not started,none yet
 F091,G10,Learn when waiting helps,Lab,11,n/a,G10-01,Sparse and dense results reported,not started,none yet
-F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10",Repeated station resolved,not started,none yet
-F093,A5.data,"Three separate records: allocation, assignment, observations",R1,"1,7",n/a,D12,No shared writes,not started,none yet
-F094,A5.data,Unknown resource mapping freezes plans,R1,"1,7",Staff,D09,Rename without mapping freezes,not started,none yet
+F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10",Repeated station resolved,done in phase 1,"route, timeline tests"
+F093,A5.data,"Three separate records: allocation, assignment, observations",R1,"1,7",n/a,D12,No shared writes,partly done,timeline.test.ts; observations are a type only
+F094,A5.data,Unknown resource mapping freezes plans,R1,"1,7",Staff,D09,Rename without mapping freezes,partly done,eligibility.test.ts; plans are phase 7
 F095,A5.elig,Fail-closed eligibility gates,R1,2,n/a,D14,Missing hard value gives no edge,not started,none yet
 F096,A5.elig,Pairwise contact-block screen inside every cycle,R1,3,n/a,D11,Indirect block respected,not started,none yet
 F097,A5.elig,No involuntary loss; one strict improvement; neutral helper opt-in,R1,2,n/a,HLP-01,Property test,not started,none yet
@@ -124,26 +124,26 @@ F122,A6.off,"Offline cache, pending intent, refresh before action",R1,8,All,D08,
 F123,A6.off,Full offline recovery and queued withdrawal first,R2,8,All,"D08,OFF-01",Clock skew handled,not started,none yet
 F124,A6.priv,"Data purpose, retention and deletion with fake clock",R1,7,Help,PRIV-04,Invite 10 min; demo 24 h,not started,none yet
 F125,A6.priv,"No tracking SDK, secrets in bundle, raw refs in logs, shared cache leaks",R1,"7,11",n/a,PRIV-05,Automated scan,not started,none yet
-F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Demo,DEMO-02,One command restores fixtures,not started,none yet
+F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Demo,DEMO-02,One command restores fixtures,partly done,"seed, reset and case commands"
 F127,A7,Expected labelled apart from actual,R1,12,Demo,DEMO-02,Both columns visible,not started,none yet
 F128,A7,"Side-by-side D02, D03, D04, D08",R2,12,Demo,DEMO-03,All four play,not started,none yet
 F129,D01,Direct pair commits together,R1,"2,7",Requests,D01,Exactly two assignments change,not started,none yet
 F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",not started,none yet
 F131,D03,Global choice beats pair-first,R2,4,Requests,D03,2 versus 4,not started,none yet
 F132,D04,Unequal interval rejected; lab return protects C,Lab,5,Journey,D04,R1 rejects,not started,none yet
-F133,D05,"Touching legs legal, overlap refused",R1,"1,5",n/a,D05,Fails before optimisation,not started,none yet
+F133,D05,"Touching legs legal, overlap refused",R1,"1,5",n/a,D05,Fails before optimisation,partly done,"interval, timeline tests; phase 5 to come"
 F134,D06,Locked group bundle,R2,"6,7",Requests,D06,Both or neither,not started,none yet
 F135,D07,Races for the same actor and leg,R1,7,Requests,D07,At most one commit in all orders,not started,none yet
 F136,D08,Offline accept of replaced version,R1,8,Requests,D08,New decision required,not started,none yet
 F137,D09,Late chart change or revocation,R1,7,Staff,D09,No stale commit,not started,none yet
-F138,D10,Adjacent dates and repeated station,R1,1,Journey,D10,No cross-run contact,not started,none yet
+F138,D10,Adjacent dates and repeated station,R1,1,Journey,D10,No cross-run contact,done in phase 1,route.test.ts
 F139,D11,Blocked rider in indirect cycle,R1,"3,7",Help,D11,Nothing revealed,not started,none yet
 F140,D12,Physical handover fails after commit,R1,"7,10",Requests,D12,"DISPUTED, no reversal",not started,none yet
 F141,D13,Delayed duplicate watch alert,R1,"7,9",Inbox,D13,"One item, no revival",not started,none yet
-F142,D14,Unsupported or malformed input,R1,"1,9",Journey,D14,No invented eligibility,not started,none yet
+F142,D14,Unsupported or malformed input,R1,"1,9",Journey,D14,No invented eligibility,partly done,"eligibility, chart, cases tests; no screen yet"
 F143,D15,No match versus incomplete search,R1,"4,9",Find,D15,Two different screens,not started,none yet
 F144,D16,"Two languages, keyboard, screen reader, large text",R1,9,All,D16,Same meaning in both,not started,none yet
-F145,A8,Phase 0 research package,All,0,n/a,DOC-01,This package,phase 0 draft done,Phase 0 package
+F145,A8,Phase 0 research package,All,0,n/a,DOC-01,This package,phase 0 approved,Phase 0 package
 F146,A8,"Benchmarks at 8 to 720 riders, 30 seeds, five graph shapes",R2,11,n/a,BEN-01,Failed seeds shown,not started,none yet
 F147,A8,"Provisional budgets: 1 s for 72, 5 s for 720",R2,"4,11",n/a,BEN-02,Missed budgets reported,not started,none yet
 F148,A8,Per-feature definition of done incl. five UI states,All,"9,10,11",All,DOD-01,Checklist per tracker row,not started,none yet
@@ -154,12 +154,12 @@ F152,B2,"Exchange, ticket transfer and chart change kept distinct in copy",R1,9,
 F153,B2,"Ticketing, PNR, running status and grievances handed to official services with no personal data",R1,9,Help,COPY-03,Links carry no parameters; routes rechecked at release,not started,none yet
 F154,B2,"No payments, tips, bidding, barter or resale",All,"9,11",n/a,COPY-02,Scan and chat corpus,not started,none yet
 F155,B3,Never infer sensitive traits; explain every recommendation,All,"6,11",n/a,PRIV-03,No such field or model,not started,none yet
-F156,B4,Rules register with dates and uncertainty,All,"0,11",n/a,DOC-03,Rechecked per release,phase 0 draft done,Phase 0 package
-F157,B4.4,Hypotheses A to M with evidence and decision,All,"0,11",n/a,DOC-04,Report table,phase 0 draft done,Phase 0 package
-F158,B5,Core entities modelled,R1,1,n/a,DOM-01,Typed schema and migrations,not started,none yet
-F159,B5.1,Half-open intervals with boundary tests,R1,1,n/a,D05,Property test,not started,none yet
-F160,B5.2,Berth occupancy timeline; vacancy is not free,R1,"1,5",n/a,INV-P2,No vacancy edge,not started,none yet
-F161,B5.3,"Versioned, sourced coach templates; no universal formula",R1,1,Journey,LAY-01,Unsupported class refused,not started,none yet
+F156,B4,Rules register with dates and uncertainty,All,"0,11",n/a,DOC-03,Rechecked per release,phase 0 approved,Phase 0 package
+F157,B4.4,Hypotheses A to M with evidence and decision,All,"0,11",n/a,DOC-04,Report table,phase 0 approved,Phase 0 package
+F158,B5,Core entities modelled,R1,1,n/a,DOM-01,Typed schema and migrations,partly done,types for phase 1 entities; no migrations
+F159,B5.1,Half-open intervals with boundary tests,R1,1,n/a,D05,Property test,done in phase 1,interval.test.ts
+F160,B5.2,Berth occupancy timeline; vacancy is not free,R1,"1,5",n/a,INV-P2,No vacancy edge,partly done,timeline.test.ts; phase 5 to come
+F161,B5.3,"Versioned, sourced coach templates; no universal formula",R1,1,Journey,LAY-01,Unsupported class refused,done in phase 1,layout.test.ts
 F162,B5.3,"Cross-coach exchange configurable, off by default",Lab,5,n/a,XC-01,Flag test,not started,none yet
 F163,B5.3,More layouts and classes,Lab,1,Journey,LAY-02,Each has provenance,not started,none yet
 F164,B6,"Berth, window/aisle, bay, companion, coach, quiet, access, safety, no-chat preferences",R1,"6,9",Find,PREF-01,Window/aisle waits for a seated template,not started,none yet
@@ -184,19 +184,19 @@ F182,B10,Must not look like IRCTC or RailOne,R1,9,All,COPY-01,Visual review,not 
 F183,B11,"Mock chart, timeline, vacancies, results, consent, conflicts, repair, audit",R1,10,Staff,OPS-02,Repair view arrives in R2,not started,none yet
 F184,B11,Optimize coach nine-step flow,R2,10,Staff,OPS-06,Runs end to end,not started,none yet
 F185,B11,Demo staff roles labelled as simulated,R1,10,Staff,COPY-01,Label on every page,not started,none yet
-F186,B12,Mock PNR service and labelled deterministic simulator,R1,1,n/a,SIM-01,"Same seed, same manifest",not started,none yet
-F187,B12,All simulator parameters including RAC and connectivity loss,R2,"1,11",n/a,SIM-02,Each parameter covered,not started,none yet
-F188,B12,Fourteen scenario types,R2,"1,11",n/a,SIM-03,Named manifest each,not started,none yet
-F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05,DECISIONS.md,phase 0 draft done,Phase 0 package
+F186,B12,Mock PNR service and labelled deterministic simulator,R1,1,n/a,SIM-01,"Same seed, same manifest",done in phase 1,"generate, pnr tests"
+F187,B12,All simulator parameters including RAC and connectivity loss,R2,"1,11",n/a,SIM-02,Each parameter covered,partly done,generate.test.ts; missed stop to come
+F188,B12,Fourteen scenario types,R2,"1,11",n/a,SIM-03,Named manifest each,partly done,cases.test.ts; behaviour to come
+F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05,DECISIONS.md,phase 0 approved,Phase 0 package
 F190,B14,"Typed schemas, migrations, audit fields",R1,7,n/a,AUD-01,All nine audit fields stored,not started,none yet
 F191,B14,"Never expose PNR, phone, name, birth date, access details, credentials",All,"7,11",n/a,PRIV-02,Response scan,not started,none yet
-F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,not started,none yet
+F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,partly done,intervals and layouts covered
 F193,B15.2,Twelve property-based invariants,R1,2-7,n/a,INV-P1..P12,Zero violations,not started,none yet
 F194,B15.3,Fuzz and adversarial tests,R2,11,n/a,FUZZ-01,Twelve listed inputs,not started,none yet
 F195,B15.4,Solver as test oracle only,R2,4,n/a,ORA-01,Outside shipping path,not started,none yet
 F196,B16,"Eight comparisons, metrics and p50/p95/p99",R2,11,n/a,BEN-01,Scripts reproduce tables,not started,none yet
 F197,B16,Six ablations; report where engine does not help,R2,11,n/a,BEN-04,Negative results published,not started,none yet
-F198,B17,Ten research directions with experiment cards,Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,phase 0 draft done,Phase 0 package
+F198,B17,Ten research directions with experiment cards,Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,phase 0 approved,Phase 0 package
 F199,B18,"Auth, least privilege, short tokens, limits, validation, encryption, secrets",R1,"7,11",n/a,SEC-01,Threat table tests,not started,none yet
 F200,B19,"High contrast, keyboard, simple language, no colour-only status, reduced motion",R1,"9,11",All,ACC-01,Automated plus manual audit,not started,none yet
 F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,not started,none yet
@@ -206,9 +206,9 @@ F204,B21.str,Whole-train optimisation,Lab,"4,11",n/a,BEN-05,Ten coaches solved,n
 F205,B21.str,Robust optimisation under changes,Lab,11,n/a,G6-01,Compared with nominal,not started,none yet
 F206,B21.str,Privacy-preserving journey verification design,Lab,11,n/a,DOC-07,Design only,not started,none yet
 F207,B21.str,Pilot after formal approvals,Outside,none,n/a,none,Not in this project scope,outside scope,none yet
-F208,B22,"README, ARCHITECTURE, RAILWAY_RULES, ALGORITHM_DESIGN, DATA_MODEL",R1,1-7,n/a,DOC-08,Written with the phase that needs them,not started,none yet
+F208,B22,"README, ARCHITECTURE, RAILWAY_RULES, ALGORITHM_DESIGN, DATA_MODEL",R1,1-7,n/a,DOC-08,Written with the phase that needs them,partly done,ALGORITHM_DESIGN.md to come
 F209,B22,"API_REFERENCE, SECURITY_AND_PRIVACY, LIMITATIONS, BENCHMARK_METHODOLOGY, OPERATIONS_RUNBOOK",R1,7-12,n/a,DOC-08,As above,not started,none yet
-F210,B22,LEARN.md covers twelve ideas in plain English,All,0,n/a,DOC-09,Present now,phase 0 draft done,Phase 0 package
+F210,B22,LEARN.md covers twelve ideas in plain English,All,0,n/a,DOC-09,Present now,phase 0 approved,Phase 0 package
 F211,B22,CV.md holds only measured results,R2,12,n/a,DOC-10,Each number links to a run,not started,none yet
 F212,B23,Twenty-five non-negotiable rules,All,0-12,n/a,GATE-01,Rule checklist at every gate,not started,none yet
 F213,INN-1,Type-exchange bound: fast exact ceiling for berth-type wishes,R2,4,n/a,INN-B1,Matches brute force; used as bound,not started,none yet

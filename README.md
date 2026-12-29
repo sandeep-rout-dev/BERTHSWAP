@@ -2,13 +2,25 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 0 complete, waiting for approval. There is no application code yet.
+**Status:** Phase 1 (rules and simulator) complete, waiting for approval. There is no matching and no website yet.
+
+```
+npm install
+npm run demo              # a made-up train: who holds each berth on each leg
+npm run case -- D05       # one written case, expected beside actual
+npm run check             # types, tests and saved cases
+npm run reset             # write the saved cases again
+```
+
+Needs Node 24 or newer. To change the train: `npm run demo -- --seed anything --riders 72 --journeys FULL`.
 
 Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirement in [TRACEABILITY.csv](TRACEABILITY.csv).
 
 | Topic | File |
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
+| Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
+| Latest gate report | [PHASE1.md](docs/gates/PHASE1.md) |
 | Order of work | [BACKLOG.md](BACKLOG.md) |
 | Decisions and open questions | [DECISIONS.md](DECISIONS.md) |
 | Screens and sequences | [SCREEN_FLOWS.md](SCREEN_FLOWS.md) |

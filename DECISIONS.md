@@ -1,6 +1,6 @@
 # Decisions
 
-Status: **proposed** until Phase 0 is approved. The spec is in [docs/MASTER_SPEC_v3.md](docs/MASTER_SPEC_v3.md).
+Status: Phase 0 and these defaults were **approved** on 30 December 2026. The spec is in [docs/MASTER_SPEC_v3.md](docs/MASTER_SPEC_v3.md).
 
 ## Where the spec disagrees with itself
 
@@ -31,6 +31,10 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-16 | No age, gender, pregnancy or disability weighting | Spec 4.2, 6 and 6.1. Riders may set private limits instead |
 | D-17 | Staff review is on by default in the demo and labelled a prototype policy | No rule requiring it was found |
 | D-18 | Truncated searches always say so | The probe showed a cap can hide almost every match |
+| D-19 | Node runs TypeScript directly; no build step yet | Fewer parts. Revisit for the website |
+| D-20 | One clash refuses the whole chart | Safest start. Phase 5 may isolate a coach once independence is proved |
+| D-21 | Protected berths and unverified dependants are separate blocked states, beyond the seven in J01 | They need different advice |
+| D-22 | The repository stays in OneDrive | Moving was offered; the user approved without asking for it |
 
 ## Open
 
