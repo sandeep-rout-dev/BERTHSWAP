@@ -19,9 +19,13 @@ Types live in [packages/domain/src](packages/domain/src). Database tables come i
 | Assignment | Who sits where in the demo, per leg | Only by a committed plan (Phase 7) |
 | Handover observation | What one rider reported | Added, never rewritten (Phase 7) |
 
+## A rider's journey
+
+`itineraryOf` lists one rider's berths stop by stop, the next change, and when they must be back in their own berth. It holds nobody else's details.
+
 ## Who can take part
 
-Only `CONFIRMED` is eligible. Blocked states: `PENDING_ALLOCATION`, `CANCELLED`, `SHARED_ACCOMMODATION`, `UNSUPPORTED_LAYOUT`, `MISSING_COACH`, `CONFLICTING_CLAIM`, `PROTECTED_ACCOMMODATION` and `DEPENDANT_UNVERIFIED`. Each has a reason and a next step, and none mentions another rider.
+Only `CONFIRMED` is eligible. Blocked states: `PENDING_ALLOCATION`, `JOURNEY_DISRUPTED` (the train skips their stop), `CANCELLED`, `SHARED_ACCOMMODATION`, `UNSUPPORTED_LAYOUT`, `MISSING_COACH`, `CONFLICTING_CLAIM`, `PROTECTED_ACCOMMODATION` and `DEPENDANT_UNVERIFIED`. Each has a reason and a next step, and none mentions another rider.
 
 A leg with no booking is `NO_BOOKING_SEEN`. It is never called free and never offered.
 

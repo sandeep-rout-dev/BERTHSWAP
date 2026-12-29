@@ -6,7 +6,7 @@ Built so far: two-person swaps, finding every loop of up to four, and choosing t
 
 1. **Refuse bad input.** A chart with a clash, or a bad or repeated request, stops everything.
 2. **Keep live riders.** Not eligible, no request, or an expired request: the rider does not appear.
-3. **Draw arrows.** Asha → Dev means Asha would take Dev's berth. An arrow needs all of: same coach, same journey, no contact block, a berth she accepts, and no worse than now. If it changes nothing for her, she must have offered to help.
+3. **Draw arrows.** Asha → Dev means Asha would take Dev's berth. An arrow needs all of: same coach, same remaining journey, no contact block, a berth she accepts, and no worse than now. If it changes nothing for her, she must have offered to help.
 4. **Make pairs.** Arrows both ways, with at least one rider gaining.
 5. **Choose pairs** by one of the methods below. A rider is used once.
 6. **Check** with `packages/checker`.
@@ -45,7 +45,7 @@ Loops overlap, so each rider can use only one. Goals, in strict order:
 
 1. more riders improved;
 2. more total gain;
-3. fewer riders moved for no gain;
+3. fewer extra changes of berth, including going back;
 4. a seeded order for exact ties, recorded in the result.
 
 Complete group goals, walking and waiting time join this list in Phase 6. Until then they are not counted.
@@ -75,6 +75,27 @@ If the loop search was cut short, only the any-length ceiling may support a clai
 **Cost.** Exact choice is exponential in the worst case. The search therefore has a step budget, and always returns a valid answer with its bound. Steps are counted rather than seconds, so the same input gives the same answer.
 
 The specification suggested greedy plus local search for large trains. The method above does that and also proves how good the result is. The "type-flow ceiling" idea (INN-1) became the assignment ceiling, which also handles wishes for particular berths.
+
+## Journeys that differ
+
+**Normal rule.** A swap needs identical *remaining* journeys: from the train's position, or a later boarding stop, to the same stop. Two riders who boarded at different places can therefore swap once both are on board.
+
+**Part-journey experiment (lab, off).** The loop exchanges berths only on the longest stretch that everyone in it shares, `[latest start, earliest end)`. A rider who travels on goes back to their own berth when the stretch ends.
+
+*Why no later booking is touched.* On the shared stretch, the same berths are used by the same people in a different order. Outside it, everyone is in the berth on their ticket. So on every leg each berth is used exactly as the chart allows. The checker does not trust this argument; it seats the whole train again.
+
+It is refused unless all of these hold:
+
+- every rider in the loop agreed to part-journey swaps;
+- the stretch lasts at least 45 minutes, and at least as long as each rider asked;
+- nobody makes more changes than they allowed (going back is the second);
+- if anyone goes back, the last leg lasts at least 10 minutes.
+
+Gain is reduced to the share of the journey covered, rounded down, but never below 1. The two time limits are guesses to be tested with people.
+
+**Ceiling.** It uses the stretch each pair shares, which is never shorter than what a larger loop shares. It may be too high, never too low.
+
+**Other coaches (lab, off).** Same class, and no more coaches away than the rider accepted.
 
 ## Decision certificate
 

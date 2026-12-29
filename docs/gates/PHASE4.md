@@ -38,4 +38,4 @@
    - Same coach and identical journeys only. Group goals, walking and waiting time are not in the objective yet.
    - Simulated wishes are not surveyed wishes, so these percentages must not be quoted as real-world results.
 9. **Next.** Phase 5: riders with different boarding and alighting stations.
-10. **Approval.** Waiting for the user.
+10. **Approval.** Approved by the user on 30 December 2026.

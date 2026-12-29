@@ -1,6 +1,6 @@
 # Architecture
 
-What exists after Phase 4. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
+What exists after Phase 5. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
 
 | Package | Job | Depends on |
 |---|---|---|

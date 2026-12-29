@@ -42,6 +42,8 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-27 | One exact method with a budget, for small and large trains alike | It proved the best on every benchmark train, so a separate rough method is not needed |
 | D-28 | More riders improved always comes before more gain | Specification A5; the trade-off is reported |
 | D-29 | Decision certificates hold the whole made-up chart | Evaluators need it; passengers must never receive one |
+| D-30 | Part-journey swaps stay a lab experiment | They need everyone to go back on time, and help little unless nearly all agree |
+| D-31 | A swap uses the longest shared stretch, not a shorter one | Fewer changes for the same people; shorter options could be studied later |
 
 ## Open
 

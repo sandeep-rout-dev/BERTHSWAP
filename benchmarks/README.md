@@ -6,6 +6,8 @@
 
 `npm run bench:best` writes [phase4.csv](phase4.csv) (riders improved by five methods on 780 trains, and how many were proved best) and [phase4-time.csv](phase4-time.csv) (time to choose, run alone).
 
+`npm run bench:journeys` writes [phase5.csv](phase5.csv): riders with different journeys. `part_30` and `part_100` are the share of riders who agree to part-journey swaps. The `careless` columns count what goes wrong when overlapping riders swap and keep the new berth to the end, judged one swap at a time.
+
 For `phase2.csv`:
 
 - **All riders and wishes are invented.** "Improved" means a simulated preference, not a satisfied person.
