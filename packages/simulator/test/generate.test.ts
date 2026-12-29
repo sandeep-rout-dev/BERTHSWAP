@@ -105,5 +105,12 @@ describe('train and coach changes', () => {
     expect(abs(c.route[1]!.arrival!) - abs(w.chart.route[1]!.arrival!)).toBe(1500);
     expect(parseChart(c).ok).toBe(true);
   });
-  test.each([{ type: 'REMOVE_COACH', coach: 'nope' }, { type: 'DELAY', fromCall: 99, minutes: 5 }, { type: 'DELAY', fromCall: 1, minutes: -5 }] as const)('refuses %o', (c) => expect(applyChange(w.chart, c).ok).toBe(false));
+  test('a skipped stop affects only riders who start or end there', () => {
+    const c = parseChart(change({ type: 'SKIP_STOP', call: 2 }));
+    if (!c.ok) throw new Error();
+    const hit = (a: { board: number; alight: number }) => a.board === 2 || a.alight === 2;
+    expect(c.value.allocations.some(hit)).toBe(true);
+    for (const a of c.value.allocations) { const e = eligibilityOf(c.value, a.id); expect(e.ok && e.value.state === 'JOURNEY_DISRUPTED').toBe(hit(a)); }
+  });
+  test.each([{ type: 'SKIP_STOP', call: 0 }, { type: 'SKIP_STOP', call: 5 }, { type: 'SKIP_STOP', call: 99 }, { type: 'REMOVE_COACH', coach: 'nope' }, { type: 'DELAY', fromCall: 99, minutes: 5 }, { type: 'DELAY', fromCall: 1, minutes: -5 }] as const)('refuses %o', (c) => expect(applyChange(w.chart, c).ok).toBe(false));
 });

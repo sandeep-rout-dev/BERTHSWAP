@@ -48,6 +48,18 @@ describe('command line', () => {
     expect(spawnSync(process.execPath, [cli, 'verify', file], { encoding: 'utf8' })).toMatchObject({ status: 1, stderr: expect.stringMatching(/WRONG_SCORE/) });
     rmSync(dir, { recursive: true });
   });
+  test('case D04 is refused normally, and in the lab shows the return to r1 and c left alone', () => {
+    const out = run('case', 'D04');
+    expect(out).toMatch(/Best up to 4 +0 improved/);
+    expect(out).toMatch(/Lab experiment[\s\S]*a: berth 2 from A to C, then back to berth 1 from C to E/);
+    expect(out).toMatch(/c: berth 2 from C to E/);
+  });
+  test('best shows part-journey swaps only when the lab is asked for', () => {
+    const args = ['best', '--seed', 'cli', '--riders', '60', '--journeys', 'MIXED'];
+    expect(run(...args)).not.toMatch(/lab/i);
+    expect(run(...args, '--lab', 'part')).toMatch(/LAB EXPERIMENT[\s\S]*\d+ of them for part of the journey/);
+    expect(spawnSync(process.execPath, [cli, ...args, '--lab', 'odd'], { encoding: 'utf8' }).status).toBe(1);
+  });
   test('match compares the four methods on one made-up train', () => {
     const out = run('match', '--seed', 'cli', '--riders', '72', '--journeys', 'FULL');
     expect(out.match(/(No swap|First come|Greedy|Ranked).*passed/g)).toHaveLength(4);

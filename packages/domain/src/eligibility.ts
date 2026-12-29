@@ -9,6 +9,7 @@ const TEXT = {
   SHARED_ACCOMMODATION: ['This berth is shared with another rider, so it cannot be swapped here.', 'Keep your place, or explore the coach map.'],
   UNSUPPORTED_LAYOUT: ['We do not have a checked layout for this berth.', 'You can explore the journey but cannot swap.'],
   MISSING_COACH: ['This coach is not on the current demo train.', 'Your ticket is unchanged. Check again after the next update.'],
+  JOURNEY_DISRUPTED: ['The train will not stop where this journey starts or ends.', 'Your ticket is unchanged. Ask the railway about your journey.'],
   CONFLICTING_CLAIM: ['The demo chart shows more than one claim involving this berth or booking.', 'Ask for a manual review. Nothing will change meanwhile.'],
   PROTECTED_ACCOMMODATION: ['This berth is set aside under a protected quota.', 'Keep your berth. It is not part of swapping.'],
   DEPENDANT_UNVERIFIED: ['This traveller may need a guardian, and that is not confirmed.', 'Ask for a manual review.'],
@@ -24,6 +25,7 @@ export function eligibilityOf(chart: Chart, allocationId: string): Result<Eligib
   const state: EligibilityState =
     a.status === 'CANCELLED' ? 'CANCELLED'
     : a.status === 'PENDING' ? 'PENDING_ALLOCATION'
+    : [a.board, a.alight].some((i) => chart.route.calls[i]!.skipped) ? 'JOURNEY_DISRUPTED'
     : !chart.coaches.some((c) => c.physicalId === a.coachId) ? 'MISSING_COACH'
     : berthKind(chart, a.coachId, a.berthNumber) === null ? 'UNSUPPORTED_LAYOUT'
     : !timeline.ok && timeline.problems.some((p) => p.subjects?.includes(a.id)) ? 'CONFLICTING_CLAIM'

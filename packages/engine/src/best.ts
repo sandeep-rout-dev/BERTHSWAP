@@ -3,6 +3,7 @@ import { arcWeight, assign, ceilingOf, strictWeights, type Ceiling, type Weights
 import { buildGraph, proposeLoop, type Graph } from './graph.ts';
 import { DEFAULT_LIMITS, POLICY, components, findLoops, type LoopLimits, type LoopSearch } from './loops.ts';
 import { pack, type PackBudget } from './pack.ts';
+import { gainOver, windowOf } from './window.ts';
 
 export interface BestOptions extends LoopLimits {
   /** Breaks exact ties. Recorded in the result so it can be replayed. */
@@ -15,6 +16,7 @@ export const DEFAULT_BEST: BestOptions = Object.freeze({ ...DEFAULT_LIMITS, seed
 
 export interface BestResult {
   readonly swaps: readonly Swap[];
+  /** `moves` counts changes of berth, including going back. */
   readonly score: { readonly improved: number; readonly totalGain: number; readonly moves: number };
   /** No set of loops up to the length limit can improve more riders than this. */
   readonly bound: number;
@@ -23,7 +25,7 @@ export interface BestResult {
   readonly ceilingProof: Ceiling['proof'];
   /** The number of riders improved is proved to be the most possible at this loop length. */
   readonly primaryProven: boolean;
-  /** Total gain and needless moves are proved best too. */
+  /** Total gain and extra changes of berth are proved best too. */
   readonly fullyProven: boolean;
   readonly exit: 'PROVEN' | 'LOOP_LIMIT' | 'STEP_LIMIT' | 'TIME_LIMIT';
   readonly seed: string; readonly maxLength: number;
@@ -31,6 +33,7 @@ export interface BestResult {
   readonly steps: number;
 }
 
+/** `idle` counts changes of berth beyond one for each rider who gains. */
 interface Loop { readonly ids: readonly string[]; readonly people: number; readonly gain: number; readonly idle: number }
 type Goals = readonly [people: number, gain: number, idle: number];
 const better = (a: Goals, b: Goals) => (a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] < b[2]);
@@ -43,9 +46,16 @@ function tieOrder(seed: string, key: string): number {
 }
 
 function describe(graph: Graph, ids: readonly string[]): Loop {
-  const gains = ids.map((id, i) => graph.arcs.get(id)!.get(ids[(i + 1) % ids.length]!)!.gain);
-  const people = gains.filter((g) => g > 0).length;
-  return { ids, people, gain: gains.reduce((a, b) => a + b, 0), idle: ids.length - people };
+  const riders = ids.map((id) => graph.riders.get(id)!);
+  const window = windowOf(graph.input, riders)!;
+  let [people, gain, handovers] = [0, 0, 0];
+  for (const [i, r] of riders.entries()) {
+    const g = gainOver(graph.input, r, graph.arcs.get(ids[i]!)!.get(ids[(i + 1) % ids.length]!)!.ranks, window);
+    gain += g;
+    if (g > 0) people++;
+    handovers += r.span.alight > window.alight ? 2 : 1;
+  }
+  return { ids, people, gain, idle: handovers - people };
 }
 
 /**
@@ -153,8 +163,8 @@ export function bestOf(graph: Graph, options: Partial<BestOptions> = {}): BestRe
       }
       primaryHere = goals(best)[0] === most;
       // Stage 2: gain as well. Moderate weights are easier to prove; if they give up a person, use strict ones.
-      const idleRiders = group.filter((id) => graph.riders.get(id)!.request.neutralHelper).length;
-      for (const w of [{ gain: idleRiders + 1, person: 10 * (idleRiders + 1) }, strict]) {
+      const extra = graph.input.lab?.partialJourneys ? 2 * group.length : group.filter((id) => graph.riders.get(id)!.request.neutralHelper).length;
+      for (const w of [{ gain: extra + 1, person: 10 * (extra + 1) }, strict]) {
         const r = allGoals(w);
         if (!r.proven) break;
         if (goals(r.chosen)[0] === most && primaryHere) { fullHere = true; break; }
@@ -192,7 +202,7 @@ export function matchBest(input: MatchInput, options: Partial<BestOptions> = {})
 export interface Certificate extends Pick<BestResult, 'swaps' | 'score' | 'bound' | 'ceiling' | 'ceilingProof' | 'primaryProven' | 'fullyProven' | 'exit' | 'seed' | 'maxLength' | 'search'> {
   readonly format: 'berthswap-certificate-1'; readonly simulated: true; readonly engine: string; readonly policy: string; readonly input: MatchInput;
 }
-export const ENGINE_VERSION = 'phase-4';
+export const ENGINE_VERSION = 'phase-5';
 
 export function certify(input: MatchInput, options: Partial<BestOptions> = {}): Certificate {
   const r = matchBest(input, options);

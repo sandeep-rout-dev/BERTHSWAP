@@ -2,8 +2,10 @@ import { deepFreeze, fail, isRecord, isText, isWhole, ok, problem, type Problem,
 
 /** `day` counts from the train's origin date; `minute` is local time after midnight. */
 export interface CallTime { day: number; minute: number }
-export interface RouteCallInput { stationCode: string; stationName: string; arrival: CallTime | null; departure: CallTime | null }
-export interface RouteCall { readonly index: number; readonly stationCode: string; readonly stationName: string; readonly arrival: Readonly<CallTime> | null; readonly departure: Readonly<CallTime> | null }
+export interface RouteCallInput { stationCode: string; stationName: string; arrival: CallTime | null; departure: CallTime | null;
+  /** The train will not stop here after all. */
+  skipped?: true }
+export interface RouteCall { readonly index: number; readonly stationCode: string; readonly stationName: string; readonly arrival: Readonly<CallTime> | null; readonly departure: Readonly<CallTime> | null; readonly skipped?: true }
 export interface Route { readonly calls: readonly RouteCall[] }
 export interface TrainRun { readonly serviceNumber: string; readonly originDate: string; readonly instance: number }
 
@@ -12,7 +14,7 @@ const absolute = (t: CallTime) => t.day * 1440 + t.minute;
 const isTime = (v: unknown): v is CallTime => isRecord(v) && isWhole(v['day'], 0, 9) && isWhole(v['minute'], 0, 1439);
 const isCall = (v: unknown): v is RouteCallInput =>
   isRecord(v) && isText(v['stationCode'], /^[A-Z0-9]{1,6}$/) && isText(v['stationName'], /^.{1,60}$/) &&
-  (v['arrival'] === null || isTime(v['arrival'])) && (v['departure'] === null || isTime(v['departure']));
+  (v['arrival'] === null || isTime(v['arrival'])) && (v['departure'] === null || isTime(v['departure'])) && (v['skipped'] === undefined || v['skipped'] === true);
 
 export function createRoute(input: unknown): Result<Route> {
   if (!Array.isArray(input)) return fail(problem('MALFORMED', 'The route must be a list of stops.', 'route'));
@@ -30,7 +32,7 @@ export function createRoute(input: unknown): Result<Route> {
       last = absolute(t);
     }
     const copy = (t: CallTime | null) => t && { day: t.day, minute: t.minute };
-    return { index, stationCode: c.stationCode, stationName: c.stationName, arrival: copy(c.arrival), departure: copy(c.departure) };
+    return { index, stationCode: c.stationCode, stationName: c.stationName, arrival: copy(c.arrival), departure: copy(c.departure), ...(c.skipped && { skipped: true as const }) };
   });
   return problems.length ? { ok: false, problems } : ok(deepFreeze({ calls: calls as RouteCall[] }));
 }

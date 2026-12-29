@@ -152,6 +152,7 @@ export function generateWorld(params: SimParams): Result<World> {
 export type TrainChange =
   | { readonly type: 'REMOVE_COACH'; readonly coach: string }
   | { readonly type: 'RENAME_COACH'; readonly coach: string; readonly to: string }
+  | { readonly type: 'SKIP_STOP'; readonly call: number }
   | { readonly type: 'DELAY'; readonly fromCall: number; readonly minutes: number };
 
 /** Returns a new chart revision. The earlier revision is left as it was. */
@@ -161,6 +162,9 @@ export function applyChange(chart: ChartInput, change: TrainChange): Result<Char
     if (!(change.minutes > 0) || !next.route[change.fromCall]) return fail(problem('BAD_CHANGE', 'A delay needs a stop on the route and a number of minutes.'));
     const later = (t: { day: number; minute: number } | null) => { if (!t) return null; const m = t.day * 1440 + t.minute + change.minutes; return { day: Math.floor(m / 1440), minute: m % 1440 }; };
     next.route = next.route.map((c, i) => (i < change.fromCall ? c : { ...c, arrival: later(c.arrival), departure: later(c.departure) }));
+  } else if (change.type === 'SKIP_STOP') {
+    if (!(change.call > 0) || !next.route[change.call + 1]) return fail(problem('BAD_CHANGE', 'Only a stop between the first and last can be skipped.'));
+    next.route = next.route.map((c, i) => (i === change.call ? { ...c, skipped: true as const } : c));
   } else {
     if (!next.coaches.some((c) => c.physicalId === change.coach)) return fail(problem('BAD_CHANGE', 'That coach is not on this train.'));
     next.coaches = change.type === 'REMOVE_COACH'

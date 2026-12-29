@@ -19,6 +19,8 @@ export interface Case {
   /** Most riders any legal set of swaps can serve, before consent. */
   readonly served: { readonly pairs: number; readonly upTo4: number };
   readonly expected: string;
+  /** Riders the part-journey experiment should improve. Absent when it does not apply. */
+  readonly lab?: { readonly improved: number };
   /** Phases that build the behaviour. Only phase 1 behaviour exists so far. */
   readonly phases: readonly number[];
 }
@@ -61,7 +63,7 @@ export const CASES: readonly Case[] = [
     { events: [on('ACCEPT', 'asha', 'p1'), on('ACCEPT', 'dev', 'p1')] }),
   make('D02', 'Three-way loop', ['THREE_WAY_ONLY', 'DECLINE'], line('a', 'b', 'c'), wish('a>b>c>a'), 0, 3, 'Pairs serve nobody; a three-way loop serves three. One decline changes nothing and names nobody.', [3, 7], { events: [on('DECLINE', 'b', 'p1')] }),
   make('D03', 'The easy pair blocks a better loop', [], line('a', 'b', 'c', 'd', 'e'), wish('a>b>a', 'a>c>d>e>a'), 2, 4, 'Taking the pair first serves two. The best choice serves four; b stays put.', [4]),
-  make('D04', 'A later booking owns the berth', ['LATER_RESERVATION'], [['a', 1, 0, 4], ['b', 2, 0, 2], ['c', 2, 2, 4]], wish('a>b>a'), 0, 0, 'a cannot take r2 to the end. R1 refuses unequal journeys. The lab may allow the first half only with a checked return to r1.', [5]),
+  make('D04', 'A later booking owns the berth', ['LATER_RESERVATION'], [['a', 1, 0, 4], ['b', 2, 0, 2], ['c', 2, 2, 4]], wish('a>b>a'), 0, 0, 'a cannot take r2 to the end. R1 refuses unequal journeys. The lab may allow the first half only with a checked return to r1.', [5], { lab: { improved: 2 } }),
   make('D05', 'Touching is fine, overlapping is not', [], [], [], 0, 0, 'The touching bookings are legal. Moving the second one earlier is refused before any matching.', [1], { charts: [
     accepted('touching', chart([['a', 1, 0, 2], ['b', 1, 2, 4]])), { name: 'overlapping', chart: chart([['a', 1, 0, 2], ['b', 1, 1, 4]]), expect: 'BERTH_OVERLAP' }] }),
   make('D06', 'Two friends need two swaps', ['GROUP'], line('a', 'b', 'c', 'd'), wish('a>c>a', 'b>d>b'), 4, 4, 'Both pairs go ahead together or not at all.', [6, 7], { locked: [['a', 'b']], events: [on('DECLINE', 'd', 'bundle')] }),
@@ -87,8 +89,8 @@ export const CASES: readonly Case[] = [
   make('D16', 'Two languages, one meaning', [], pair, wish('asha>dev>asha'), 2, 2, 'Both riders understand the same journey and decision, using a keyboard, a screen reader and large text.', [9],
     { events: [on('USE_LANGUAGE', 'asha', undefined, 'English'), on('USE_LANGUAGE', 'dev', undefined, 'Hindi')] }),
   make('S01', 'Four-way loop only', ['FOUR_WAY_ONLY'], line('a', 'b', 'c', 'd'), wish('a>b>c>d>a'), 0, 4, 'Only a four-way loop helps anyone.', [3]),
-  make('S02', 'Journeys that partly overlap', ['OVERLAPPING_JOURNEYS'], [['a', 1, 0, 3], ['b', 2, 1, 4]], wish('a>b>a'), 0, 0, 'R1 refuses because the journeys differ.', [2, 5]),
-  make('S03', 'Journeys that never meet', ['SEPARATE_JOURNEYS'], [['a', 1, 0, 2], ['b', 2, 2, 4]], wish('a>b>a'), 0, 0, 'They are never on board together, so there is no swap.', [2, 5]),
+  make('S02', 'Journeys that partly overlap', ['OVERLAPPING_JOURNEYS'], [['a', 1, 0, 3], ['b', 2, 1, 4]], wish('a>b>a'), 0, 0, 'R1 refuses because the journeys differ. The lab may allow the shared part, with everyone back in their own berth afterwards.', [2, 5], { lab: { improved: 2 } }),
+  make('S03', 'Journeys that never meet', ['SEPARATE_JOURNEYS'], [['a', 1, 0, 2], ['b', 2, 2, 4]], wish('a>b>a'), 0, 0, 'They are never on board together, so there is no swap, in the lab either.', [2, 5], { lab: { improved: 0 } }),
   make('S04', 'A protected berth', ['PROTECTED_BERTH'], [['a', 1, 0, 4], ['b', 2, 0, 4, { quota: 'DISABILITY' }]], wish('a>b>a'), 0, 0, 'The protected berth stays out of matching.', [1, 2]),
   make('S05', 'Someone never answers', ['TIMEOUT'], pair, wish('asha>dev>asha'), 2, 2, 'The offer expires and nothing changes.', [7], { events: [on('ACCEPT', 'asha', 'p1'), on('EXPIRE', undefined, 'p1')] }),
   make('S06', 'Accept is sent twice', ['DUPLICATE_MESSAGE'], pair, wish('asha>dev>asha'), 2, 2, 'It counts once.', [7], { events: [on('ACCEPT', 'asha', 'p1'), on('ACCEPT', 'asha', 'p1'), on('ACCEPT', 'dev', 'p1')] }),

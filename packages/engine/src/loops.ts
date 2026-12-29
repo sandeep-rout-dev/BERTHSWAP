@@ -1,5 +1,6 @@
 import { legsOf, type Swap } from '@berthswap/domain';
 import { MAX_LOOP, mayNotShare, type Graph } from './graph.ts';
+import { windowOf } from './window.ts';
 
 /** Tarjan's method, without recursion. Riders in different groups can never share a loop. */
 export function components(out: readonly (readonly number[])[]): number[][] {
@@ -88,31 +89,39 @@ export function findLoops(graph: Graph, limits: Partial<LoopLimits> = {}): LoopS
       group.forEach((h, b) => { if (a !== b && mayNotShare(graph, riders[g]!, riders[h]!)) apart[a * n + b] = 1; });
     });
 
+    const first = riders[group[0]!]!.span;
+    const sameJourneys = group.every((g) => { const { span, request } = riders[g]!; return span.board === first.board && span.alight === first.alight && !request.within; });
+    const opens = group.map((g) => Math.max(riders[g]!.span.board, riders[g]!.request.within?.board ?? 0));
+    const closes = group.map((g) => Math.min(riders[g]!.span.alight, riders[g]!.request.within?.alight ?? Infinity));
+
     /** Loops of one length whose lowest member is `start`, up to `quota`. */
     const from = (start: number, length: number, quota: number, into: number[][]) => {
       const path = [start];
-      const extend = (gains: boolean): boolean => {
+      const extend = (gains: boolean, open: number, close: number): boolean => {
         if (++steps % 1024 === 0 && clock() > deadline) throw new OutOfTime();
         const v = path.at(-1)!;
         const closing = path.length === length - 1;
         for (const w of out[v]!) {
           if (w <= start || path.includes(w) || path.some((p) => apart[p * n + w])) continue;
+          const [lo, hi] = [Math.max(open, opens[w]!), Math.min(close, closes[w]!)];
+          if (lo >= hi) continue; // no stretch in common
           const better = gains || arc[v * n + w] === 2;
           if (closing) {
             const back = arc[w * n + start];
             if (!back || !(better || back === 2)) continue;
+            if (!sameJourneys && !windowOf(graph.input, [...path, w].map((i) => riders[group[i]!]!))) continue;
             if (into.length >= quota) return false;
             into.push([...path, w]);
           } else {
             path.push(w);
-            const more = extend(better);
+            const more = extend(better, lo, hi);
             path.pop();
             if (!more) return false;
           }
         }
         return true;
       };
-      return extend(false);
+      return extend(false, opens[start]!, closes[start]!);
     };
 
     let left = maxLoopsPerGroup;

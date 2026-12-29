@@ -1,9 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { buildTimeline, callDate, eligibilityOf, findLayout, parseChart, resourceId, runId, type Chart, type MatchInput, type Swap, type Timeline } from '@berthswap/domain';
+import { applySwaps, buildTimeline, callDate, eligibilityOf, findLayout, itineraryOf, parseChart, resourceId, runId, type Chart, type LabFlags, type MatchInput, type Swap, type Timeline } from '@berthswap/domain';
 import { check, verifyCertificate } from '@berthswap/checker';
 import { METHODS, buildGraph, certify, findLoops, matchBest, matchWith, proposeLoop, type LoopLimits, type MethodName } from '@berthswap/engine';
-import { CASES, DEFAULT_PARAMS, NOTICE, caseMatchInput, fixtureFiles, generateWorld, worldMatchInput, type World } from '@berthswap/simulator';
+import { CASES, DEFAULT_PARAMS, NOTICE, caseMatchInput, fixtureFiles, generateWorld, worldMatchInput, type Case, type World } from '@berthswap/simulator';
 
 const HELP = `Commands:
   show [--seed text] [--riders number] [--journeys FULL|MIXED|SHORT] [--rac pairs]
@@ -12,7 +12,7 @@ const HELP = `Commands:
            compare four ways of making two-person swaps
   loops [the same options as match] [--limit number]
            find every swap loop of two, three and four people
-  best [the same options as match] [--save file]
+  best [the same options as match] [--save file] [--lab part|coaches|all] [--at leg]
            choose the best set of swaps for the whole train
   verify <file>
            check a saved decision without the matching engine
@@ -75,7 +75,7 @@ function searchLoops(input: MatchInput, limits: Partial<LoopLimits> = {}) {
 }
 
 const WORLD_OPTIONS = ['seed', 'riders', 'journeys', 'rac'];
-function makeWorld(args: string[], extra: string[] = []): { world: World; helpers: number; limit: number; save: string | undefined } {
+function makeWorld(args: string[], extra: string[] = []): { world: World; helpers: number; limit: number; save: string | undefined; lab: LabFlags | undefined; at: number } {
   let values: Record<string, string | undefined>;
   try {
     ({ values } = parseArgs({ args, options: Object.fromEntries([...WORLD_OPTIONS, ...extra].map((name) => [name, { type: 'string' as const }])) }) as { values: Record<string, string | undefined> });
@@ -89,7 +89,10 @@ function makeWorld(args: string[], extra: string[] = []): { world: World; helper
   if (!(helpers >= 0 && helpers <= 1)) throw new Stop('The helper share must be between 0 and 1.');
   const limit = Number(values['limit'] ?? 100_000);
   if (!Number.isInteger(limit) || limit < 0) throw new Stop('The limit must be a whole number.');
-  return { world: world.value, helpers, limit, save: values['save'] };
+  const labs: Record<string, LabFlags> = { part: { partialJourneys: true }, coaches: { crossCoach: true }, all: { partialJourneys: true, crossCoach: true } };
+  const lab = values['lab'] === undefined ? undefined : labs[values['lab']];
+  if (values['lab'] !== undefined && !lab) throw new Stop('The lab option must be part, coaches or all.');
+  return { world: world.value, helpers, limit, save: values['save'], lab, at: Number(values['at'] ?? 0) };
 }
 
 function show(args: string[]): string {
@@ -107,13 +110,16 @@ function match(args: string[]): string {
 }
 
 function best(args: string[]): string {
-  const { world, helpers, save } = makeWorld(args, ['helpers', 'save']);
-  const input = worldMatchInput(world, { helperShare: helpers });
+  const { world, helpers, save, lab, at } = makeWorld(args, ['helpers', 'save', 'lab', 'at']);
+  const input: MatchInput = { ...worldMatchInput(world, { helperShare: helpers, ...(lab && { lab, partialShare: 1, coachShare: 1 }) }), fromLeg: at };
+  const graph = buildGraph(input);
+  if (!graph.ok) throw new Stop(graph.problems[0]!.message);
   const c = certify(input);
   if (save) writeFileSync(save, `${JSON.stringify(c, null, 1)}\n`);
   return [
     `Seed "${world.params.seed}": ${world.riders.length} riders, ${input.requests.length} asking.`, '', ...compareMethods(input), ...compareBest(input), '',
-    `No swaps of any length could help more than ${c.ceiling}.`, ...(save ? ['Saved the decision. Check it with: npm run verify -- <file>'] : []),
+    `No swaps of any length could help more than ${c.ceiling}.`,
+    ...(lab ? ['', 'LAB EXPERIMENT: not part of the normal journey. Every rider is assumed to agree to it.', `${c.swaps.length} swaps, ${c.swaps.filter((s) => s.partial).length} of them for part of the journey. ${c.swaps.flatMap((s) => s.moves).filter((m) => m.handovers === 2).length} riders would have to go back to their own berth.`] : []), ...(save ? ['Saved the decision. Check it with: npm run verify -- <file>'] : []),
     '', 'These are proposals only. Nobody has agreed and nothing has moved.',
   ].join('\n');
 }
@@ -141,6 +147,22 @@ function loops(args: string[]): string {
   ].join('\n');
 }
 
+/** What the part-journey experiment would do, rider by rider. */
+function labCase(c: Case): string[] {
+  const input = caseMatchInput(c, { partial: true })!;
+  const r = matchBest(input);
+  const t = buildTimeline(input.chart);
+  if (!r.ok || !t.ok) throw new Stop('This case could not be read.');
+  const seats = applySwaps(t.value, r.value.swaps);
+  if (!seats.ok) throw new Stop('The experiment produced an impossible seating.');
+  const stop = (i: number) => input.chart.route.calls[i]!.stationCode;
+  return [
+    `Lab experiment, off by default: swapping for part of the journey (expected: ${c.lab!.improved} improved):`,
+    `  ${r.value.score.improved} improved, ${r.value.score.moves} changes of berth   ${judged(input, r.value.swaps)}`,
+    ...input.chart.allocations.map((a) => `  ${a.holder.slice(6)}: ${itineraryOf(t.value, seats.value, a.id, 0).stretches.map((s, i) => `${i && s.own ? 'then back to ' : i ? 'then ' : ''}berth ${s.resource.split('/')[2]} from ${stop(s.board)} to ${stop(s.alight)}`).join(', ')}`),
+  ];
+}
+
 function showCase(id: string | undefined): string {
   const c = CASES.find((x) => x.id === id?.toUpperCase());
   if (!c) throw new Stop(`There is no such case.\n${HELP}`);
@@ -158,7 +180,8 @@ function showCase(id: string | undefined): string {
     const name = new Map(input.chart.allocations.map((a) => [a.id, a.holder.slice(6)]));
     out.push('', summary, ...found.loops.map((l) => `  ${[...l, l[0]!].map((id) => name.get(id)).join(' > ')}`));
   }
-  const later = c.phases.filter((p) => p > 4);
+  if (c.lab) out.push('', ...labCase(c));
+  const later = c.phases.filter((p) => p > 5);
   if (later.length) out.push('', `The rest of this case is not built yet (phase ${later.join(', ')}).`);
   return out.join('\n');
 }

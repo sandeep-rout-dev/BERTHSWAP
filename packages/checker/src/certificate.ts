@@ -31,7 +31,7 @@ function judge(c: Certificate): CertificateVerdict {
   if (check(c.input, c.swaps).length) problems.push('SWAPS_REJECTED');
   const moves = c.swaps.flatMap((s) => s.moves);
   const improved = moves.filter((m) => m.gain > 0).length;
-  if (c.score.improved !== improved || c.score.totalGain !== moves.reduce((t, m) => t + m.gain, 0) || c.score.moves !== moves.length) problems.push('WRONG_SCORE');
+  if (c.score.improved !== improved || c.score.totalGain !== moves.reduce((t, m) => t + m.gain, 0) || c.score.moves !== moves.reduce((t, m) => t + m.handovers, 0)) problems.push('WRONG_SCORE');
   if (!ceilingHolds(c)) problems.push('BAD_CEILING');
   if (!(c.bound >= improved && c.bound <= c.ceiling)) problems.push('BAD_BOUND');
   if (problems.length) return refuse(...problems);
@@ -39,7 +39,7 @@ function judge(c: Certificate): CertificateVerdict {
 }
 
 function ceilingHolds({ input, ceiling, ceilingProof }: Certificate): boolean {
-  const { berthOf, rankFor, mayTakePart } = reader(input);
+  const { berthOf, rankFor, mayTakePart, stretch, coachAllowed } = reader(input);
   const requests = new Map(input.requests.map((r) => [r.allocationId, r]));
   const live = input.chart.allocations.flatMap((a): { a: Allocation; r: SwapRequest }[] => { const r = requests.get(a.id); return r && r.holder === a.holder && r.expiresAt > input.now && mayTakePart(a) ? [{ a, r }] : []; });
   const price = new Map<string, { give: number; take: number }>();
@@ -55,8 +55,8 @@ function ceilingHolds({ input, ceiling, ceilingProof }: Certificate): boolean {
   const taking = new Set(live.map(({ a }) => a.id));
   for (const [id, p] of price) if (!taking.has(id) || p.give + p.take < 0) return false;
   const together = (x: string, y: string) => x !== y && !input.blocks.some(([p, q]) => (p === x && q === y) || (p === y && q === x));
-  for (const { a, r } of live) for (const { a: b } of live) {
-    if (a.coachId !== b.coachId || a.board !== b.board || a.alight !== b.alight || !together(a.holder, b.holder)) continue;
+  for (const { a, r } of live) for (const { a: b, r: s } of live) {
+    if (!together(a.holder, b.holder) || !coachAllowed(a, r, b) || stretch([{ a, r }, { a: b, r: s }]).wrong.length) continue;
     const gain = r.currentRank - rankFor(r, berthOf(b), b);
     if (gain < 0 || (gain === 0 && !r.neutralHelper)) continue;
     if (price.get(a.id)!.give + price.get(b.id)!.take < (gain > 0 ? 1 : 0)) return false;

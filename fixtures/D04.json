@@ -145,5 +145,8 @@
   "expected": "a cannot take r2 to the end. R1 refuses unequal journeys. The lab may allow the first half only with a checked return to r1.",
   "phases": [
     5
-  ]
+  ],
+  "lab": {
+    "improved": 2
+  }
 }

@@ -1,11 +1,16 @@
 import {
   berthKind, buildTimeline, eligibilityOf, fail, ok, problem, resourceId, runId, validateRequests,
-  type Allocation, type BerthKind, type MatchInput, type Move, type ResourceId, type Result, type Swap, type SwapRequest,
+  type Allocation, type BerthKind, type Interval, type MatchInput, type Move, type ResourceId, type Result, type Swap, type SwapRequest,
 } from '@berthswap/domain';
+import { gainOver, remaining, windowOf, type Window } from './window.ts';
 
-export interface Rider { readonly allocation: Allocation; readonly request: SwapRequest; readonly resource: ResourceId; readonly kind: BerthKind }
+export interface Rider { readonly allocation: Allocation; readonly request: SwapRequest; readonly resource: ResourceId; readonly kind: BerthKind; readonly span: Interval; readonly coachAt: number }
 /** `from` would take the berth `to` has now. */
-export interface Arc { readonly from: string; readonly to: string; readonly resource: ResourceId; readonly rank: number; readonly gain: number; readonly source: 'STATED'; readonly requestRevision: number; readonly expiresAt: number }
+export interface Arc { readonly from: string; readonly to: string; readonly resource: ResourceId; readonly rank: number;
+  /** Ranks gained if the whole journey is covered. */
+  readonly ranks: number;
+  /** Gain on the stretch these two share. In a larger loop it can be less, never more. */
+  readonly gain: number; readonly source: 'STATED'; readonly requestRevision: number; readonly expiresAt: number }
 export interface Graph { readonly input: MatchInput; readonly riders: ReadonlyMap<string, Rider>; readonly arcs: ReadonlyMap<string, ReadonlyMap<string, Arc>>; readonly blocked: ReadonlySet<string> }
 
 export type ArcVerdict = 'ALLOWED' | 'SAME_RIDER' | 'NOT_ELIGIBLE' | 'NO_REQUEST' | 'EXPIRED' | 'DIFFERENT_COACH' | 'DIFFERENT_JOURNEY' | 'BLOCKED' | 'NOT_ACCEPTED' | 'WOULD_BE_WORSE' | 'NO_IMPROVEMENT';
@@ -18,32 +23,42 @@ function bestRank(taker: Rider, target: Rider): number | null {
   return ranks.length ? Math.min(...ranks) : null;
 }
 
+/** Same coach, unless the lab allows others and the taker agreed to go that far in the same class. */
+function coachAllowed({ chart, lab }: MatchInput, taker: Rider, target: Rider): boolean {
+  if (taker.coachAt === target.coachAt) return true;
+  return lab?.crossCoach === true && chart.coaches[taker.coachAt]!.travelClass === chart.coaches[target.coachAt]!.travelClass && Math.abs(taker.coachAt - target.coachAt) <= (taker.request.maxCoaches ?? 0);
+}
+
+/** Riders with different keys can never swap, so they are handled apart. */
+export const groupKey = ({ lab }: MatchInput, r: Rider): string => `${lab?.crossCoach ? '' : r.coachAt}|${lab?.partialJourneys ? '' : `${r.span.board}-${r.span.alight}`}`;
+
 /** The only place that decides whether one rider may take another's berth. */
-function judge(taker: Rider, target: Rider, blocks: ReadonlySet<string>): { verdict: ArcVerdict; rank: number } {
+function judge(input: MatchInput, taker: Rider, target: Rider, blocks: ReadonlySet<string>): { verdict: ArcVerdict; rank: number; window: Window | null } {
   const [a, b] = [taker.allocation, target.allocation];
   const rank = bestRank(taker, target);
+  const window = windowOf(input, [taker, target]);
   const verdict: ArcVerdict =
     a.holder === b.holder ? 'SAME_RIDER'
-    : a.coachId !== b.coachId ? 'DIFFERENT_COACH'
-    : a.board !== b.board || a.alight !== b.alight ? 'DIFFERENT_JOURNEY'
+    : !coachAllowed(input, taker, target) ? 'DIFFERENT_COACH'
+    : !window ? 'DIFFERENT_JOURNEY'
     : blocks.has(blockKey(a.holder, b.holder)) ? 'BLOCKED'
     : rank === null ? 'NOT_ACCEPTED'
     : rank > taker.request.currentRank ? 'WOULD_BE_WORSE'
     : rank === taker.request.currentRank && !taker.request.neutralHelper ? 'NO_IMPROVEMENT'
     : 'ALLOWED';
-  return { verdict, rank: rank ?? NaN };
+  return { verdict, rank: rank ?? NaN, window };
 }
 
 function readRiders(input: MatchInput): Map<string, Rider> {
-  const { chart, now } = input;
+  const { chart, now, fromLeg = 0 } = input;
   const byBooking = new Map(chart.allocations.map((a) => [a.id, a]));
   const riders = new Map<string, Rider>();
   for (const request of input.requests) {
     const allocation = byBooking.get(request.allocationId)!;
     const eligible = eligibilityOf(chart, allocation.id);
     const kind = berthKind(chart, allocation.coachId, allocation.berthNumber);
-    if (!eligible.ok || !eligible.value.eligible || !kind || !(request.expiresAt > now)) continue;
-    riders.set(allocation.id, { allocation, request, kind, resource: resourceId(runId(chart.run), allocation.coachId!, allocation.berthNumber!) });
+    if (!eligible.ok || !eligible.value.eligible || !kind || !(request.expiresAt > now) || allocation.alight <= fromLeg) continue;
+    riders.set(allocation.id, { allocation, request, kind, resource: resourceId(runId(chart.run), allocation.coachId!, allocation.berthNumber!), span: remaining(allocation, fromLeg), coachAt: chart.coaches.findIndex((c) => c.physicalId === allocation.coachId) });
   }
   return new Map([...riders].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -54,17 +69,18 @@ export function buildGraph(input: MatchInput): Result<Graph> {
   if (!timeline.ok) return timeline;
   const valid = validateRequests(input.chart, input.requests);
   if (!valid.ok) return valid;
+  const { fromLeg = 0 } = input;
+  if (!Number.isInteger(fromLeg) || fromLeg < 0 || fromLeg >= timeline.value.legCount) return fail(problem('BAD_POSITION', 'The train is not on a leg of this route.', 'fromLeg'));
   const riders = readRiders(input);
   const blocks = blockSet(input);
-  // Only riders in the same coach with the same journey can match, so compare within those groups.
-  const groups = Map.groupBy(riders.values(), ({ allocation: a }) => `${a.coachId}|${a.board}|${a.alight}`);
+  const groups = Map.groupBy(riders.values(), (r) => groupKey(input, r));
   const arcs = new Map<string, Map<string, Arc>>();
   for (const group of groups.values()) for (const taker of group) {
     const out = new Map<string, Arc>();
     for (const target of group) {
-      const { verdict, rank } = judge(taker, target, blocks);
+      const { verdict, rank, window } = judge(input, taker, target, blocks);
       if (verdict === 'ALLOWED') out.set(target.allocation.id, {
-        from: taker.allocation.id, to: target.allocation.id, resource: target.resource, rank, gain: taker.request.currentRank - rank,
+        from: taker.allocation.id, to: target.allocation.id, resource: target.resource, rank, ranks: taker.request.currentRank - rank, gain: gainOver(input, taker, taker.request.currentRank - rank, window!),
         source: 'STATED', requestRevision: taker.request.revision, expiresAt: taker.request.expiresAt,
       });
     }
@@ -77,7 +93,7 @@ export function buildGraph(input: MatchInput): Result<Graph> {
 export function explainArc(input: MatchInput, from: string, to: string): ArcVerdict {
   const riders = readRiders(input);
   const [a, b] = [riders.get(from), riders.get(to)];
-  if (a && b) return judge(a, b, blockSet(input)).verdict;
+  if (a && b) return judge(input, a, b, blockSet(input)).verdict;
   for (const id of [from, to]) {
     const e = eligibilityOf(input.chart, id);
     if (!e.ok || !e.value.eligible) return 'NOT_ELIGIBLE';
@@ -103,21 +119,27 @@ export function proposeLoop(graph: Graph, ids: readonly string[]): Result<Swap> 
   if (ids.length < 2 || ids.length > MAX_LOOP || new Set(ids).size !== ids.length) return unavailable();
   const lowest = ids.reduce((best, id, i) => (id < ids[best]! ? i : best), 0);
   const participants = [...ids.slice(lowest), ...ids.slice(0, lowest)];
-  const moves: Move[] = [];
   const riders: Rider[] = [];
+  const arcs: Arc[] = [];
   for (const [i, id] of participants.entries()) {
     const rider = graph.riders.get(id);
     const arc = graph.arcs.get(id)?.get(participants[(i + 1) % participants.length]!);
     if (!rider || !arc || riders.some((r) => mayNotShare(graph, r, rider))) return unavailable();
     riders.push(rider);
-    const { holder, board, alight } = rider.allocation;
-    moves.push({ allocationId: id, holder, from: rider.resource, to: arc.resource, board, alight, gain: arc.gain });
+    arcs.push(arc);
   }
+  const window = windowOf(graph.input, riders);
+  if (!window) return unavailable();
+  const { board, alight } = window;
+  const moves = riders.map((r, i): Move => ({
+    allocationId: r.allocation.id, holder: r.allocation.holder, from: r.resource, to: arcs[i]!.resource, board, alight,
+    gain: gainOver(graph.input, r, arcs[i]!.ranks, window), handovers: r.span.alight > alight ? 2 : 1,
+  }));
   if (!moves.some((m) => m.gain > 0)) return unavailable();
   return ok({
     participants, moves, chartRevision: graph.input.chart.sourceRevision,
     requestRevisions: Object.fromEntries(riders.map((r) => [r.allocation.id, r.request.revision])),
-    expiresAt: Math.min(...riders.map((r) => r.request.expiresAt)),
+    expiresAt: Math.min(...riders.map((r) => r.request.expiresAt)), partial: !window.whole,
   });
 }
 export const proposePair = (graph: Graph, one: string, other: string): Result<Swap> => proposeLoop(graph, [one, other]);

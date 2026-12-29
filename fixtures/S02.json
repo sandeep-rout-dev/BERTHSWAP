@@ -130,9 +130,12 @@
     "pairs": 0,
     "upTo4": 0
   },
-  "expected": "R1 refuses because the journeys differ.",
+  "expected": "R1 refuses because the journeys differ. The lab may allow the shared part, with everyone back in their own berth afterwards.",
   "phases": [
     2,
     5
-  ]
+  ],
+  "lab": {
+    "improved": 2
+  }
 }

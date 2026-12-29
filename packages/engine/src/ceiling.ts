@@ -1,11 +1,11 @@
-import type { Graph } from './graph.ts';
+import { groupKey, type Graph } from './graph.ts';
 
-/** Goals in order: people improved, then total gain, then fewer people moved for no gain. */
+/** Goals in order: people improved, then total gain, then fewer extra changes of berth. */
 export interface Weights { readonly person: number; readonly gain: number }
 /** Weights so large that a later goal can never outweigh an earlier one. Whole numbers, so sums stay exact. */
 export function strictWeights(riders: number): Weights {
-  const gain = riders + 1;
-  return { gain, person: riders * 5 * gain + riders + 1 };
+  const extra = 2 * riders + 1; // more than all possible extra changes together
+  return { gain: extra, person: riders * 5 * extra + extra };
 }
 export const arcWeight = (gain: number, w: Weights): number => (gain > 0 ? w.person + gain * w.gain : -1);
 
@@ -44,7 +44,7 @@ export function assign(n: number, value: (i: number, j: number) => number): { ne
 
 /** Riders grouped so that only riders in one group could ever exchange. */
 export function coachGroups(graph: Graph): string[][] {
-  return [...Map.groupBy(graph.riders.values(), ({ allocation: a }) => `${a.coachId}|${a.board}|${a.alight}`).values()].map((g) => g.map((r) => r.allocation.id));
+  return [...Map.groupBy(graph.riders.values(), (r) => groupKey(graph.input, r)).values()].map((g) => g.map((r) => r.allocation.id));
 }
 
 export interface Ceiling {

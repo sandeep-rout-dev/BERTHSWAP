@@ -10,7 +10,7 @@ const base = (id = 'D01') => caseMatchInput(CASES.find((c) => c.id === id)!)!;
 const loop = (holders: string[], over: Partial<Swap> = {}): Swap => ({
   participants: holders.map((_, i) => `alloc-${i + 1}`), chartRevision: 1, expiresAt: base().requests[0]!.expiresAt,
   requestRevisions: Object.fromEntries(holders.map((_, i) => [`alloc-${i + 1}`, 1])),
-  moves: holders.map((h, i) => ({ allocationId: `alloc-${i + 1}`, holder: `rider-${h}`, from: R(i + 1), to: R(((i + 1) % holders.length) + 1), board: 0, alight: 4, gain: 1 })), ...over,
+  moves: holders.map((h, i) => ({ allocationId: `alloc-${i + 1}`, holder: `rider-${h}`, from: R(i + 1), to: R(((i + 1) % holders.length) + 1), board: 0, alight: 4, gain: 1, handovers: 1 })), partial: false, ...over,
 });
 const swap = loop(['asha', 'dev']);
 const move = (n: number, over: object): Swap => ({ ...swap, moves: swap.moves.map((m, i) => (i === n ? { ...m, ...over } : m)) });
@@ -64,4 +64,27 @@ describe('the independent checker', () => {
     for (const line of imports) expect(line).toMatch(/^import type |^import \{ LAYOUTS \} from '@berthswap\/domain'|^(import|export) .* from '\.\//);
     expect(imports.length).toBeGreaterThan(1);
   });
+});
+
+describe('part-journey swaps', () => {
+  const lab = (): MatchInput => { const i = caseMatchInput(CASES.find((c) => c.id === 'D04')!, { partial: true })!; return i; };
+  const good: Swap = { participants: ['alloc-1', 'alloc-2'], chartRevision: 1, requestRevisions: { 'alloc-1': 1, 'alloc-2': 1 }, expiresAt: lab().requests[0]!.expiresAt, partial: true,
+    moves: [{ allocationId: 'alloc-1', holder: 'rider-a', from: R(1), to: R(2), board: 0, alight: 2, gain: 1, handovers: 2 }, { allocationId: 'alloc-2', holder: 'rider-b', from: R(2), to: R(1), board: 0, alight: 2, gain: 1, handovers: 1 }] };
+  const both = (over: object): Swap => ({ ...good, moves: good.moves.map((m) => ({ ...m, ...over })) });
+  const ask = (over: object): MatchInput => { const i = lab(); return { ...i, requests: i.requests.map((r) => ({ ...r, ...over })) }; };
+  test('passes the correct plan', () => expect(check(lab(), [good])).toEqual([]));
+  test.each<[string, MatchInput, Swap, string]>([
+    ['the lab switched off', { ...lab(), lab: {} }, good, 'JOURNEYS_DIFFER'],
+    ['staying past the next booking', lab(), both({ alight: 4 }), 'TRAIN_DOUBLE_BOOKED'],
+    ['a stretch outside a rider’s journey', lab(), both({ alight: 3 }), 'JOURNEY_CHANGED'],
+    ['riders with different stretches', lab(), { ...good, moves: [good.moves[0]!, { ...good.moves[1]!, alight: 1 }] }, 'WINDOWS_DIFFER'],
+    ['a shorter stretch than they share', lab(), both({ alight: 1 }), 'WRONG_WINDOW'],
+    ['a rider who did not agree to part journeys', ask({ partial: undefined }), good, 'PART_JOURNEY_NOT_AGREED'],
+    ['more changes than a rider allows', ask({ partial: { maxHandovers: 1, minMinutes: 0 } }), good, 'TOO_MANY_CHANGES'],
+    ['less time than a rider asked for', ask({ partial: { maxHandovers: 2, minMinutes: 500 } }), good, 'TOO_SHORT'],
+    ['a hidden return trip', lab(), { ...good, moves: [{ ...good.moves[0]!, handovers: 1 }, good.moves[1]!] }, 'WRONG_HANDOVERS'],
+    ['a part-journey swap labelled as a whole one', lab(), { ...good, partial: false }, 'WRONG_LABEL'],
+    ['a swap that began before the train’s position', { ...lab(), fromLeg: 1 }, good, 'JOURNEY_CHANGED'],
+    ['an overstated gain', lab(), { ...good, moves: [{ ...good.moves[0]!, gain: 2 }, good.moves[1]!] }, 'WRONG_GAIN'],
+  ])('catches %s', (_n, i, s, code) => expect(check(i, [s])).toContain(code));
 });

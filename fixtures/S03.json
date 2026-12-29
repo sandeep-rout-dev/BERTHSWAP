@@ -130,9 +130,12 @@
     "pairs": 0,
     "upTo4": 0
   },
-  "expected": "They are never on board together, so there is no swap.",
+  "expected": "They are never on board together, so there is no swap, in the lab either.",
   "phases": [
     2,
     5
-  ]
+  ],
+  "lab": {
+    "improved": 0
+  }
 }

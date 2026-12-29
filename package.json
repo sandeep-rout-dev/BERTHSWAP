@@ -18,6 +18,7 @@
     "verify": "node packages/lab/src/cli.ts verify",
     "oracle": "node packages/lab/src/oracle.ts",
     "bench:best": "node packages/lab/src/bench-best.ts",
+    "bench:journeys": "node packages/lab/src/bench-journeys.ts",
     "bench": "node packages/lab/src/bench.ts",
     "case": "node packages/lab/src/cli.ts case",
     "reset": "node packages/lab/src/cli.ts reset",
