@@ -1,6 +1,6 @@
 # Data model
 
-Types live in [packages/domain/src](packages/domain/src). Database tables come in Phase 7.
+Types live in [packages/domain/src](packages/domain/src). Tables are in [001_initial.sql](apps/api/migrations/001_initial.sql).
 
 | Thing | Identified by | Note |
 |---|---|---|
@@ -16,8 +16,16 @@ Types live in [packages/domain/src](packages/domain/src). Database tables come i
 | Record | Says | Can change? |
 |---|---|---|
 | Allocation | What the ticket says | Never |
-| Assignment | Who sits where in the demo, per leg | Only by a committed plan (Phase 7) |
-| Handover observation | What one rider reported | Added, never rewritten (Phase 7) |
+| Assignment | Who sits where in the demo, per leg | Only by a committed plan |
+| Handover observation | What one rider reported | The latest report is kept; every one is in the audit trail |
+
+## In the database
+
+- One **run** is one isolated demo. Deleting it deletes everything in it.
+- `allocations`, `run_charts` and `audit` refuse edits and deletes. A new train revision is a new `run_charts` row.
+- `assignments` has two rules checked when a transaction is saved: no berth has two riders on a leg, and no rider has two berths. Shared (RAC) berths are exempt from the first and never take part in swaps.
+- A new version of a plan is a new `plans` row with its own members and decisions. Consent is never copied.
+- `outbox` is written in the same transaction as the change it reports.
 
 ## A rider's journey
 

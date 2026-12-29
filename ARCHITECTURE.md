@@ -1,6 +1,6 @@
 # Architecture
 
-What exists after Phase 6. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
+What exists after Phase 7. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
 
 | Package | Job | Depends on |
 |---|---|---|
@@ -8,10 +8,15 @@ What exists after Phase 6. Later parts are described in [technology choices](res
 | `packages/engine` | Decides who could swap, finds loops, forms family packages, chooses the best set and explains it | `domain` |
 | `packages/checker` | Second opinion on proposals and saved decisions; shares no matching code | Types and layouts from `domain` |
 | `packages/simulator` | Made-up worlds, requests, mock bookings, written cases | `domain` |
+| `apps/api` | The demo server: sign-in, consent, commit, staff tools, housekeeping | Everything except `lab`, plus Fastify and PostgreSQL |
 | `packages/lab` | Command line and benchmark | All of the above |
 
 **One way in.** Untrusted data enters only through `parseChart`. It drops unknown fields, reports every problem and repairs nothing. A chart that passes is frozen.
 
 **Then the timeline.** `buildTimeline` refuses the whole chart if any berth or rider is used twice on a leg. Matching will only ever receive a timeline that passed.
+
+**One change at a time per run.** Every change locks its run first. That gives a stable lock order for free, keeps event numbers in order, and settles races by who got the lock.
+
+**Commit.** Only the last readiness check commits. The server then reads everything again, asks the separate checker, writes all berths at once, and saves the audit record, cancelled offers and events in the same transaction. If the checker and the engine were both wrong, the database still refuses.
 
 **No build step.** Node runs the TypeScript directly. `npm run check` runs types, tests and saved cases.

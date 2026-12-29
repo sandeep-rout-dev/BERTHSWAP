@@ -204,6 +204,42 @@ describe('D12: a handover goes wrong', () => {
   });
 });
 
+describe('the last checks before a commit, with each earlier check bypassed', () => {
+  /** Everything agreed and approved; Dev's readiness is the only thing missing. `sql` then changes the data behind the server's back. */
+  const tampered = async (sql: string) => { const x = await pair(); await toReady(x.d, [x.asha, x.dev], x.p); await ready(x.asha, x.p); const n = await h.db.query(sql, [x.d.runId]); expect(n.rowCount).toBeGreaterThan(0); return x; };
+  test.each([
+    ['another rider lost access', "update memberships set revoked_at=now() where run_id=$1 and allocation_id='alloc-1'"],
+    ['another rider’s request changed', "update requests set revision=revision+1 where run_id=$1 and allocation_id='alloc-1'"],
+    ['another rider’s request was withdrawn', "update requests set state='WITHDRAWN' where run_id=$1 and allocation_id='alloc-1'"],
+    ['a rider already sits somewhere else', "update assignments set resource=replace(resource, '/1', '/5') where run_id=$1 and allocation_id='alloc-1'"],
+    ['a contact block appeared (only the separate checker can see this)', "insert into blocks values ($1, 'rider-dev', 'rider-asha')"],
+    ['the train changed', 'update runs set revision=revision+1 where id=$1'],
+  ])('stops when %s', async (_n, sql) => {
+    const { d, dev, p } = await tampered(sql);
+    const r = await ready(dev, p); expect(r.status).toBeGreaterThanOrEqual(400);
+    expect((await h.db.query('select count(*)::int n from assignments where run_id=$1 and plan_id is not null', [d.runId])).rows[0].n).toBe(0);
+    expect((await h.db.query('select state from plans where id=$1', [p.id])).rows[0].state).toBe('STALE');
+  });
+  test('a commit ends the same rider’s other plans at once', async () => {
+    const d = await h.demo({ case: 'D07', policy: { auto: false, review: false } }); const [a, b, c] = (await d.all('a', 'b', 'c')) as [any, any, any]; const plans: any[] = [];
+    for (const o of [b, c]) { const i = await a.send('POST', '/invites', { journeyId: a.allocationId }); const id = (await o.send('POST', '/invites/redeem', { code: i.body.code, journeyId: o.allocationId })).body.planId; plans.push((await a.get(`/plans/${id}`)).body); await decide(a, plans.at(-1), 'accept'); await decide(o, plans.at(-1), 'accept'); }
+    await ready(a, plans[0]); await ready(b, plans[0]);
+    expect((await c.get(`/plans/${plans[1].id}`)).body.state).toBe('ENDED');
+  });
+  test('a decision waits for a change already in progress, then sees its result', async () => {
+    const { d, asha, p } = await pair(); const other = await h.db.connect();
+    await other.query('begin'); await other.query("update runs set mode='FROZEN' where id=$1", [d.runId]);
+    const waiting = decide(asha, p, 'accept'); await new Promise((r) => setTimeout(r, 300)); await other.query('commit'); other.release();
+    expect((await waiting).body.code).toBe('RUN_FROZEN');
+  });
+  test('someone who lost access is no longer offered to others', async () => {
+    const d = await h.demo({ case: 'D01', policy: { auto: false } }); const [asha, dev] = (await d.all('asha', 'dev')) as [any, any]; await wants(asha, 2); await wants(dev, 1);
+    expect((await asha.get('/matches')).body.options).toHaveLength(1);
+    await d.staff.operator.send('POST', `/runs/${d.runId}/memberships/revoke`, { journeyId: dev.allocationId, reason: 'test' });
+    expect((await asha.get('/matches')).body.reason).toBe('NOBODY_COMPATIBLE');
+  });
+});
+
 describe('the database itself', () => {
   test('INN-4: refuses a double booking even if the program tries one', async () => {
     const { d, asha } = await pair();

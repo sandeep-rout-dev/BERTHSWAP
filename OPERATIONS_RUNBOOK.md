@@ -1,0 +1,25 @@
+# Operations runbook
+
+For the demo on one computer. Hosting is Phase 12.
+
+| Task | How |
+|---|---|
+| Start | `npm install`, then `npm run server`. The first start builds a database and can take up to a minute |
+| Check | Open `http://127.0.0.1:4310/v1/health` |
+| See it work | `npm run walkthrough` |
+| Stop | Ctrl+C |
+| Start again from nothing | Stop the server, then delete the folder `berthswap-pg18-dev` in the system's temporary folder. It holds only made-up data |
+| Use another PostgreSQL | Set `DATABASE_URL`. It needs version 13 or newer and the `btree_gist` extension |
+| Another port | Set `PORT` |
+
+**Where the database is.** The program comes from `node_modules`. Nothing is installed on the computer. Its files are in the system's temporary folder, because OneDrive would lock them inside the project.
+
+**Every 30 seconds** the server ends offers, readiness checks and handovers whose time has passed, checks watches, and deletes demos unused for 24 hours.
+
+**If something goes wrong during a demo**
+
+1. The operator sets the run to `FROZEN`. Riders can still read their tickets; nothing can change.
+2. Look at `GET /audit` as the auditor.
+3. Set it back to `OPEN` with the current train revision.
+
+A plan in `DISPUTED` is never reversed by the system. A moderator closes its case with a note.
