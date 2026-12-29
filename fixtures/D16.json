@@ -1,0 +1,146 @@
+{
+  "simulated": true,
+  "seed": "written by hand",
+  "layout": "FIXTURE-8 revision 1",
+  "id": "D16",
+  "title": "Two languages, one meaning",
+  "covers": [],
+  "charts": [
+    {
+      "name": "chart",
+      "chart": {
+        "simulated": true,
+        "sourceRevision": 1,
+        "run": {
+          "serviceNumber": "D9001",
+          "originDate": "2027-01-10",
+          "instance": 1
+        },
+        "route": [
+          {
+            "stationCode": "A",
+            "stationName": "Station A",
+            "arrival": null,
+            "departure": {
+              "day": 0,
+              "minute": 605
+            }
+          },
+          {
+            "stationCode": "B",
+            "stationName": "Station B",
+            "arrival": {
+              "day": 0,
+              "minute": 660
+            },
+            "departure": {
+              "day": 0,
+              "minute": 665
+            }
+          },
+          {
+            "stationCode": "C",
+            "stationName": "Station C",
+            "arrival": {
+              "day": 0,
+              "minute": 720
+            },
+            "departure": {
+              "day": 0,
+              "minute": 725
+            }
+          },
+          {
+            "stationCode": "D",
+            "stationName": "Station D",
+            "arrival": {
+              "day": 0,
+              "minute": 780
+            },
+            "departure": {
+              "day": 0,
+              "minute": 785
+            }
+          },
+          {
+            "stationCode": "E",
+            "stationName": "Station E",
+            "arrival": {
+              "day": 0,
+              "minute": 840
+            },
+            "departure": null
+          }
+        ],
+        "coaches": [
+          {
+            "physicalId": "coach-1",
+            "displayName": "F1",
+            "travelClass": "FIXTURE",
+            "layoutId": "FIXTURE-8",
+            "layoutRevision": 1
+          }
+        ],
+        "allocations": [
+          {
+            "id": "alloc-1",
+            "bookingReference": "DEMO-000001",
+            "holder": "rider-asha",
+            "coachId": "coach-1",
+            "berthNumber": 1,
+            "board": 0,
+            "alight": 4,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          },
+          {
+            "id": "alloc-2",
+            "bookingReference": "DEMO-000002",
+            "holder": "rider-dev",
+            "coachId": "coach-1",
+            "berthNumber": 2,
+            "board": 0,
+            "alight": 4,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          }
+        ]
+      },
+      "expect": "ACCEPTED"
+    }
+  ],
+  "wants": [
+    [
+      "asha",
+      "dev"
+    ],
+    [
+      "dev",
+      "asha"
+    ]
+  ],
+  "blocks": [],
+  "locked": [],
+  "events": [
+    {
+      "type": "USE_LANGUAGE",
+      "rider": "asha",
+      "detail": "English"
+    },
+    {
+      "type": "USE_LANGUAGE",
+      "rider": "dev",
+      "detail": "Hindi"
+    }
+  ],
+  "served": {
+    "pairs": 2,
+    "upTo4": 2
+  },
+  "expected": "Both riders understand the same journey and decision, using a keyboard, a screen reader and large text.",
+  "phases": [
+    9
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "berthswap",
+  "private": true,
+  "description": "Simulated, consent-based train berth exchange. Synthetic data only; not a railway service.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "demo": "node packages/simulator/src/cli.ts show",
+    "case": "node packages/simulator/src/cli.ts case",
+    "reset": "node packages/simulator/src/cli.ts reset",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "fixtures:check": "node packages/simulator/src/cli.ts check",
+    "check": "npm run typecheck && npm test && npm run fixtures:check"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

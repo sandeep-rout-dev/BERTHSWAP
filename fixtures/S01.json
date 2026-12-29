@@ -1,0 +1,169 @@
+{
+  "simulated": true,
+  "seed": "written by hand",
+  "layout": "FIXTURE-8 revision 1",
+  "id": "S01",
+  "title": "Four-way loop only",
+  "covers": [
+    "FOUR_WAY_ONLY"
+  ],
+  "charts": [
+    {
+      "name": "chart",
+      "chart": {
+        "simulated": true,
+        "sourceRevision": 1,
+        "run": {
+          "serviceNumber": "D9001",
+          "originDate": "2027-01-10",
+          "instance": 1
+        },
+        "route": [
+          {
+            "stationCode": "A",
+            "stationName": "Station A",
+            "arrival": null,
+            "departure": {
+              "day": 0,
+              "minute": 605
+            }
+          },
+          {
+            "stationCode": "B",
+            "stationName": "Station B",
+            "arrival": {
+              "day": 0,
+              "minute": 660
+            },
+            "departure": {
+              "day": 0,
+              "minute": 665
+            }
+          },
+          {
+            "stationCode": "C",
+            "stationName": "Station C",
+            "arrival": {
+              "day": 0,
+              "minute": 720
+            },
+            "departure": {
+              "day": 0,
+              "minute": 725
+            }
+          },
+          {
+            "stationCode": "D",
+            "stationName": "Station D",
+            "arrival": {
+              "day": 0,
+              "minute": 780
+            },
+            "departure": {
+              "day": 0,
+              "minute": 785
+            }
+          },
+          {
+            "stationCode": "E",
+            "stationName": "Station E",
+            "arrival": {
+              "day": 0,
+              "minute": 840
+            },
+            "departure": null
+          }
+        ],
+        "coaches": [
+          {
+            "physicalId": "coach-1",
+            "displayName": "F1",
+            "travelClass": "FIXTURE",
+            "layoutId": "FIXTURE-8",
+            "layoutRevision": 1
+          }
+        ],
+        "allocations": [
+          {
+            "id": "alloc-1",
+            "bookingReference": "DEMO-000001",
+            "holder": "rider-a",
+            "coachId": "coach-1",
+            "berthNumber": 1,
+            "board": 0,
+            "alight": 4,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          },
+          {
+            "id": "alloc-2",
+            "bookingReference": "DEMO-000002",
+            "holder": "rider-b",
+            "coachId": "coach-1",
+            "berthNumber": 2,
+            "board": 0,
+            "alight": 4,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          },
+          {
+            "id": "alloc-3",
+            "bookingReference": "DEMO-000003",
+            "holder": "rider-c",
+            "coachId": "coach-1",
+            "berthNumber": 3,
+            "board": 0,
+            "alight": 4,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          },
+          {
+            "id": "alloc-4",
+            "bookingReference": "DEMO-000004",
+            "holder": "rider-d",
+            "coachId": "coach-1",
+            "berthNumber": 4,
+            "board": 0,
+            "alight": 4,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          }
+        ]
+      },
+      "expect": "ACCEPTED"
+    }
+  ],
+  "wants": [
+    [
+      "a",
+      "b"
+    ],
+    [
+      "b",
+      "c"
+    ],
+    [
+      "c",
+      "d"
+    ],
+    [
+      "d",
+      "a"
+    ]
+  ],
+  "blocks": [],
+  "locked": [],
+  "events": [],
+  "served": {
+    "pairs": 0,
+    "upTo4": 4
+  },
+  "expected": "Only a four-way loop helps anyone.",
+  "phases": [
+    3
+  ]
+}

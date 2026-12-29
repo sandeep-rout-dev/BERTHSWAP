@@ -1,0 +1,1685 @@
+{
+  "simulated": true,
+  "notice": "SIMULATION: made-up trains, riders and bookings. Not a railway service.",
+  "params": {
+    "seed": "demo",
+    "originDate": "2027-01-10",
+    "stations": 6,
+    "composition": [
+      {
+        "travelClass": "3A",
+        "layoutId": "3A-LHB-72",
+        "layoutRevision": 1,
+        "count": 1
+      }
+    ],
+    "riders": 60,
+    "journeys": "MIXED",
+    "groupShare": 0.4,
+    "wishes": "BALANCED",
+    "optIn": 0.5,
+    "accessShare": 0.05,
+    "racPairs": 0,
+    "emptyBerths": 0,
+    "declineRate": 0.1,
+    "noReplyRate": 0.1,
+    "offlineRate": 0.1
+  },
+  "riders": [
+    {
+      "holder": "rider-001",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-002",
+      "optedIn": true,
+      "acceptsKinds": [
+        "LOWER"
+      ],
+      "syntheticAccessNeed": true,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-003",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-004",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-005",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-006",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-007",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": true
+    },
+    {
+      "holder": "rider-008",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-009",
+      "optedIn": true,
+      "acceptsKinds": [
+        "MIDDLE"
+      ],
+      "syntheticAccessNeed": true,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-010",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-011",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-012",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": true
+    },
+    {
+      "holder": "rider-013",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-014",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-015",
+      "optedIn": true,
+      "acceptsKinds": [
+        "UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": true
+    },
+    {
+      "holder": "rider-016",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-017",
+      "optedIn": true,
+      "acceptsKinds": [
+        "MIDDLE"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-018",
+      "optedIn": true,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-019",
+      "optedIn": true,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-020",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-021",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-022",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-023",
+      "optedIn": true,
+      "acceptsKinds": [
+        "UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-024",
+      "optedIn": true,
+      "acceptsKinds": [
+        "UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-025",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-026",
+      "optedIn": true,
+      "acceptsKinds": [
+        "MIDDLE"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-027",
+      "optedIn": true,
+      "acceptsKinds": [
+        "LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": true
+    },
+    {
+      "holder": "rider-028",
+      "optedIn": true,
+      "acceptsKinds": [
+        "MIDDLE"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-029",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-030",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-031",
+      "optedIn": true,
+      "acceptsKinds": [
+        "UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-032",
+      "optedIn": true,
+      "acceptsKinds": [
+        "LOWER"
+      ],
+      "syntheticAccessNeed": true,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-033",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-034",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-035",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-036",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-037",
+      "optedIn": true,
+      "acceptsKinds": [
+        "UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-038",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-039",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-040",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-041",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-042",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-043",
+      "optedIn": true,
+      "acceptsKinds": [
+        "UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": true
+    },
+    {
+      "holder": "rider-044",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-045",
+      "optedIn": true,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": true,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-046",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-047",
+      "optedIn": true,
+      "acceptsKinds": [
+        "LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-048",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": true
+    },
+    {
+      "holder": "rider-049",
+      "optedIn": true,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-050",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-051",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-052",
+      "optedIn": true,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-053",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-054",
+      "optedIn": true,
+      "acceptsKinds": [
+        "LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-055",
+      "optedIn": true,
+      "acceptsKinds": [
+        "LOWER"
+      ],
+      "syntheticAccessNeed": true,
+      "response": "NO_REPLY",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-056",
+      "optedIn": true,
+      "acceptsKinds": [
+        "UPPER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-057",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-058",
+      "optedIn": false,
+      "acceptsKinds": [],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    },
+    {
+      "holder": "rider-059",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "DECLINE",
+      "losesConnection": true
+    },
+    {
+      "holder": "rider-060",
+      "optedIn": true,
+      "acceptsKinds": [
+        "SIDE_LOWER"
+      ],
+      "syntheticAccessNeed": false,
+      "response": "ACCEPT",
+      "losesConnection": false
+    }
+  ],
+  "entitlements": [
+    {
+      "allocationId": "alloc-001",
+      "holder": "rider-001",
+      "code": "KEY-SGSAN4"
+    },
+    {
+      "allocationId": "alloc-002",
+      "holder": "rider-002",
+      "code": "KEY-CFMNWB"
+    },
+    {
+      "allocationId": "alloc-003",
+      "holder": "rider-003",
+      "code": "KEY-78SHNY"
+    },
+    {
+      "allocationId": "alloc-004",
+      "holder": "rider-004",
+      "code": "KEY-TG6ML6"
+    },
+    {
+      "allocationId": "alloc-005",
+      "holder": "rider-005",
+      "code": "KEY-D7BTGQ"
+    },
+    {
+      "allocationId": "alloc-006",
+      "holder": "rider-006",
+      "code": "KEY-PALLL8"
+    },
+    {
+      "allocationId": "alloc-007",
+      "holder": "rider-007",
+      "code": "KEY-4L2F5D"
+    },
+    {
+      "allocationId": "alloc-008",
+      "holder": "rider-008",
+      "code": "KEY-K6DM44"
+    },
+    {
+      "allocationId": "alloc-009",
+      "holder": "rider-009",
+      "code": "KEY-E36CN2"
+    },
+    {
+      "allocationId": "alloc-010",
+      "holder": "rider-010",
+      "code": "KEY-2FX2PJ"
+    },
+    {
+      "allocationId": "alloc-011",
+      "holder": "rider-011",
+      "code": "KEY-9BQEVP"
+    },
+    {
+      "allocationId": "alloc-012",
+      "holder": "rider-012",
+      "code": "KEY-V2AUXC"
+    },
+    {
+      "allocationId": "alloc-013",
+      "holder": "rider-013",
+      "code": "KEY-ECR8KN"
+    },
+    {
+      "allocationId": "alloc-014",
+      "holder": "rider-014",
+      "code": "KEY-NB7G9Y"
+    },
+    {
+      "allocationId": "alloc-015",
+      "holder": "rider-015",
+      "code": "KEY-XZH7YP"
+    },
+    {
+      "allocationId": "alloc-016",
+      "holder": "rider-016",
+      "code": "KEY-PSA3DW"
+    },
+    {
+      "allocationId": "alloc-017",
+      "holder": "rider-017",
+      "code": "KEY-JM8Y7W"
+    },
+    {
+      "allocationId": "alloc-018",
+      "holder": "rider-018",
+      "code": "KEY-M3Q2H6"
+    },
+    {
+      "allocationId": "alloc-019",
+      "holder": "rider-019",
+      "code": "KEY-UV5RLF"
+    },
+    {
+      "allocationId": "alloc-020",
+      "holder": "rider-020",
+      "code": "KEY-C9CU52"
+    },
+    {
+      "allocationId": "alloc-021",
+      "holder": "rider-021",
+      "code": "KEY-KK4A7F"
+    },
+    {
+      "allocationId": "alloc-022",
+      "holder": "rider-022",
+      "code": "KEY-RQV5KL"
+    },
+    {
+      "allocationId": "alloc-023",
+      "holder": "rider-023",
+      "code": "KEY-DCR7J9"
+    },
+    {
+      "allocationId": "alloc-024",
+      "holder": "rider-024",
+      "code": "KEY-JKCEBU"
+    },
+    {
+      "allocationId": "alloc-025",
+      "holder": "rider-025",
+      "code": "KEY-W9FE38"
+    },
+    {
+      "allocationId": "alloc-026",
+      "holder": "rider-026",
+      "code": "KEY-737N9N"
+    },
+    {
+      "allocationId": "alloc-027",
+      "holder": "rider-027",
+      "code": "KEY-2XWWAF"
+    },
+    {
+      "allocationId": "alloc-028",
+      "holder": "rider-028",
+      "code": "KEY-BHACKL"
+    },
+    {
+      "allocationId": "alloc-029",
+      "holder": "rider-029",
+      "code": "KEY-LZ58DD"
+    },
+    {
+      "allocationId": "alloc-030",
+      "holder": "rider-030",
+      "code": "KEY-AEPCZK"
+    },
+    {
+      "allocationId": "alloc-031",
+      "holder": "rider-031",
+      "code": "KEY-ZTEZRK"
+    },
+    {
+      "allocationId": "alloc-032",
+      "holder": "rider-032",
+      "code": "KEY-H5ELJX"
+    },
+    {
+      "allocationId": "alloc-033",
+      "holder": "rider-033",
+      "code": "KEY-Z58HE7"
+    },
+    {
+      "allocationId": "alloc-034",
+      "holder": "rider-034",
+      "code": "KEY-TYX5QM"
+    },
+    {
+      "allocationId": "alloc-035",
+      "holder": "rider-035",
+      "code": "KEY-FSTRVA"
+    },
+    {
+      "allocationId": "alloc-036",
+      "holder": "rider-036",
+      "code": "KEY-8TW2QN"
+    },
+    {
+      "allocationId": "alloc-037",
+      "holder": "rider-037",
+      "code": "KEY-UZ69NM"
+    },
+    {
+      "allocationId": "alloc-038",
+      "holder": "rider-038",
+      "code": "KEY-9LUAYB"
+    },
+    {
+      "allocationId": "alloc-039",
+      "holder": "rider-039",
+      "code": "KEY-9PGUZX"
+    },
+    {
+      "allocationId": "alloc-040",
+      "holder": "rider-040",
+      "code": "KEY-YHYXDW"
+    },
+    {
+      "allocationId": "alloc-041",
+      "holder": "rider-041",
+      "code": "KEY-4SRAJZ"
+    },
+    {
+      "allocationId": "alloc-042",
+      "holder": "rider-042",
+      "code": "KEY-LJHETP"
+    },
+    {
+      "allocationId": "alloc-043",
+      "holder": "rider-043",
+      "code": "KEY-H839GV"
+    },
+    {
+      "allocationId": "alloc-044",
+      "holder": "rider-044",
+      "code": "KEY-X4VSYS"
+    },
+    {
+      "allocationId": "alloc-045",
+      "holder": "rider-045",
+      "code": "KEY-ECYKA2"
+    },
+    {
+      "allocationId": "alloc-046",
+      "holder": "rider-046",
+      "code": "KEY-JEUGK4"
+    },
+    {
+      "allocationId": "alloc-047",
+      "holder": "rider-047",
+      "code": "KEY-HHWXE4"
+    },
+    {
+      "allocationId": "alloc-048",
+      "holder": "rider-048",
+      "code": "KEY-6MDK25"
+    },
+    {
+      "allocationId": "alloc-049",
+      "holder": "rider-049",
+      "code": "KEY-HA8DBU"
+    },
+    {
+      "allocationId": "alloc-050",
+      "holder": "rider-050",
+      "code": "KEY-LTZW3G"
+    },
+    {
+      "allocationId": "alloc-051",
+      "holder": "rider-051",
+      "code": "KEY-ACF6JZ"
+    },
+    {
+      "allocationId": "alloc-052",
+      "holder": "rider-052",
+      "code": "KEY-BTJS7Y"
+    },
+    {
+      "allocationId": "alloc-053",
+      "holder": "rider-053",
+      "code": "KEY-PQER8X"
+    },
+    {
+      "allocationId": "alloc-054",
+      "holder": "rider-054",
+      "code": "KEY-C3WFPA"
+    },
+    {
+      "allocationId": "alloc-055",
+      "holder": "rider-055",
+      "code": "KEY-VHFVZE"
+    },
+    {
+      "allocationId": "alloc-056",
+      "holder": "rider-056",
+      "code": "KEY-CWL55R"
+    },
+    {
+      "allocationId": "alloc-057",
+      "holder": "rider-057",
+      "code": "KEY-2LNSH2"
+    },
+    {
+      "allocationId": "alloc-058",
+      "holder": "rider-058",
+      "code": "KEY-J6K6YC"
+    },
+    {
+      "allocationId": "alloc-059",
+      "holder": "rider-059",
+      "code": "KEY-UC46V2"
+    },
+    {
+      "allocationId": "alloc-060",
+      "holder": "rider-060",
+      "code": "KEY-MUDKFM"
+    }
+  ],
+  "chart": {
+    "simulated": true,
+    "sourceRevision": 1,
+    "run": {
+      "serviceNumber": "D9001",
+      "originDate": "2027-01-10",
+      "instance": 1
+    },
+    "route": [
+      {
+        "stationCode": "S01",
+        "stationName": "Amberpur",
+        "arrival": null,
+        "departure": {
+          "day": 0,
+          "minute": 1045
+        }
+      },
+      {
+        "stationCode": "S02",
+        "stationName": "Birchgarh",
+        "arrival": {
+          "day": 0,
+          "minute": 1150
+        },
+        "departure": {
+          "day": 0,
+          "minute": 1156
+        }
+      },
+      {
+        "stationCode": "S03",
+        "stationName": "Cedarabad",
+        "arrival": {
+          "day": 0,
+          "minute": 1238
+        },
+        "departure": {
+          "day": 0,
+          "minute": 1246
+        }
+      },
+      {
+        "stationCode": "S04",
+        "stationName": "Dunewadi",
+        "arrival": {
+          "day": 0,
+          "minute": 1357
+        },
+        "departure": {
+          "day": 0,
+          "minute": 1361
+        }
+      },
+      {
+        "stationCode": "S05",
+        "stationName": "Elmkot",
+        "arrival": {
+          "day": 0,
+          "minute": 1402
+        },
+        "departure": {
+          "day": 0,
+          "minute": 1407
+        }
+      },
+      {
+        "stationCode": "S06",
+        "stationName": "Fernpalli",
+        "arrival": {
+          "day": 1,
+          "minute": 62
+        },
+        "departure": null
+      }
+    ],
+    "coaches": [
+      {
+        "physicalId": "coach-1",
+        "displayName": "B1",
+        "travelClass": "3A",
+        "layoutId": "3A-LHB-72",
+        "layoutRevision": 1
+      }
+    ],
+    "allocations": [
+      {
+        "id": "alloc-001",
+        "bookingReference": "DEMO-3T4CUR",
+        "holder": "rider-001",
+        "coachId": "coach-1",
+        "berthNumber": 30,
+        "board": 1,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-002",
+        "bookingReference": "DEMO-J2JUZ5",
+        "holder": "rider-002",
+        "coachId": "coach-1",
+        "berthNumber": 32,
+        "board": 0,
+        "alight": 3,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-003",
+        "bookingReference": "DEMO-RR75DU",
+        "holder": "rider-003",
+        "coachId": "coach-1",
+        "berthNumber": 14,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-004",
+        "bookingReference": "DEMO-RR75DU",
+        "holder": "rider-004",
+        "coachId": "coach-1",
+        "berthNumber": 72,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-005",
+        "bookingReference": "DEMO-RR75DU",
+        "holder": "rider-005",
+        "coachId": "coach-1",
+        "berthNumber": 70,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-006",
+        "bookingReference": "DEMO-F43AA8",
+        "holder": "rider-006",
+        "coachId": "coach-1",
+        "berthNumber": 54,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-007",
+        "bookingReference": "DEMO-LTGUUL",
+        "holder": "rider-007",
+        "coachId": "coach-1",
+        "berthNumber": 50,
+        "board": 1,
+        "alight": 4,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-008",
+        "bookingReference": "DEMO-63CUCH",
+        "holder": "rider-008",
+        "coachId": "coach-1",
+        "berthNumber": 51,
+        "board": 0,
+        "alight": 4,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-009",
+        "bookingReference": "DEMO-UHR7WL",
+        "holder": "rider-009",
+        "coachId": "coach-1",
+        "berthNumber": 23,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-010",
+        "bookingReference": "DEMO-FSF324",
+        "holder": "rider-010",
+        "coachId": "coach-1",
+        "berthNumber": 45,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-011",
+        "bookingReference": "DEMO-TX9PRY",
+        "holder": "rider-011",
+        "coachId": "coach-1",
+        "berthNumber": 34,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-012",
+        "bookingReference": "DEMO-TX9PRY",
+        "holder": "rider-012",
+        "coachId": "coach-1",
+        "berthNumber": 47,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-013",
+        "bookingReference": "DEMO-TX9PRY",
+        "holder": "rider-013",
+        "coachId": "coach-1",
+        "berthNumber": 20,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-014",
+        "bookingReference": "DEMO-TX9PRY",
+        "holder": "rider-014",
+        "coachId": "coach-1",
+        "berthNumber": 49,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-015",
+        "bookingReference": "DEMO-8NQV66",
+        "holder": "rider-015",
+        "coachId": "coach-1",
+        "berthNumber": 44,
+        "board": 1,
+        "alight": 3,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-016",
+        "bookingReference": "DEMO-8NQV66",
+        "holder": "rider-016",
+        "coachId": "coach-1",
+        "berthNumber": 56,
+        "board": 1,
+        "alight": 3,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-017",
+        "bookingReference": "DEMO-8NQV66",
+        "holder": "rider-017",
+        "coachId": "coach-1",
+        "berthNumber": 7,
+        "board": 1,
+        "alight": 3,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-018",
+        "bookingReference": "DEMO-8NQV66",
+        "holder": "rider-018",
+        "coachId": "coach-1",
+        "berthNumber": 61,
+        "board": 1,
+        "alight": 3,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-019",
+        "bookingReference": "DEMO-BVHXE4",
+        "holder": "rider-019",
+        "coachId": "coach-1",
+        "berthNumber": 10,
+        "board": 1,
+        "alight": 4,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-020",
+        "bookingReference": "DEMO-55VZJF",
+        "holder": "rider-020",
+        "coachId": "coach-1",
+        "berthNumber": 46,
+        "board": 1,
+        "alight": 2,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-021",
+        "bookingReference": "DEMO-55VZJF",
+        "holder": "rider-021",
+        "coachId": "coach-1",
+        "berthNumber": 43,
+        "board": 1,
+        "alight": 2,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-022",
+        "bookingReference": "DEMO-98TQLB",
+        "holder": "rider-022",
+        "coachId": "coach-1",
+        "berthNumber": 32,
+        "board": 3,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-023",
+        "bookingReference": "DEMO-4UYH7Z",
+        "holder": "rider-023",
+        "coachId": "coach-1",
+        "berthNumber": 65,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-024",
+        "bookingReference": "DEMO-NCNRGJ",
+        "holder": "rider-024",
+        "coachId": "coach-1",
+        "berthNumber": 1,
+        "board": 1,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-025",
+        "bookingReference": "DEMO-NCNRGJ",
+        "holder": "rider-025",
+        "coachId": "coach-1",
+        "berthNumber": 11,
+        "board": 1,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-026",
+        "bookingReference": "DEMO-3CSWFZ",
+        "holder": "rider-026",
+        "coachId": "coach-1",
+        "berthNumber": 9,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-027",
+        "bookingReference": "DEMO-M7X9BH",
+        "holder": "rider-027",
+        "coachId": "coach-1",
+        "berthNumber": 21,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-028",
+        "bookingReference": "DEMO-DKAKH5",
+        "holder": "rider-028",
+        "coachId": "coach-1",
+        "berthNumber": 62,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-029",
+        "bookingReference": "DEMO-DKAKH5",
+        "holder": "rider-029",
+        "coachId": "coach-1",
+        "berthNumber": 22,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-030",
+        "bookingReference": "DEMO-DKAKH5",
+        "holder": "rider-030",
+        "coachId": "coach-1",
+        "berthNumber": 6,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-031",
+        "bookingReference": "DEMO-5FF9LV",
+        "holder": "rider-031",
+        "coachId": "coach-1",
+        "berthNumber": 50,
+        "board": 4,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-032",
+        "bookingReference": "DEMO-SPZCFA",
+        "holder": "rider-032",
+        "coachId": "coach-1",
+        "berthNumber": 2,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-033",
+        "bookingReference": "DEMO-SPZCFA",
+        "holder": "rider-033",
+        "coachId": "coach-1",
+        "berthNumber": 25,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-034",
+        "bookingReference": "DEMO-UT9TW7",
+        "holder": "rider-034",
+        "coachId": "coach-1",
+        "berthNumber": 55,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-035",
+        "bookingReference": "DEMO-Y4XYDW",
+        "holder": "rider-035",
+        "coachId": "coach-1",
+        "berthNumber": 16,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-036",
+        "bookingReference": "DEMO-Y4XYDW",
+        "holder": "rider-036",
+        "coachId": "coach-1",
+        "berthNumber": 36,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-037",
+        "bookingReference": "DEMO-Y4XYDW",
+        "holder": "rider-037",
+        "coachId": "coach-1",
+        "berthNumber": 71,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-038",
+        "bookingReference": "DEMO-Y4XYDW",
+        "holder": "rider-038",
+        "coachId": "coach-1",
+        "berthNumber": 28,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-039",
+        "bookingReference": "DEMO-D5HE37",
+        "holder": "rider-039",
+        "coachId": "coach-1",
+        "berthNumber": 68,
+        "board": 1,
+        "alight": 3,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-040",
+        "bookingReference": "DEMO-9WCR37",
+        "holder": "rider-040",
+        "coachId": "coach-1",
+        "berthNumber": 40,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-041",
+        "bookingReference": "DEMO-2Z4EQC",
+        "holder": "rider-041",
+        "coachId": "coach-1",
+        "berthNumber": 46,
+        "board": 2,
+        "alight": 4,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-042",
+        "bookingReference": "DEMO-5DSAZE",
+        "holder": "rider-042",
+        "coachId": "coach-1",
+        "berthNumber": 43,
+        "board": 2,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-043",
+        "bookingReference": "DEMO-5DSAZE",
+        "holder": "rider-043",
+        "coachId": "coach-1",
+        "berthNumber": 48,
+        "board": 2,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-044",
+        "bookingReference": "DEMO-5DSAZE",
+        "holder": "rider-044",
+        "coachId": "coach-1",
+        "berthNumber": 4,
+        "board": 2,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-045",
+        "bookingReference": "DEMO-WLD7CG",
+        "holder": "rider-045",
+        "coachId": "coach-1",
+        "berthNumber": 18,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-046",
+        "bookingReference": "DEMO-WLD7CG",
+        "holder": "rider-046",
+        "coachId": "coach-1",
+        "berthNumber": 57,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-047",
+        "bookingReference": "DEMO-WLD7CG",
+        "holder": "rider-047",
+        "coachId": "coach-1",
+        "berthNumber": 3,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-048",
+        "bookingReference": "DEMO-A4LHCE",
+        "holder": "rider-048",
+        "coachId": "coach-1",
+        "berthNumber": 37,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-049",
+        "bookingReference": "DEMO-AG4KDZ",
+        "holder": "rider-049",
+        "coachId": "coach-1",
+        "berthNumber": 59,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-050",
+        "bookingReference": "DEMO-JKTW5W",
+        "holder": "rider-050",
+        "coachId": "coach-1",
+        "berthNumber": 8,
+        "board": 2,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-051",
+        "bookingReference": "DEMO-JKTW5W",
+        "holder": "rider-051",
+        "coachId": "coach-1",
+        "berthNumber": 15,
+        "board": 2,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-052",
+        "bookingReference": "DEMO-JKTW5W",
+        "holder": "rider-052",
+        "coachId": "coach-1",
+        "berthNumber": 27,
+        "board": 2,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-053",
+        "bookingReference": "DEMO-JKTW5W",
+        "holder": "rider-053",
+        "coachId": "coach-1",
+        "berthNumber": 39,
+        "board": 2,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-054",
+        "bookingReference": "DEMO-Z75RLT",
+        "holder": "rider-054",
+        "coachId": "coach-1",
+        "berthNumber": 48,
+        "board": 1,
+        "alight": 2,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-055",
+        "bookingReference": "DEMO-6F4TV2",
+        "holder": "rider-055",
+        "coachId": "coach-1",
+        "berthNumber": 69,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-056",
+        "bookingReference": "DEMO-T3T6P8",
+        "holder": "rider-056",
+        "coachId": "coach-1",
+        "berthNumber": 13,
+        "board": 2,
+        "alight": 4,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-057",
+        "bookingReference": "DEMO-PYXPQS",
+        "holder": "rider-057",
+        "coachId": "coach-1",
+        "berthNumber": 24,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-058",
+        "bookingReference": "DEMO-J4BM2K",
+        "holder": "rider-058",
+        "coachId": "coach-1",
+        "berthNumber": 29,
+        "board": 0,
+        "alight": 5,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-059",
+        "bookingReference": "DEMO-AUN84H",
+        "holder": "rider-059",
+        "coachId": "coach-1",
+        "berthNumber": 44,
+        "board": 3,
+        "alight": 4,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      },
+      {
+        "id": "alloc-060",
+        "bookingReference": "DEMO-AUN84H",
+        "holder": "rider-060",
+        "coachId": "coach-1",
+        "berthNumber": 56,
+        "board": 3,
+        "alight": 4,
+        "status": "CONFIRMED",
+        "quota": "GENERAL",
+        "dependant": "NONE"
+      }
+    ]
+  },
+  "digest": "9a9a2d6bcb8663725df7bf39949198a41359ef652fa7f56f4f6eb52c8912a91c"
+}

@@ -1,0 +1,206 @@
+{
+  "simulated": true,
+  "seed": "written by hand",
+  "layout": "FIXTURE-8 revision 1",
+  "id": "D10",
+  "title": "Same train number on two dates, same station twice",
+  "covers": [],
+  "charts": [
+    {
+      "name": "10 January",
+      "chart": {
+        "simulated": true,
+        "sourceRevision": 1,
+        "run": {
+          "serviceNumber": "D9001",
+          "originDate": "2027-01-10",
+          "instance": 1
+        },
+        "route": [
+          {
+            "stationCode": "A",
+            "stationName": "Station A",
+            "arrival": null,
+            "departure": {
+              "day": 0,
+              "minute": 1385
+            }
+          },
+          {
+            "stationCode": "B",
+            "stationName": "Station B",
+            "arrival": {
+              "day": 1,
+              "minute": 0
+            },
+            "departure": {
+              "day": 1,
+              "minute": 5
+            }
+          },
+          {
+            "stationCode": "C",
+            "stationName": "Station C",
+            "arrival": {
+              "day": 1,
+              "minute": 60
+            },
+            "departure": {
+              "day": 1,
+              "minute": 65
+            }
+          },
+          {
+            "stationCode": "B",
+            "stationName": "Station B",
+            "arrival": {
+              "day": 1,
+              "minute": 120
+            },
+            "departure": {
+              "day": 1,
+              "minute": 125
+            }
+          },
+          {
+            "stationCode": "E",
+            "stationName": "Station E",
+            "arrival": {
+              "day": 1,
+              "minute": 180
+            },
+            "departure": null
+          }
+        ],
+        "coaches": [
+          {
+            "physicalId": "coach-1",
+            "displayName": "F1",
+            "travelClass": "FIXTURE",
+            "layoutId": "FIXTURE-8",
+            "layoutRevision": 1
+          }
+        ],
+        "allocations": [
+          {
+            "id": "alloc-1",
+            "bookingReference": "DEMO-000001",
+            "holder": "rider-a",
+            "coachId": "coach-1",
+            "berthNumber": 1,
+            "board": 1,
+            "alight": 3,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          }
+        ]
+      },
+      "expect": "ACCEPTED"
+    },
+    {
+      "name": "11 January",
+      "chart": {
+        "simulated": true,
+        "sourceRevision": 1,
+        "run": {
+          "serviceNumber": "D9001",
+          "originDate": "2027-01-11",
+          "instance": 1
+        },
+        "route": [
+          {
+            "stationCode": "A",
+            "stationName": "Station A",
+            "arrival": null,
+            "departure": {
+              "day": 0,
+              "minute": 1385
+            }
+          },
+          {
+            "stationCode": "B",
+            "stationName": "Station B",
+            "arrival": {
+              "day": 1,
+              "minute": 0
+            },
+            "departure": {
+              "day": 1,
+              "minute": 5
+            }
+          },
+          {
+            "stationCode": "C",
+            "stationName": "Station C",
+            "arrival": {
+              "day": 1,
+              "minute": 60
+            },
+            "departure": {
+              "day": 1,
+              "minute": 65
+            }
+          },
+          {
+            "stationCode": "B",
+            "stationName": "Station B",
+            "arrival": {
+              "day": 1,
+              "minute": 120
+            },
+            "departure": {
+              "day": 1,
+              "minute": 125
+            }
+          },
+          {
+            "stationCode": "E",
+            "stationName": "Station E",
+            "arrival": {
+              "day": 1,
+              "minute": 180
+            },
+            "departure": null
+          }
+        ],
+        "coaches": [
+          {
+            "physicalId": "coach-1",
+            "displayName": "F1",
+            "travelClass": "FIXTURE",
+            "layoutId": "FIXTURE-8",
+            "layoutRevision": 1
+          }
+        ],
+        "allocations": [
+          {
+            "id": "alloc-1",
+            "bookingReference": "DEMO-000001",
+            "holder": "rider-b",
+            "coachId": "coach-1",
+            "berthNumber": 1,
+            "board": 1,
+            "alight": 3,
+            "status": "CONFIRMED",
+            "quota": "GENERAL",
+            "dependant": "NONE"
+          }
+        ]
+      },
+      "expect": "ACCEPTED"
+    }
+  ],
+  "wants": [],
+  "blocks": [],
+  "locked": [],
+  "events": [],
+  "served": {
+    "pairs": 0,
+    "upTo4": 0
+  },
+  "expected": "The runs and the two calls at B stay separate. No matching across runs.",
+  "phases": [
+    1
+  ]
+}
