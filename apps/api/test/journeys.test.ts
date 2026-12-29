@@ -131,6 +131,16 @@ describe('help, sharing and deletion', () => {
     const old = await pair(); h.now += 23 * 3_600_000; const fresh = await pair(); h.now += 2 * 3_600_000; await h.app.sweep();
     const left = (await h.db.query('select id from runs where id = any($1)', [[old.d.runId, fresh.d.runId]])).rows.map((r) => r.id); expect(left).toEqual([fresh.d.runId]);
   });
+  test('F125: nothing in any table contains a secret the server handed out, and a repeat does not hand it out again', async () => {
+    const { d, asha } = await pair(); const key = { 'idempotency-key': 'secret-key-1' };
+    const i = await asha.send('POST', '/invites', { journeyId: asha.allocationId }, key), s = await asha.send('POST', '/sharing', { journeyId: asha.allocationId }, key);
+    const party = (await asha.send('POST', '/parties', { journeyId: asha.allocationId, goals: ['NEAR'], allOrNone: false })).body, p = await asha.send('POST', `/parties/${party.id}/invites`, {});
+    const tables = (await h.db.query("select table_name from information_schema.tables where table_schema='public'")).rows.map((r) => r.table_name as string);
+    let all = ''; for (const t of tables) all += JSON.stringify((await h.db.query(`select * from ${t}`)).rows);
+    for (const x of [i.body.code, s.body.token, p.body.code, asha.token, ...Object.values(d.staff).map((x) => x.token)]) { expect(x).toBeTruthy(); expect(all.includes(x)).toBe(false); }
+    const again = await asha.send('POST', '/invites', { journeyId: asha.allocationId }, key);
+    expect(again.status).toBe(201); expect(again.body.code).toBeNull(); expect(again.body.note).toMatch(/shown once/i);
+  });
   test('F125: tokens and codes are stored only as fingerprints', async () => {
     const { asha } = await pair(); const dump = JSON.stringify([(await h.db.query('select * from sessions')).rows, (await h.db.query('select * from entitlements')).rows, (await h.db.query('select * from audit')).rows]);
     expect(dump).not.toContain(asha.token); expect(dump).not.toMatch(/KEY-/);

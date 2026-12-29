@@ -79,7 +79,7 @@ export async function once(w: World, s: Session, operation: string, key: string,
     const { rows: [old] } = await tx.query('select payload_hash, status, reply from idempotency where run_id=$1 and principal=$2 and operation=$3 and key=$4', id);
     if (old) return old.payload_hash === hash ? { status: old.status, body: old.reply } : refuse('IDEMPOTENCY_CONFLICT');
     const reply = await work(tx, run);
-    await tx.query('insert into idempotency values ($1,$2,$3,$4,$5,$6,$7)', [...id, hash, reply.status, JSON.stringify(reply.body)]);
+    await tx.query('insert into idempotency values ($1,$2,$3,$4,$5,$6,$7)', [...id, hash, reply.status, JSON.stringify(reply.remember ?? reply.body)]);
     return reply;
   });
 }

@@ -219,7 +219,7 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
   const invite = async (tx: Tx, run: Run, kind: 'PARTY' | 'SWAP', partyId: string | null, allocationId: string): Promise<Reply> => {
     const code = shortCode('INV-'), at = new Date(Math.min(later(w.now(), 10).getTime(), run.endsAt.getTime()));
     await tx.query('insert into invites values ($1,$2,$3,$4,$5,$6,null)', [sha(code), run.id, kind, partyId, allocationId, at]);
-    return { status: 201, body: { code, expiresAt: at.toISOString(), note: 'Works once. It does not reserve a berth or agree to anything.' } };
+    return { status: 201, body: { code, expiresAt: at.toISOString(), note: 'Works once. It does not reserve a berth or agree to anything.' }, remember: { code: null, expiresAt: at.toISOString(), note: 'This code was shown once. Make a new one if you lost it.' } };
   };
   change('POST', '/parties/:id/invites', { type: 'object', additionalProperties: false }, ['passenger'], async (tx, run, s, req) => { const p = await partyFor(tx, run, s, params(req)['id']!); return invite(tx, run, 'PARTY', p.id, p.allocation_id); });
   change('POST', '/invites', obj({ journeyId: JOURNEY }), ['passenger'], async (tx, run, s, req) => { const { journeyId } = bodyOf<{ journeyId: string }>(req); await mustBeMember(tx, s, journeyId); return invite(tx, run, 'SWAP', null, journeyId); });
@@ -303,7 +303,8 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     const { journeyId } = bodyOf<{ journeyId: string }>(req), id = randomUUID(), token = secret();
     await mustBeMember(tx, s, journeyId);
     await tx.query('insert into shares (id, run_id, holder, allocation_id, token_hash, expires_at) values ($1,$2,$3,$4,$5,$6)', [id, run.id, s.holder, journeyId, sha(token), run.endsAt]);
-    return { status: 201, body: { id, token, expiresAt: run.endsAt.toISOString(), shows: 'Only whether the trip has not started, is under way, or has ended.' } };
+    const rest = { id, expiresAt: run.endsAt.toISOString(), shows: 'Only whether the trip has not started, is under way, or has ended.' };
+    return { status: 201, body: { ...rest, token }, remember: { ...rest, token: null, note: 'This link was shown once. Make a new one if you lost it.' } };
   });
   change('POST', '/sharing/revoke', obj({ id: UUID }), ['passenger'], async (tx, run, s, req) => { const { rows: [r] } = isUuid(bodyOf<{ id: string }>(req).id) ? await tx.query('update shares set revoked_at=coalesce(revoked_at,$4) where id=$1 and run_id=$2 and holder=$3 returning views', [bodyOf<{ id: string }>(req).id, run.id, s.holder, w.now()]) : { rows: [] }; if (!r) throw new Refusal('NOT_AVAILABLE'); return { status: 200, body: { revoked: true, views: r.views } }; });
   route('GET', '/shared/:token', null, async (req) => {

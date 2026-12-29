@@ -24,7 +24,9 @@ export const ERRORS = {
 } as const satisfies Record<string, Info>;
 export type ErrorCode = keyof typeof ERRORS;
 
-export interface Reply { readonly status: number; readonly body: unknown }
+export interface Reply { readonly status: number; readonly body: unknown;
+  /** What to remember instead of `body` when the answer holds a secret. A repeated call gets this. */
+  readonly remember?: unknown }
 export function refuse(code: ErrorCode): Reply {
   const { status, retry, next, en, hi } = ERRORS[code];
   return { status, body: { code, retry, next, message: { en, hi } } };
