@@ -8,11 +8,12 @@
    - A plan from proposal, through each person's acceptance, practice review and readiness, to a commit that changes every berth together.
    - Handover reports. One problem, or silence past the deadline, makes the plan DISPUTED. It is never reversed or called complete.
    - Simulated operator, reviewer, moderator and auditor roles.
-3. **Tests.** All 813 pass, 71 of them against PostgreSQL.
+3. **Tests.** All 814 pass, 72 of them against PostgreSQL.
    - All 24 orders of last readiness, withdrawal and expiry for two competing plans end legally (D07). Random races also ran at the same moment.
    - A commit was broken on purpose at three points. Nothing was left behind.
    - Every backup check in the commit was tested by changing the database behind the server's back.
    - 29 bugs were put in on purpose: 21 caught at first, 28 after more tests. The last changes nothing, because the separate checker stops the same problem.
+   - The final clean-copy run found that the database could refuse to start after an abrupt stop. It now shuts down properly and recovers when a program is killed; a test covers this.
    - **Two mistakes of mine, now fixed.** The first bug hunt was invalid: its runs timed out and were counted as caught. It was thrown away and repeated. And invitation codes and share links were being kept in plain text with remembered replies.
 4. **Invariant violations.** None. All twelve invariants are now tested.
 5. **Speed.** 30 runs of D01 without network time, in milliseconds, median / p95: post a request and match 20 / 27; accept 11 / 18; final commit 29 / 48.

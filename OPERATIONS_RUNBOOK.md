@@ -7,8 +7,8 @@ For the demo on one computer. Hosting is Phase 12.
 | Start | `npm install`, then `npm run server`. The first start builds a database and can take up to a minute |
 | Check | Open `http://127.0.0.1:4310/v1/health` |
 | See it work | `npm run walkthrough` |
-| Stop | Ctrl+C |
-| Start again from nothing | Stop the server, then delete the folder `berthswap-pg18-dev` in the system's temporary folder. It holds only made-up data |
+| Stop | Ctrl+C. If a window was closed or crashed, `npm run db:stop` closes the database left running |
+| Start again from nothing | Stop the server and the database, then delete the folder `berthswap-pg18-dev` in the system's temporary folder. It holds only made-up data |
 | Use another PostgreSQL | Set `DATABASE_URL`. It needs version 13 or newer and the `btree_gist` extension |
 | Another port | Set `PORT` |
 
