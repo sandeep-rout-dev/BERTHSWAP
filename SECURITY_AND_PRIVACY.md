@@ -1,0 +1,36 @@
+# Security and privacy
+
+What is built after Phase 7. The wider picture is in the [threat model](THREAT_MODEL.md) and [data lifecycle](DATA_LIFECYCLE.md).
+
+| Risk | What the server does |
+|---|---|
+| Pretending to hold a booking | Needs the reference and a personal code. Wrong code and unknown booking look the same |
+| Real booking numbers | Refused, never repeated or logged |
+| Acting as someone else | The person comes only from the session. Every change checks membership again inside the transaction |
+| Reaching staff tools | Role checked on every route; others see "not available" |
+| Learning about others | Riders see only their own berths and a head count. Ended plans never say who ended them. Blocks look like nobody being there |
+| Old or repeated consent | Bound to version, digest, train revision, deadline and person. Each key works once |
+| Double booking | Run lock, separate checker, then a database rule |
+| Rewriting history | Tickets, chart revisions and the audit trail refuse edits |
+| Guessing codes | Five guesses per sign-in code; limits on claims, invitations and reports |
+| Stolen database | Tokens, personal codes, invitations and share links are stored only as fingerprints. Practice sign-in codes are readable for 5 minutes, because the practice inbox shows them |
+| Oversized or odd input | 32 KB limit; unknown fields refused; every value checked by schema; queries never built from text a person typed |
+| Caches | Every answer says `no-store` |
+
+## Kept for how long
+
+| Data | Ends |
+|---|---|
+| Sign-in codes | 5 minutes |
+| Invitations | 10 minutes |
+| Sessions | 12 hours |
+| A demo and everything in it | 24 hours after it was last used |
+| A rider's requests, watches, messages, links and sessions | At once, on `DELETE /me` |
+| Reports, and the record that a made-up rider agreed or declined | Until the demo ends; the rider is told |
+
+## Not done yet
+
+- No encryption in transit: the server listens only on this computer. HTTPS is needed before hosting (Phase 12).
+- Limits are counted in memory, so they restart with the server and do not cover a second one.
+- Anyone who can create a demo gets its staff tokens. That is right for a sandbox and wrong for anything else.
+- No outside security review.

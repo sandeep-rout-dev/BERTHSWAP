@@ -7,9 +7,12 @@
     "node": ">=24"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
+    "server": "node apps/api/src/server.ts",
+    "walkthrough": "node apps/api/src/walkthrough.ts",
     "demo": "node packages/lab/src/cli.ts show",
     "match": "node packages/lab/src/cli.ts match",
     "loops": "node packages/lab/src/cli.ts loops",
