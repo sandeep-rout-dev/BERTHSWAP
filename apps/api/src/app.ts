@@ -63,7 +63,7 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     return reply.status(r.status).send(r.body);
   });
   app.setNotFoundHandler((_req, reply) => { const r = refuse('NOT_AVAILABLE'); return reply.status(r.status).send(r.body); });
-  app.addHook('onSend', async (_req, reply) => { reply.headers({ 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }); });
+  app.addHook('onSend', async (_req, reply) => { reply.headers({ 'x-server-time': now().toISOString(), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }); });
 
   const route = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body: object | null, work: (req: FastifyRequest) => Promise<Reply>) =>
     app.route({ method, url: `/v1${url}`, ...(body && { schema: { body } }), handler: async (req, reply) => { const r = await work(req); return reply.status(r.status).send(r.body); } });
