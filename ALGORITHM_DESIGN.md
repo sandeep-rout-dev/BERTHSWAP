@@ -1,0 +1,35 @@
+# Algorithm design
+
+Built so far: two-person swaps. Background is in [algorithm research](research/ALGORITHM_RESEARCH.md).
+
+## From chart to swaps
+
+1. **Refuse bad input.** A chart with a clash, or a bad or repeated request, stops everything.
+2. **Keep live riders.** Not eligible, no request, or an expired request: the rider does not appear.
+3. **Draw arrows.** Asha → Dev means Asha would take Dev's berth. An arrow needs all of: same coach, same journey, no contact block, a berth she accepts, and no worse than now. If it changes nothing for her, she must have offered to help.
+4. **Make pairs.** Arrows both ways, with at least one rider gaining.
+5. **Choose pairs** by one of the methods below. A rider is used once.
+6. **Check** with `packages/checker`.
+
+A rider's ranks run from 0 (favourite) to 5. Gain is the rank they have now minus the new one.
+
+`proposePair` is the only way to make a swap, so an invitation, the board and automatic matching follow the same rules. Its refusal never says why. `explainArc` does say why, so it is for tests and staff only.
+
+## Methods
+
+| Method | Picks first |
+|---|---|
+| No swap | Nothing |
+| First come | The pair that would form earliest as requests arrive |
+| Greedy | Most people improved, then the largest total gain |
+| Ranked | The pair whose less happy rider is happiest |
+
+These are for comparison. Each always finds at least half as many swaps as the best possible, because it never leaves a possible pair unused. None is guaranteed to be best.
+
+## The checker
+
+It works from the raw chart and requests, repeats the rules in its own code, and seats the whole train again leg by leg. It shares only types and the list of coach layouts with the rest. A mistake in a layout would therefore not be caught by it.
+
+## Cost
+
+Comparing riders takes time proportional to the square of the largest group sharing a coach and journey, so at most 72 × 72 per coach. Sorting pairs comes on top.

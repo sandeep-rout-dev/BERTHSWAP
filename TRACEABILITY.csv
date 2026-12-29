@@ -28,7 +28,7 @@ F026,J02,"Keyboard rows, zoom, labels; no manifest",R1,9,Journey,"D16,PRIV-01",N
 F027,J03.1,"Quick mode and Smart mode with required, preferred, irrelevant",R1,"6,9",Find,PREF-01,Plain-language preview equals stored request,not started,none yet
 F028,J03.1,Personal reasons stay private,R1,"6,7",Find,PRIV-03,Never returned to others,not started,none yet
 F029,J03.2,Direct invitation by single-use expiring code,R1,"7,9",Find,INV-01,Second redemption fails,not started,none yet
-F030,J03.2,Restricted board and automatic private matching share one validator,R1,"2,7,9",Find,"D01,D11",Same result by all three routes,not started,none yet
+F030,J03.2,Restricted board and automatic private matching share one validator,R1,"2,7,9",Find,"D01,D11",Same result by all three routes,partly done,proposePair; routes are phase 7
 F031,J03.3,"Filters, sort and stable pagination",R1,"7,9",Find,PAGE-01,No skip or repeat while data changes,not started,none yet
 F032,J03.3,Coarse location and small-count suppression,R1,"7,9",Find,PRIV-01,Probing queries cannot enumerate riders,not started,none yet
 F033,J03.4,"Draft, publish, pause, resume, edit, duplicate, withdraw, archive",R1,"7,9",Find,REQ-01,Each action persists after restart,not started,none yet
@@ -93,13 +93,13 @@ F091,G10,Learn when waiting helps,Lab,11,n/a,G10-01,Sparse and dense results rep
 F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10",Repeated station resolved,done in phase 1,"route, timeline tests"
 F093,A5.data,"Three separate records: allocation, assignment, observations",R1,"1,7",n/a,D12,No shared writes,partly done,timeline.test.ts; observations are a type only
 F094,A5.data,Unknown resource mapping freezes plans,R1,"1,7",Staff,D09,Rename without mapping freezes,partly done,eligibility.test.ts; plans are phase 7
-F095,A5.elig,Fail-closed eligibility gates,R1,2,n/a,D14,Missing hard value gives no edge,not started,none yet
+F095,A5.elig,Fail-closed eligibility gates,R1,2,n/a,D14,Missing hard value gives no edge,done in phase 2,engine.test.ts gates
 F096,A5.elig,Pairwise contact-block screen inside every cycle,R1,3,n/a,D11,Indirect block respected,not started,none yet
-F097,A5.elig,No involuntary loss; one strict improvement; neutral helper opt-in,R1,2,n/a,HLP-01,Property test,not started,none yet
+F097,A5.elig,No involuntary loss; one strict improvement; neutral helper opt-in,R1,2,n/a,HLP-01,Property test,done in phase 2,"engine, checker tests"
 F098,A5.cand,Canonical rotation; reversal distinct; full candidate record,R1,3,n/a,CYC-01,No duplicates,not started,none yet
 F099,A5.cand,"2, 3 and 4 cycles within SCCs with truncation tracking",R2,3,n/a,"D02,CYC-02",Truncated run never says impossible,not started,none yet
 F100,A5.sel,At most one plan per actor and per resource-leg,R1,4,n/a,"D07,INV-P1",Oracle comparison,not started,none yet
-F101,A5.sel,Independent replay of the full timeline,R1,"2,5",n/a,INV-P2,Separate code from graph builder,not started,none yet
+F101,A5.sel,Independent replay of the full timeline,R1,"2,5",n/a,INV-P2,Separate code from graph builder,partly done,packages/checker; unequal journeys are phase 5
 F102,A5.obj,Objective v1 lexicographic with recorded seed,R1,"4,6",n/a,"D03,OBJ-01","Vectors compared, never summed",not started,none yet
 F103,A5.impl,"Deterministic greedy warm start, bounded improvement, exact search",R1,4,n/a,"D03,ORA-01",Exact optimum on small cases,not started,none yet
 F104,A5.impl,Component split only when independence is proved,R2,4,n/a,DEC-01,Whole equals sum on random cases,not started,none yet
@@ -127,7 +127,7 @@ F125,A6.priv,"No tracking SDK, secrets in bundle, raw refs in logs, shared cache
 F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Demo,DEMO-02,One command restores fixtures,partly done,"seed, reset and case commands"
 F127,A7,Expected labelled apart from actual,R1,12,Demo,DEMO-02,Both columns visible,not started,none yet
 F128,A7,"Side-by-side D02, D03, D04, D08",R2,12,Demo,DEMO-03,All four play,not started,none yet
-F129,D01,Direct pair commits together,R1,"2,7",Requests,D01,Exactly two assignments change,not started,none yet
+F129,D01,Direct pair commits together,R1,"2,7",Requests,D01,Exactly two assignments change,partly done,proposal proved; commit is phase 7
 F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",not started,none yet
 F131,D03,Global choice beats pair-first,R2,4,Requests,D03,2 versus 4,not started,none yet
 F132,D04,Unequal interval rejected; lab return protects C,Lab,5,Journey,D04,R1 rejects,not started,none yet
@@ -166,8 +166,8 @@ F164,B6,"Berth, window/aisle, bay, companion, coach, quiet, access, safety, no-c
 F165,B6,Abstain when a declared constraint cannot be evaluated,R1,6,Find,PREF-02,Explains abstention,not started,none yet
 F166,B6.1,Fairness audit without sensitive attributes,R2,"6,11",Staff,FAIR-01,Reports who benefits and who does not,not started,none yet
 F167,B6.1,No repeated targeting,R1,7,Requests,G7-01,Invitation cap holds,not started,none yet
-F168,B7.1,Preference graph with edge metadata,R1,2,n/a,CYC-01,No edge if hard rule fails,not started,none yet
-F169,B7.2,Four baselines,R1,2,n/a,BEN-03,"No swap, FCFS, greedy, preference ranked",not started,none yet
+F168,B7.1,Preference graph with edge metadata,R1,2,n/a,CYC-01,No edge if hard rule fails,done in phase 2,graph.ts; engine.test.ts
+F169,B7.2,Four baselines,R1,2,n/a,BEN-03,"No swap, FCFS, greedy, preference ranked",done in phase 2,engine.test.ts; benchmarks/phase2.csv
 F170,B7.3,SCC pruning and bounded enumeration with documented complexity,R2,3,n/a,CYC-02,Growth published,not started,none yet
 F171,B7.4,"Exact small solver, heuristic large solver, bounds and gap",R2,4,n/a,ORA-01,Zero invalid results,not started,none yet
 F172,B7.5,Segment-aware optimisation,R2,5,n/a,"D04,D05",General timeline proof tests,not started,none yet
@@ -190,8 +190,8 @@ F188,B12,Fourteen scenario types,R2,"1,11",n/a,SIM-03,Named manifest each,partly
 F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05,DECISIONS.md,phase 0 approved,Phase 0 package
 F190,B14,"Typed schemas, migrations, audit fields",R1,7,n/a,AUD-01,All nine audit fields stored,not started,none yet
 F191,B14,"Never expose PNR, phone, name, birth date, access details, credentials",All,"7,11",n/a,PRIV-02,Response scan,not started,none yet
-F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,partly done,intervals and layouts covered
-F193,B15.2,Twelve property-based invariants,R1,2-7,n/a,INV-P1..P12,Zero violations,not started,none yet
+F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,partly done,"intervals, layouts, compatibility, scoring"
+F193,B15.2,Twelve property-based invariants,R1,2-7,n/a,INV-P1..P12,Zero violations,partly done,INV-P1 to P7 for pairs
 F194,B15.3,Fuzz and adversarial tests,R2,11,n/a,FUZZ-01,Twelve listed inputs,not started,none yet
 F195,B15.4,Solver as test oracle only,R2,4,n/a,ORA-01,Outside shipping path,not started,none yet
 F196,B16,"Eight comparisons, metrics and p50/p95/p99",R2,11,n/a,BEN-01,Scripts reproduce tables,not started,none yet
@@ -206,7 +206,7 @@ F204,B21.str,Whole-train optimisation,Lab,"4,11",n/a,BEN-05,Ten coaches solved,n
 F205,B21.str,Robust optimisation under changes,Lab,11,n/a,G6-01,Compared with nominal,not started,none yet
 F206,B21.str,Privacy-preserving journey verification design,Lab,11,n/a,DOC-07,Design only,not started,none yet
 F207,B21.str,Pilot after formal approvals,Outside,none,n/a,none,Not in this project scope,outside scope,none yet
-F208,B22,"README, ARCHITECTURE, RAILWAY_RULES, ALGORITHM_DESIGN, DATA_MODEL",R1,1-7,n/a,DOC-08,Written with the phase that needs them,partly done,ALGORITHM_DESIGN.md to come
+F208,B22,"README, ARCHITECTURE, RAILWAY_RULES, ALGORITHM_DESIGN, DATA_MODEL",R1,1-7,n/a,DOC-08,Written with the phase that needs them,done in phase 2,five documents; kept up to date each phase
 F209,B22,"API_REFERENCE, SECURITY_AND_PRIVACY, LIMITATIONS, BENCHMARK_METHODOLOGY, OPERATIONS_RUNBOOK",R1,7-12,n/a,DOC-08,As above,not started,none yet
 F210,B22,LEARN.md covers twelve ideas in plain English,All,0,n/a,DOC-09,Present now,phase 0 approved,Phase 0 package
 F211,B22,CV.md holds only measured results,R2,12,n/a,DOC-10,Each number links to a run,not started,none yet

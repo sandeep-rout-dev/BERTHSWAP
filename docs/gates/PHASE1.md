@@ -17,4 +17,4 @@
 7. **Cost.** Nothing paid.
 8. **Known limits.** No matching, consent, database or website. Only one real layout, not official. A missed stop is not simulated yet. A clash anywhere on a chart stops matching for the whole train. The 16 cases are written down, but only D05, D10 and the chart part of D14 are fully provable now.
 9. **Next.** Phase 2: four ways of making two-person swaps, and an independent checker.
-10. **Approval.** Waiting for the user.
+10. **Approval.** Approved by the user on 30 December 2026.

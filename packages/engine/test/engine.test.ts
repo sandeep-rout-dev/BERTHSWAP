@@ -58,6 +58,19 @@ describe('gates: every arc must be positively allowed', () => {
     if (!w.ok) throw new Error();
     for (const m of PAIRING) for (const s of run(m, worldMatchInput(w.value)).swaps) expect(new Set(s.moves.flatMap((x) => [x.from.split('/')[1], x.to.split('/')[1]])).size).toBe(1);
   });
+  test('the reason for refusing a rider in another coach is the coach', () => {
+    const base = input(mutual());
+    const chart = parseChart({ ...base.chart, route: base.chart.route.calls, coaches: [...base.chart.coaches, { ...base.chart.coaches[0]!, physicalId: 'coach-2', displayName: 'F2' }], allocations: base.chart.allocations.map((a, i) => (i ? { ...a, coachId: 'coach-2' } : a)) });
+    expect(chart.ok && explainArc({ ...base, chart: chart.value }, 'alloc-1', 'alloc-2')).toBe('DIFFERENT_COACH');
+  });
+  test('a berth that fits two of a rider’s wishes counts as the better one', () => {
+    const i = input(mutual({ now: 4 }));
+    const both = (ranks: number[]): MatchInput => ({ ...i, requests: i.requests.map((r, n) => (n ? r : { ...r, options: [{ rank: ranks[0]!, resources: r.options[0]!.resources! }, { rank: ranks[1]!, kinds: ['MIDDLE'] }] })) });
+    for (const ranks of [[1, 3], [3, 1]]) expect(run('GREEDY', both(ranks)).swaps[0]!.moves[0]!.gain).toBe(3);
+  });
+  test('a swap expires with whichever request ends first', () => {
+    for (const [a, b] of [[500, 900], [900, 500]] as const) expect(run('GREEDY', input(mutual({ expiresAt: a }, { expiresAt: b }))).swaps[0]!.expiresAt).toBe(500);
+  });
   test('a willing helper may swap for no gain, but only with someone who gains', () => {
     const one = input(mutual({ rank: 2, helper: true }));
     for (const m of PAIRING) expect(run(m, one).improved).toBe(1);
@@ -86,6 +99,16 @@ describe('how the methods differ', () => {
     const both: MatchInput = { ...r, requests: r.requests.map((q, n) => n ? q : { ...q, currentRank: 5, options: [...q.options, { rank: 1, resources: ['D9001@2027-01-10#1/coach-1/3'] }] }) };
     expect(pairs('RANKED', both)).toEqual([[1, 2]]);
     expect(pairs('GREEDY', both)).toEqual([[1, 3]]);
+  });
+  /** Rider 1 can pair with 2 or 3. `mine` is how rider 1 ranks each of them. */
+  const rivals = (mine: [number, number], two: Wish, three: Wish, first: Wish = {}): MatchInput => {
+    const r = input([{ berths: [2], ...first }, { berths: [1], ...two }, { berths: [1], ...three }]);
+    return { ...r, requests: r.requests.map((q, n) => (n ? q : { ...q, options: mine.map((rank, k) => ({ rank, resources: [`D9001@2027-01-10#1/coach-1/${k + 2}`] })) })) };
+  };
+  test('ranked judges a pair by its less happy rider first', () => expect(pairs('RANKED', rivals([0, 1], { rank: 2, now: 5 }, { rank: 1, now: 5 }, { now: 5 }))).toEqual([[1, 3]]));
+  test('greedy counts people before total gain', () => {
+    // With 2, only rider 2 gains, but by five. With 3, both gain one.
+    expect(pairs('GREEDY', rivals([1, 0], { rank: 0, now: 5 }, { rank: 0, now: 1 }, { now: 1, helper: true }))).toEqual([[1, 3]]);
   });
   test('greedy puts improving two people ahead of a bigger gain for one', () => {
     const g = input([{ berths: [2], rank: 2, helper: true }, { berths: [1, 3], now: 1, seq: 0 }, { berths: [2], now: 1 }]);

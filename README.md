@@ -2,14 +2,16 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 1 (rules and simulator) complete, waiting for approval. There is no matching and no website yet.
+**Status:** Phase 2 (two-person swaps) complete, waiting for approval. Larger loops, consent and the website are not built yet.
 
 ```
 npm install
 npm run demo              # a made-up train: who holds each berth on each leg
+npm run match             # four ways of making two-person swaps, compared
 npm run case -- D05       # one written case, expected beside actual
 npm run check             # types, tests and saved cases
 npm run reset             # write the saved cases again
+npm run bench             # about 40 seconds; run it with nothing else busy
 ```
 
 Needs Node 24 or newer. To change the train: `npm run demo -- --seed anything --riders 72 --journeys FULL`.
@@ -20,7 +22,7 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE1.md](docs/gates/PHASE1.md) |
+| Latest gate report | [PHASE2.md](docs/gates/PHASE2.md) |
 | Order of work | [BACKLOG.md](BACKLOG.md) |
 | Decisions and open questions | [DECISIONS.md](DECISIONS.md) |
 | Screens and sequences | [SCREEN_FLOWS.md](SCREEN_FLOWS.md) |
@@ -30,7 +32,8 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 | Ideas explained simply | [LEARN.md](LEARN.md) |
 | Competitors | [COMPETITOR_FEATURE_MATRIX.csv](research/COMPETITOR_FEATURE_MATRIX.csv) |
 | Rules | [RAILWAY_RULES_REGISTER.csv](research/RAILWAY_RULES_REGISTER.csv) |
-| Algorithms | [ALGORITHM_RESEARCH.md](research/ALGORITHM_RESEARCH.md) |
+| Algorithm as built | [ALGORITHM_DESIGN.md](ALGORITHM_DESIGN.md), [benchmarks](benchmarks/README.md) |
+| Algorithm research | [ALGORITHM_RESEARCH.md](research/ALGORITHM_RESEARCH.md) |
 | Technology | [TECH_STACK_DECISIONS.md](research/TECH_STACK_DECISIONS.md) |
 | Users and risks | [USER_RESEARCH_AND_RISK_REGISTER.md](research/USER_RESEARCH_AND_RISK_REGISTER.md) |
 | Original spec | [MASTER_SPEC_v3.md](docs/MASTER_SPEC_v3.md) |

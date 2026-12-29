@@ -35,6 +35,8 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-20 | One clash refuses the whole chart | Safest start. Phase 5 may isolate a coach once independence is proved |
 | D-21 | Protected berths and unverified dependants are separate blocked states, beyond the seven in J01 | They need different advice |
 | D-22 | The repository stays in OneDrive | Moving was offered; the user approved without asking for it |
+| D-23 | A direct invitation that fails says only "not available" | A reason could reveal a block or private wishes |
+| D-24 | Riders with no request are never matched, even if a swap looks harmless | Willingness is never assumed |
 
 ## Open
 

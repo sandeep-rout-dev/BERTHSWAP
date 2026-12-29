@@ -1,11 +1,14 @@
 # Architecture
 
-What exists after Phase 1. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
+What exists after Phase 2. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
 
 | Package | Job | Depends on |
 |---|---|---|
 | `packages/domain` | The rules: routes, runs, journeys, layouts, charts, berth timelines, eligibility | Nothing |
-| `packages/simulator` | Made-up worlds, mock bookings, written cases, command line | `domain` |
+| `packages/engine` | Decides who could swap and proposes pairs | `domain` |
+| `packages/checker` | Second opinion on proposals; shares no matching code | Types and layouts from `domain` |
+| `packages/simulator` | Made-up worlds, requests, mock bookings, written cases | `domain` |
+| `packages/lab` | Command line and benchmark | All of the above |
 
 **One way in.** Untrusted data enters only through `parseChart`. It drops unknown fields, reports every problem and repairs nothing. A chart that passes is frozen.
 
