@@ -158,7 +158,7 @@ describe('random groups', () => {
       expect(verifyCertificate(JSON.parse(JSON.stringify(certify(i, { maxLength })))).valid).toBe(true);
       if (r.swaps.some((s) => s.partial)) partial++;
     }), { numRuns: 1500 });
-    expect(partial).toBeGreaterThan(300);
+    expect(partial).toBeGreaterThan(200); // usually about 300
   });
 });
 

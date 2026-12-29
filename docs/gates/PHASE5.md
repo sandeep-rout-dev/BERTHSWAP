@@ -8,7 +8,7 @@
    - **Lab, off by default:** swapping for the stretch everyone in the loop shares, then going back. Each rider must have agreed, and can limit the number of changes and the shortest time worth it. A wish can be limited to certain legs, such as the night.
    - **Lab, off by default:** swapping with nearby coaches of the same class.
    - Each rider's journey berth by berth, with their next change and when they must be back. Stops the train skips.
-3. **Tests.** All  pass. The best choice matched a third, separate statement of the rules on 1,500 random groups; over 300 of those used part of a journey. All 24 bugs put in on purpose were caught. The 180 outside-solver answers still match.
+3. **Tests.** All 659 pass. The best choice matched a third, separate statement of the rules on 1,500 random groups; about 300 of those used part of a journey. All 24 bugs put in on purpose were caught. The 180 outside-solver answers still match.
 4. **Invariant violations.** None. The separate checker, and a full seating of the train, passed all 1,080 benchmark results. Consent invariants (8 to 12) need Phase 7.
 5. **What the experiment adds.** One coach's worth of riders (72), 30 made-up trains, everyone opted in:
 
