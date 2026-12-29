@@ -14,7 +14,7 @@ F012,A3,"Journey, connection age and simulation label always visible",R1,9,All,U
 F013,A3,"Desktop list, synchronized coach view and details panel",R1,9,Find,UI-03,Selection stays in step; filters survive return,not started,none yet
 F014,A3,"No fake counters, testimonials or dead controls",R1,9,All,UI-04,Every control has a handler,not started,none yet
 F015,J01.1,Public explainer with playable three-person example and sample journey,R1,9,Journey,D02,Guest sandbox is isolated,not started,none yet
-F016,J01.1,"Resume, switch trip, sign out of shared phone, clear local data",R1,9,Journey,G9-01,Second user sees nothing of first,not started,none yet
+F016,J01.1,"Resume, switch trip, sign out of shared phone, clear local data",R1,9,Journey,G9-01,Second user sees nothing of first,partly done,device side of sign-out; screens are phase 9
 F017,J01.2,"Demo code, manual search, mock booking lookup",R1,"1,9",Journey,AUTH-01,Only synthetic references accepted,partly done,pnr.test.ts; no sign-in screen yet
 F018,J01.2,Local OTP inbox with throttle and expiry,R1,"7,9",Journey,AUTH-01,Fourth fast retry refused; expired code refused,partly done,server done; screen is phase 9
 F019,J01.2,Entitlement required; manual entry cannot publish until bound,R1,"1,7",Journey,AUTH-02,Reference alone gives no membership,done in phase 7,access.test.ts
@@ -88,7 +88,7 @@ F086,G5,Worst-member group optimisation,R2,6,Requests,G5-01,Beats average-only o
 F087,G6,Disruption rehearsal,Lab,11,Staff,G6-01,No invented probability,not started,none yet
 F088,G7,Quiet participation,R1,"7,9",Requests,G7-01,Opt-out holds on second device,partly done,opt-out and approach limit; batching is phase 9
 F089,G8,Explain optimizer decision,R2,"6,10",Staff,G8-01,Agrees with enumeration,partly done,explain.test.ts G8; staff screen is phase 10
-F090,G9,Shared-device journey,R1,9,All,G9-01,Back button reveals nothing,not started,none yet
+F090,G9,Shared-device journey,R1,9,All,G9-01,Back button reveals nothing,partly done,sign-out and next-person tests; browser and print are phase 9
 F091,G10,Learn when waiting helps,Lab,11,n/a,G10-01,Sparse and dense results reported,not started,none yet
 F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10",Repeated station resolved,done in phase 1,"route, timeline tests"
 F093,A5.data,"Three separate records: allocation, assignment, observations",R1,"1,7",n/a,D12,No shared writes,done in phase 7,separate tables; journeys and plans tests
@@ -111,7 +111,7 @@ F109,A6.api,"Requests, matches, watches",R1,7,Find,API-03,Stable cursor,done in 
 F110,A6.api,"Parties, invites, goals",R2,7,Requests,API-04,Leaving retires plans,done in phase 7,apps/api tests
 F111,A6.api,"Plans, decisions, readiness",R1,7,Requests,API-05,"Version, digest, actor and deadline bound",done in phase 7,apps/api tests
 F112,A6.api,Reviews and handover reports,R1,7,Staff,API-06,Approval is not commitment,done in phase 7,apps/api tests
-F113,A6.api,Events and inbox with replay,R1,"7,8",Inbox,API-07,Gap forces refresh,partly done,cursor and refresh; device side is phase 8
+F113,A6.api,Events and inbox with replay,R1,"7,8",Inbox,API-07,Gap forces refresh,done in phase 8,journeys.test.ts F113; device.test.ts
 F114,A6.api,"Blocks, reports, sharing revoke, delete me",R1,7,Help,API-08,Immediate effect,done in phase 7,apps/api tests
 F115,A6.api,"Idempotency by principal, operation and payload",R1,7,n/a,D07,"Same key, other payload conflicts",done in phase 7,apps/api tests
 F116,A6.api,"Stable error codes with retryability, text and next action",R1,7,n/a,ERR-01,Catalogue complete,done in phase 7,apps/api tests
@@ -120,8 +120,8 @@ F118,A6.state,Full state machine; terminal plans never reopen,R1,7,Requests,STM-
 F119,A6.state,Atomic commit with stable lock order and re-read,R1,7,n/a,D07,Fault injection leaves no partial write,done in phase 7,apps/api tests
 F120,A6.state,Outbox in same transaction; no network call inside,R1,7,n/a,OUT-01,Crash replay test,done in phase 7,apps/api tests
 F121,A6.state,Late withdrawal opens assistance path,R1,"7,9",Requests,D07,Committed plan not undone,partly done,server done; screen is phase 9
-F122,A6.off,"Offline cache, pending intent, refresh before action",R1,8,All,D08,R1 has cached read and safe reconnect,not started,none yet
-F123,A6.off,Full offline recovery and queued withdrawal first,R2,8,All,"D08,OFF-01",Clock skew handled,not started,none yet
+F122,A6.off,"Offline cache, pending intent, refresh before action",R1,8,All,D08,R1 has cached read and safe reconnect,done in phase 8,device.test.ts; offline tests
+F123,A6.off,Full offline recovery and queued withdrawal first,R2,8,All,"D08,OFF-01",Clock skew handled,done in phase 8,"offline-off, offline-lost and offline-random tests"
 F124,A6.priv,"Data purpose, retention and deletion with fake clock",R1,7,Help,PRIV-04,Invite 10 min; demo 24 h,partly done,"invitations, sessions, idle demos and delete-me tested; report retention is phase 11"
 F125,A6.priv,"No tracking SDK, secrets in bundle, raw refs in logs, shared cache leaks",R1,"7,11",n/a,PRIV-05,Automated scan,partly done,journeys.test.ts F125; client bundle is phase 9
 F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Demo,DEMO-02,One command restores fixtures,partly done,"seed, reset and case commands"
@@ -134,7 +134,7 @@ F132,D04,Unequal interval rejected; lab return protects C,Lab,5,Journey,D04,R1 r
 F133,D05,"Touching legs legal, overlap refused",R1,"1,5",n/a,D05,Fails before optimisation,done in phase 5,"interval, timeline, journey tests"
 F134,D06,Locked group bundle,R2,"6,7",Requests,D06,Both or neither,done in phase 7,apps/api tests
 F135,D07,Races for the same actor and leg,R1,7,Requests,D07,At most one commit in all orders,done in phase 7,apps/api tests
-F136,D08,Offline accept of replaced version,R1,8,Requests,D08,New decision required,not started,none yet
+F136,D08,Offline accept of replaced version,R1,8,Requests,D08,New decision required,done in phase 8,offline.test.ts D08; npm run walkthrough:offline
 F137,D09,Late chart change or revocation,R1,7,Staff,D09,No stale commit,done in phase 7,apps/api tests
 F138,D10,Adjacent dates and repeated station,R1,1,Journey,D10,No cross-run contact,done in phase 1,route.test.ts
 F139,D11,Blocked rider in indirect cycle,R1,"3,7",Help,D11,Nothing revealed,partly done,server done; help screen is phase 9
@@ -176,7 +176,7 @@ F174,B7.7,Dynamic repair with fresh consent,R2,7,Requests,REP-01,Unrelated plans
 F175,B7.8,Explanation (other riders' berths hidden per A1),R1,"6,9",Requests,EXP-01,Actor-specific projection,partly done,explain.test.ts; screen is phase 9
 F176,B8,"Decline, withdraw, expire, duplicate and concurrent handling",R1,7,Requests,"STM-01,D07",All orders tested,done in phase 7,apps/api tests
 F177,B9,Rate limits and abuse controls,R1,7,n/a,SEC-02,Limits tested,partly done,"limits in memory, one server only"
-F178,B9.1,Queued acceptance is never committed consent,R1,8,Requests,D08,Pending label,not started,none yet
+F178,B9.1,Queued acceptance is never committed consent,R1,8,Requests,D08,Pending label,done in phase 8,device.test.ts; words.ts
 F179,B9.2,Protection for eleven listed abuse cases,R1,"7,11",Help,SEC-01,One test per threat,partly done,most covered in access tests; full list is phase 11
 F180,B10,Ten app modes,R2,9,All,PAR-01,Mapped in SCREEN_FLOWS,not started,none yet
 F181,B10,"Large text, dark/light, low bandwidth, screen-reader labels",R1,9,All,ACC-01,Audited both themes,not started,none yet
@@ -185,7 +185,7 @@ F183,B11,"Mock chart, timeline, vacancies, results, consent, conflicts, repair, 
 F184,B11,Optimize coach nine-step flow,R2,10,Staff,OPS-06,Runs end to end,not started,none yet
 F185,B11,Demo staff roles labelled as simulated,R1,10,Staff,COPY-01,Label on every page,not started,none yet
 F186,B12,Mock PNR service and labelled deterministic simulator,R1,1,n/a,SIM-01,"Same seed, same manifest",done in phase 1,"generate, pnr tests"
-F187,B12,All simulator parameters including RAC and connectivity loss,R2,"1,11",n/a,SIM-02,Each parameter covered,partly done,missed stop added; network loss behaviour is phase 8
+F187,B12,All simulator parameters including RAC and connectivity loss,R2,"1,11",n/a,SIM-02,Each parameter covered,partly done,all but behaviour over a whole simulated train
 F188,B12,Fourteen scenario types,R2,"1,11",n/a,SIM-03,Named manifest each,partly done,cases.test.ts; behaviour to come
 F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05,DECISIONS.md,phase 0 approved,Phase 0 package
 F190,B14,"Typed schemas, migrations, audit fields",R1,7,n/a,AUD-01,All nine audit fields stored,done in phase 7,apps/api tests

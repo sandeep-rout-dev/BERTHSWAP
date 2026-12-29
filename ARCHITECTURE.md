@@ -1,6 +1,6 @@
 # Architecture
 
-What exists after Phase 7. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
+What exists after Phase 8. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
 
 | Package | Job | Depends on |
 |---|---|---|
@@ -9,6 +9,7 @@ What exists after Phase 7. Later parts are described in [technology choices](res
 | `packages/checker` | Second opinion on proposals and saved decisions; shares no matching code | Types and layouts from `domain` |
 | `packages/simulator` | Made-up worlds, requests, mock bookings, written cases | `domain` |
 | `apps/api` | The demo server: sign-in, consent, commit, staff tools, housekeeping | Everything except `lab`, plus Fastify and PostgreSQL |
+| `packages/client` | What a phone or browser remembers, and safe replay of saved decisions | Nothing |
 | `packages/lab` | Command line and benchmark | All of the above |
 
 **One way in.** Untrusted data enters only through `parseChart`. It drops unknown fields, reports every problem and repairs nothing. A chart that passes is frozen.

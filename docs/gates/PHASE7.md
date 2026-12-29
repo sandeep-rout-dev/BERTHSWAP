@@ -29,4 +29,4 @@
    - The Hindi error messages are drafts that nobody has reviewed.
    - In a two-person plan, a rider can always guess who declined.
 10. **Next.** Phase 8: working safely with a poor or missing connection.
-11. **Approval.** Waiting for the user.
+11. **Approval.** Approved by the user on 30 December 2026.

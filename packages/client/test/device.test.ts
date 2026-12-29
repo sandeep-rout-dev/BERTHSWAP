@@ -4,7 +4,7 @@ import { Device, MemoryStore, WORDS, type Reply, type Send } from '../src/index.
 const PLAN = { id: 'p1', version: 3, digest: 'd3', state: 'PROPOSED', runRevision: 1, myDecision: null as string | null, ready: false, expiresAt: '2027-01-10T09:00:00.000Z', view: { from: { berth: 1 }, to: { berth: 2 } } };
 /** A pretend server whose answers the test sets. */
 function setup() {
-  const s = { plan: { ...PLAN } as any, now: Date.parse('2027-01-10T08:00:00Z'), device: Date.parse('2027-01-10T08:00:00Z'), sent: [] as any[], fail: null as null | 'before' | 'after', reply: null as Reply | null, refresh: false, events: [] as any[], cursor: 5, status: 200 };
+  const s = { extra: null as any, plan: { ...PLAN } as any, now: Date.parse('2027-01-10T08:00:00Z'), device: Date.parse('2027-01-10T08:00:00Z'), sent: [] as any[], fail: null as null | 'before' | 'after', reply: null as Reply | null, refresh: false, events: [] as any[], cursor: 5, status: 200 };
   const send: Send = async (r) => {
     if (s.fail === 'before') throw new Error('network');
     const ok = (body: unknown): Reply => ({ status: 200, body, serverTime: s.now });
@@ -12,8 +12,8 @@ function setup() {
       if (s.status !== 200) return { status: s.status, body: { code: 'UNAUTHENTICATED' }, serverTime: s.now };
       if (r.path === '/me/journeys') return ok({ journeys: [{ journeyId: 'alloc-1' }] });
       if (r.path.startsWith('/journeys/')) return ok({ ticket: { berth: 1 }, agreed: [{ berth: 1 }] });
-      if (r.path === '/plans') return ok({ plans: s.plan ? [{ id: s.plan.id, version: s.plan.version }] : [] });
-      if (r.path.startsWith('/plans/')) return ok(structuredClone(s.plan));
+      if (r.path === '/plans') return ok({ plans: [s.plan, s.extra].filter(Boolean).map((p) => ({ id: p.id, version: p.version })) });
+      if (r.path.startsWith('/plans/')) return ok(structuredClone(r.path.endsWith('p2') ? s.extra : s.plan));
       if (r.path.startsWith('/events')) return ok({ events: s.events, cursor: s.cursor, refresh: s.refresh });
       return ok({ items: [], requests: [] });
     }
@@ -92,6 +92,29 @@ describe('when the answer is lost', () => {
   test('closing the app while sending is treated as unknown, not as unsent', async () => {
     t.s.fail = 'before'; await d.decide('p1', 'accept'); const key = (await t.store.keys()).find((k) => k.includes('intent'))!; await t.store.set(key, { ...(await t.store.get(key)) as object, state: 'SENDING' });
     d = t.open(); expect((await pending())[0]!.state).toBe('UNKNOWN');
+  });
+});
+
+describe('awkward timing', () => {
+  /** Holds back the first request that matches until `release` is called. */
+  const hold = (match: (r: any) => boolean) => { let release = () => {}, reached = () => {}; const gate = new Promise<void>((r) => { release = r; }), at = new Promise<void>((r) => { reached = r; }); let used = false; const real = (d as any).send; (d as any).send = async (r: any) => { if (!used && match(r)) { used = true; reached(); await gate; } return real(r); }; return { release: () => release(), at }; };
+  test('with two plans, the cancellation goes before the acceptance even if it was chosen later', async () => {
+    t.s.extra = { ...PLAN, id: 'p2', digest: 'x2', myDecision: 'ACCEPTED' }; t.s.refresh = true; await d.sync(); t.s.fail = 'before'; await d.decide('p1', 'accept'); t.s.device += 1000; await d.decide('p2', 'withdraw'); t.s.fail = null; await d.sync();
+    expect(t.s.sent.map((x) => [x.path.split('/')[2], x.body.decision])).toEqual([['p2', 'withdraw'], ['p1', 'accept']]);
+  });
+  test('accepting is not possible while a cancellation is in doubt', async () => { t.s.plan.myDecision = 'ACCEPTED'; await d.sync(true); t.s.fail = 'after'; await d.decide('p1', 'withdraw'); expect((await pending())[0]!.state).toBe('UNKNOWN'); expect(await d.decide('p1', 'accept')).toEqual({ ok: false, why: 'CHECKING' }); });
+  test('changing your mind while the acceptance is being sent leaves only the cancellation', async () => {
+    const g = hold((r) => r.body?.decision === 'accept'); const accepting = d.decide('p1', 'accept'); await g.at; const cancelling = d.decide('p1', 'withdraw'); await new Promise((r) => setTimeout(r, 5)); g.release(); await accepting; await cancelling;
+    expect((await pending()).map((p) => p.action)).toEqual(['withdraw']); expect(t.s.sent.at(-1).body.decision).toBe('withdraw');
+  });
+  test('a slow read for one person neither shows up for the next nor signs them out', async () => {
+    t.s.refresh = true; const g = hold((r) => r.path === '/plans'); const slow = d.sync(); await g.at; await d.signIn('token-2'); g.release(); await slow;
+    const v = await d.view(); expect(v).toMatchObject({ signedIn: true, plans: [], journeys: [] }); expect(await t.store.get('session')).toBe('token-2');
+  });
+  test('a sync begun by one person never sends the next person’s choices', async () => {
+    t.s.fail = 'before'; await d.decide('p1', 'accept'); t.s.fail = null; const saved = await t.store.get((await t.store.keys()).find((k) => k.startsWith('intent:'))!);
+    const g = hold((r) => r.path === '/requests'); const slow = d.sync(); await g.at; await d.signIn('token-2'); await t.store.set('cache', { journeys: [], plans: [t.s.plan], inbox: [], requests: [], cursor: 5 }); await t.store.set('intent:next', { ...(saved as object), id: 'next' }); g.release(); await slow;
+    expect(t.s.sent).toEqual([]);
   });
 });
 

@@ -52,6 +52,8 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-37 | One lock per run instead of many small locks | Simple and safe. Runs are independent, so it does not slow other demos |
 | D-38 | A declined berth is not offered to that rider again on the trip | No repeated pressure |
 | D-39 | Clients read events by cursor; no live stream yet | Enough for the demo; revisit in Phase 9 |
+| D-40 | One saved choice per plan; a newer one replaces the older | An old acceptance can then never follow a cancellation |
+| D-41 | Requests cannot be made offline yet | They are not urgent, and stale wishes would need checking anyway |
 
 ## Open
 

@@ -6,6 +6,8 @@ Everything is under `/v1`, on made-up data only. Start it with `npm run server`;
 
 **Making a change.** Send an `Idempotency-Key` of 8 to 100 letters, digits, `-` or `_`. Repeating the same call returns the same answer. The same key with different content is refused. Decisions and readiness also need `If-Match: "<plan version>"`.
 
+Every answer has `X-Server-Time`, so a device with a wrong clock can still show the right deadline.
+
 ## Demo and sign-in
 
 | Route | Does |
