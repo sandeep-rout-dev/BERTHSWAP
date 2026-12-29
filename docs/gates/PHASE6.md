@@ -34,4 +34,4 @@
    - Children and other dependants stay out of swapping; a guardian process needs Phase 7.
    - Saving scarce options (G2) needs riders arriving over time, so it moves to Phase 11.
 10. **Next.** Phase 7: consent, the database and the server.
-11. **Approval.** Waiting for the user.
+11. **Approval.** Approved by the user on 30 December 2026.

@@ -47,6 +47,11 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-32 | Joining a party is always a clear choice, never assumed from a shared booking | Members are held back from ordinary swaps, which usually helps fewer people |
 | D-33 | A near miss needs at least three possible berths before anything is said | Fewer could point at one person |
 | D-34 | Saving scarce options (G2) is studied in Phase 11 | It only makes sense when riders arrive over time |
+| D-35 | Fastify instead of NestJS | NestJS needs a compile step this project does not have. Fastify checks input by schema and is much smaller |
+| D-36 | PostgreSQL runs from node_modules, with its files in the temporary folder | Nothing to install, and OneDrive cannot lock them. Settles O-3 |
+| D-37 | One lock per run instead of many small locks | Simple and safe. Runs are independent, so it does not slow other demos |
+| D-38 | A declined berth is not offered to that rider again on the trip | No repeated pressure |
+| D-39 | Clients read events by cursor; no live stream yet | Enough for the demo; revisit in Phase 9 |
 
 ## Open
 
@@ -54,6 +59,6 @@ Section A wins over Section B; the stricter safety rule wins over both.
 |---|---|---|---|
 | O-1 | Can you photograph berth plates in a 3A LHB coach? | Phase 1 | Keep the "not official" label |
 | O-2 | Do you prefer Flutter? | Phase 9b | React Native |
-| O-3 | PostgreSQL install or Docker? | Phase 7 | PostgreSQL install |
+| O-3 | PostgreSQL install or Docker? | Settled | Neither: see D-36 |
 | O-4 | Is a women-only option wanted, given the sensitive data it needs? | Before R2 | Not built; block, no-chat and quiet mode only |
 | O-5 | Who can review the legal and railway-domain questions? | Before any live use | Synthetic demo only |

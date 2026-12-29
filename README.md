@@ -2,10 +2,12 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 6 (groups, preferences and explanations) complete, waiting for approval. Consent, the server and the website are not built yet.
+**Status:** Phase 7 (consent, database and server) complete, waiting for approval. Offline use and the website are not built yet.
 
 ```
 npm install
+npm run walkthrough       # two riders swap berths through the real server
+npm run server            # the demo server, on this computer only
 npm run demo              # a made-up train: who holds each berth on each leg
 npm run match             # four ways of making two-person swaps, compared
 npm run loops             # every possible swap of two, three and four people
@@ -30,7 +32,8 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE6.md](docs/gates/PHASE6.md) |
+| Latest gate report | [PHASE7.md](docs/gates/PHASE7.md) |
+| Server | [API_REFERENCE.md](API_REFERENCE.md), [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
 | Order of work | [BACKLOG.md](BACKLOG.md) |
 | Decisions and open questions | [DECISIONS.md](DECISIONS.md) |
 | Screens and sequences | [SCREEN_FLOWS.md](SCREEN_FLOWS.md) |

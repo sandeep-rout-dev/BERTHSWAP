@@ -267,6 +267,13 @@ describe('the database itself', () => {
     const r = await again.inject({ method: 'GET', url: `/v1/plans/${p.id}`, headers: { authorization: `Bearer ${dev.token}` } }); expect(r.json().state).toBe('PARTIALLY_ACCEPTED'); await again.close();
   });
 });
+test('INV-P12: a decline and the search that follows it leave other people’s plans alone', async () => {
+  const d = await h.demo({ case: 'D06', policy: { review: false } }); const [a, b, c, e] = (await d.all('a', 'b', 'c', 'd')) as [any, any, any, any];
+  const done = await loopPlan(d, [a, c], [1, 3]); for (const r of [a, c]) await decide(r, done, 'accept'); for (const r of [a, c]) await ready(r, done);
+  const open = await loopPlan(d, [b, e], [2, 4]); const row = async () => (await h.db.query('select state, version, digest, handover_by from plans where id=$1', [done.id])).rows; const before = await row();
+  await decide(b, open, 'decline');
+  expect(await row()).toEqual(before); expect((await Promise.all([a, b, c, e].map(berth))).flat()).toEqual([3, 2, 1, 4]);
+});
 test('after a swap, matching works from the new berths', async () => {
   const d = await h.demo({ case: 'D03', policy: { review: false } }); const [a, b, c] = await d.all('a', 'b', 'c');
   const p = await loopPlan(d, [a!, b!], [1, 2]); for (const r of [a!, b!]) await decide(r, p, 'accept'); for (const r of [a!, b!]) await ready(r, p);
