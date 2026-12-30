@@ -5,7 +5,7 @@ import { afterAll, beforeAll, expect, vi } from 'vitest';
 import { harness, type H } from '../../api/test/harness.ts';
 import { sayIn, type Lang } from '@berthswap/passenger';
 
-export interface World { h: H; url: string; browser: Browser; problems: string[]; open(options?: BrowserContextOptions & { path?: string; look?: object }): Promise<Page>; demo(input: object): Promise<DemoInfo> }
+export interface World { h: H; url: string; browser: Browser; problems: string[]; open(options?: BrowserContextOptions & { path?: string; look?: object; /** Another address to open, such as the phone app's test build. */ base?: string }): Promise<Page>; demo(input: object): Promise<DemoInfo> }
 export interface DemoInfo { scenario: string; staff: Record<string, string>; riders: { label: string; reference: string; code: string }[]; link(label: string): string }
 
 /** A real server, a real browser, and a list of anything that went wrong on any page. */
@@ -18,15 +18,15 @@ export function world(): World {
     w.browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' }));
   });
   afterAll(async () => { await w.browser?.close(); expect(w.problems).toEqual([]); });
-  w.open = async ({ path = '/', look, ...options } = {}) => {
+  w.open = async ({ path = '/', look, base = w.url, ...options } = {}) => {
     const c = await w.browser.newContext(options);
     if (look) await c.addInitScript((l) => { if (!localStorage.getItem('berthswap-look')) localStorage.setItem('berthswap-look', l); }, JSON.stringify(look));
     const page = await c.newPage();
     page.on('pageerror', (e) => w.problems.push(`error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_INTERNET|net::/.test(m.text())) w.problems.push(`console: ${m.text()}`); });
-    page.on('request', (r) => { if (!r.url().startsWith(w.url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) w.problems.push(`outside request: ${r.url()}`); });
+    page.on('request', (r) => { if (!r.url().startsWith(base) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) w.problems.push(`outside request: ${r.url()}`); });
     page.setDefaultTimeout(15_000);
-    await page.goto(w.url + path);
+    await page.goto(base + path);
     return page;
   };
   w.demo = async (input) => { const { body } = await h.call(null, 'POST', '/demo/sessions', input); return { ...body, link: (label: string) => { const r = body.riders.find((x: { label: string }) => x.label === label)!; return `/#/join/${body.scenario}/${r.reference}/${r.code}`; } }; };

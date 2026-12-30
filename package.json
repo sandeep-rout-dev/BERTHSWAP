@@ -8,7 +8,8 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/api",
+    "apps/web"
   ],
   "scripts": {
     "start": "npm run build:web && node apps/api/src/server.ts",
@@ -32,10 +33,11 @@
     "bench": "node packages/lab/src/bench.ts",
     "case": "node packages/lab/src/cli.ts case",
     "reset": "node packages/lab/src/cli.ts reset",
-    "test": "vitest run",
+    "test": "vitest run --project rules --project server",
     "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web",
     "fixtures:check": "node packages/lab/src/cli.ts check",
-    "check": "npm run typecheck && npm test && npm run fixtures:check"
+    "check": "npm run typecheck && npm test && npm run fixtures:check",
+    "check:mobile": "vitest run --project phone"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
