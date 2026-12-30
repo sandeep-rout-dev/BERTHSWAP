@@ -89,7 +89,7 @@ describe('Messages (D13)', () => {
     await w.h.app.sweep(); await w.h.app.sweep(); await go(p, en('inbox')); await p.getByText(en('WATCH_MATCH')).waitFor(); expect(await p.getByTestId('message').count()).toBe(1);
     await p.getByTestId('message').getByRole('link', { name: en('open') }).click(); await button(p, en('askThis')).click(); await p.getByRole('heading', { name: en('compare') }).waitFor(); const link = p.url();
     await go(p, en('inbox')); await button(p, en('clearAll')).click(); await p.getByText(en('inboxNone')).waitFor(); await go(p, en('requests')); await button(p, en('accept')).waitFor();
-    w.h.now += 31 * 60_000; await w.h.app.sweep(); await p.goto(link); await p.getByText(en('endedTime')).first().waitFor(); expect(await button(p, en('accept')).count()).toBe(0);
+    w.h.now += 31 * 60_000; await w.h.app.sweep(); await p.goto(link); await p.getByRole('heading', { name: en('endedTitle') }).waitFor(); await p.getByText(en('endedTime')).waitFor(); expect(await button(p, en('accept')).count()).toBe(0);
   });
   test('quiet hours and “no alerts” hold back the count but keep the list', async () => {
     const { d, p } = await as('asha', { case: 'D01' }), dev = await w.open({ path: d.link('dev') }); await join(dev); await ask(dev, [en('LOWER')]); await ask(p, [en('MIDDLE')]);
