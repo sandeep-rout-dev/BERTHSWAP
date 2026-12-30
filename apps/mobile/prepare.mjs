@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url)), here = join(root,
 export const folder = join(tmpdir(), 'bs-phone'), app = join(folder, 'apps/mobile');
 export function run(command, args, options = {}) {
   const r = spawnSync(command, args, { cwd: app, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, NODE_ENV: 'production', EXPO_NO_TELEMETRY: '1', CI: '1' }, ...options });
-  if (r.status !== 0) throw new Error(`${args.join(' ').slice(-80)} failed.\n${`${r.stdout ?? ''}${r.stderr ?? ''}${r.error ?? ''}`.slice(-4000)}`);
+  if (r.status !== 0) throw new Error(`${args.join(' ').slice(-80)} failed.\n${`${r.stdout ?? ''}${r.stderr ?? ''}${r.error ?? ''}`.slice(-9000)}`);
   return r.stdout ?? '';
 }
 const npm = (...args) => run(process.execPath, [join(process.execPath, '../node_modules/npm/bin/npm-cli.js'), ...args], { env: { ...process.env, NODE_ENV: 'development' } });
