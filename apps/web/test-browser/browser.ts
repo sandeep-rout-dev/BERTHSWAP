@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core';
 import { afterAll, beforeAll, expect, vi } from 'vitest';
 import { harness, type H } from '../../api/test/harness.ts';
@@ -59,3 +61,8 @@ export const approve = async (w: World, d: DemoInfo) => {
   const r = await reviewer.send('POST', `/reviews/${p.id}/decision`, { version: p.version, planDigest: p.digest, decision: 'APPROVE', reason: 'Checked in the browser test' });
   expect(r.status).toBe(200);
 };
+
+const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+/** Asks the standard accessibility checker what is wrong. Empty is good. */
+export const faults = async (p: Page, where: string) => { await p.evaluate(axe); return p.evaluate(async (where) => (await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((v: any) => `${where}: ${v.id} on ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`), where); };
+export const sideways = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

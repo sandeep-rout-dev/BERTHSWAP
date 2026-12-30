@@ -16,9 +16,7 @@ export async function loadSite(folder = fileURLToPath(new URL('../../web/dist/',
     const body = await readFile(path);
     site.set(`/${relative(folder, path).split(sep).join('/')}`, { type, body, small: gzipSync(body, { level: 9 }) });
   }
-  const home = site.get('/index.html'), control = site.get('/control.html');
-  if (home) site.set('/', home);
-  if (control) site.set('/control', control);
+  for (const [url, name] of [['/', '/index.html'], ['/control', '/control.html'], ['/staff', '/staff.html']] as const) { const page = site.get(name); if (page) site.set(url, page); }
   return site;
 }
 export const SITE_HEADERS = {

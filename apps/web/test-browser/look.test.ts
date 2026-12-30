@@ -1,13 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import type { Page } from 'playwright-core';
 import { describe, expect, test } from 'vitest';
-import { button, en, go, join, world } from './browser.ts';
+import { button, en, faults, go, join, sideways, world } from './browser.ts';
 
-const w = world(), axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-/** Asks the standard accessibility checker what is wrong. Empty is good. */
-const faults = async (p: Page, where: string) => { await p.evaluate(axe); return p.evaluate(async (where) => (await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((v: any) => `${where}: ${v.id} on ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`), where); };
-const sideways = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const w = world();
 const PLACES = ['/', '/find', '/find/options', '/find/board', '/find/invite', '/find/watches', '/requests', '/inbox', '/help', '/print'];
 const visit = async (p: Page, path: string) => { await p.evaluate((x) => { location.hash = x; }, path); await p.waitForTimeout(150); await p.getByRole('heading', { level: 1 }).waitFor(); };
 

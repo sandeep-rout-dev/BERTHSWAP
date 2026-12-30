@@ -1,0 +1,181 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { send } from './connection.ts';
+import { applyLook, loadLook } from './look.ts';
+import './styles.css';
+
+/** The practice staff workspace. Every role here is simulated. English only, and kept apart from the passenger pages. */
+type Role = 'reviewer' | 'moderator' | 'operator' | 'auditor';
+interface Item { ref: string; kind: string; state: string; minutes: number; minutesLeft: number | null; owner: string | null; notes: number; missing?: number; number?: string; about?: string }
+interface Desk { role: Role; run: { id: string; mode: 'OPEN' | 'PAUSED' | 'FROZEN'; revision: number; train: string; originDate: string; coaches: { id: string; name: string }[]; stops: string[] }; items: Item[] }
+type Done = { ok: true; body: any } | { ok: false; text: string };
+interface Staff { desk: Desk; online: boolean; read<T>(path: string): Promise<T | null>; act(path: string, body: object, headers?: Record<string, string>): Promise<Done> }
+
+const KEEP = 'berthswap-staff';
+const KINDS: Record<string, [string, string]> = {
+  REVIEW: ['Waiting for review', 'Everyone has accepted. Check the plan and decide.'], ENDING: ['About to end', 'This offer ends in a few minutes. Nothing is needed from you.'], NO_REPORT: ['No word yet', 'Agreed, but not everyone has said whether they moved.'],
+  TROUBLE: ['Someone needs help', 'A change did not go smoothly. Nobody is moved back by the system.'], TRAIN_CHANGED: ['Ended by a train change', 'The train changed, so this plan was stopped.'], REPORT: ['New report', 'A rider asked for help.'], APPEAL: ['Appeal', 'The rider disagrees with how a case was closed.'],
+};
+const PROBLEMS: Record<string, string> = { TRAIN_CHANGED: 'The train has changed since this plan was made.', MEMBERSHIP: 'Someone in it no longer has access to their journey.', REQUEST: 'Someone changed or withdrew their request.', SEATING: 'Someone is no longer in the berth this plan expects.' };
+const REPORTS: Record<string, string> = { MOVED: 'Says they moved', NOT_MOVED: 'Says they have not moved', NEEDS_HELP: 'Asked for help', UNKNOWN: 'No word: unknown' };
+const ABOUT: Record<string, string> = { HANDOVER: 'A change that went wrong', COERCION: 'Pressed to agree', HARASSMENT: 'Bothered by someone', SAFETY: 'Does not feel safe', LOST_PROPERTY: 'Lost something', OTHER: 'Something else' };
+const REJECT = ['The plan no longer fits the train', 'Too little time before the next stop', 'Someone may have been pressed to agree', 'Another plan serves these riders better'];
+const words = (s: string) => { const t = s.toLowerCase().replaceAll('_', ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+const time = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const route = () => location.hash.replace(/^#\/?/, '').split('/');
+
+/** The link from the control room carries the role's key. It leaves the address bar at once and lives only in this tab. */
+function takeKey(): string | null {
+  const [area, key] = route();
+  if (area === 'enter' && key) { sessionStorage.setItem(KEEP, key); history.replaceState(null, '', '#/'); }
+  return sessionStorage.getItem(KEEP);
+}
+
+function useStaff(token: string | null) {
+  const [desk, setDesk] = useState<Desk | null>(null), [online, setOnline] = useState(true), [over, setOver] = useState(token === null), keys = useRef(new Map<string, string>());
+  const read = useCallback(async <T,>(path: string): Promise<T | null> => { try { const r = await send({ method: 'GET', path, token, headers: {} }); setOnline(true); if (r.status === 401) setOver(true); return r.status === 200 ? (r.body as T) : null; } catch { setOnline(false); return null; } }, [token]);
+  const look = useCallback(async () => { const d = await read<Desk>('/staff/desk'); if (d) setDesk(d); }, [read]);
+  const act = useCallback(async (path: string, body: object, headers: Record<string, string> = {}): Promise<Done> => {
+    // The same action again after a lost answer uses the same key, so it can only happen once.
+    const what = `${path} ${JSON.stringify([body, headers])}`, key = keys.current.get(what) ?? crypto.randomUUID();
+    keys.current.set(what, key);
+    try {
+      const r = await send({ method: 'POST', path, token, headers: { 'idempotency-key': key, ...headers }, body });
+      keys.current.delete(what); setOnline(true); await look();
+      return r.status < 300 ? { ok: true, body: r.body } : { ok: false, text: (r.body as { message?: { en: string } }).message?.en ?? 'That did not work. Nothing was changed.' };
+    } catch { setOnline(false); return { ok: false, text: 'No answer came back. It is safe to try again.' }; }
+  }, [token, look]);
+  useEffect(() => { if (over) return; let timer = 0, stop = false; const round = async () => { await look(); if (!stop) timer = window.setTimeout(round, document.hidden ? 15_000 : 3000); }; void round(); return () => { stop = true; clearTimeout(timer); }; }, [look, over]);
+  return { desk, online, over, read, act };
+}
+
+const Title = ({ children }: { children: ReactNode }) => { const r = useRef<HTMLHeadingElement>(null); useEffect(() => { if (document.body.dataset['moved']) r.current?.focus(); }, []); return <h1 ref={r} tabIndex={-1}>{children}</h1>; };
+const Problem = ({ text }: { text: string }) => (text ? <p className="error" role="alert">{text}</p> : null);
+function Reason({ id, label, presets, value, onChange }: { id: string; label: string; presets?: readonly string[]; value: string; onChange(v: string): void }) {
+  return <div className="field"><label htmlFor={id}>{label}</label><input id={id} size={40} maxLength={200} value={value} list={presets && `${id}-list`} onChange={(e) => onChange(e.target.value)} />{presets && <datalist id={`${id}-list`}>{presets.map((p) => <option key={p} value={p} />)}</datalist>}</div>;
+}
+const submit = (f: () => Promise<void> | void) => (e: FormEvent) => { e.preventDefault(); void f(); };
+
+function Queue({ s }: { s: Staff }) {
+  const [kind, setKind] = useState(''), [mine, setMine] = useState(false), me = `staff-${s.desk.role}`, all = s.desk.items, shown = all.filter((x) => (!kind || x.kind === kind) && (!mine || x.owner === me));
+  return <><Title>Queue</Title>
+    <div className="row"><div className="field"><label htmlFor="kind">Show</label><select id="kind" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">Everything ({all.length})</option>{[...new Set([...all.map((x) => x.kind), ...(kind ? [kind] : [])])].map((k) => <option key={k} value={k}>{KINDS[k]?.[0]} ({all.filter((x) => x.kind === k).length})</option>)}</select></div><label><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />Only what I am handling</label></div>
+    {!shown.length ? <section className="empty"><h2>{all.length ? 'Nothing matches these filters' : 'Nothing is waiting'}</h2><p>{all.length ? 'Change the filters to see the rest.' : 'New items appear here by themselves.'}</p></section>
+      : <ul className="plain">{shown.map((x) => <li key={x.ref} className="box" data-testid="item"><h2>{KINDS[x.kind]?.[0] ?? words(x.kind)}{x.number && ` · ${x.number}`}</h2><p>{x.about && x.kind !== 'TROUBLE' ? `${ABOUT[x.about]}. ` : ''}{KINDS[x.kind]?.[1]}{x.missing ? ` Missing: ${x.missing}.` : ''}</p>
+        <p className="small">Waiting {x.minutes} min{x.minutesLeft !== null && ` · ${x.minutesLeft} min left`} · {x.owner ? (x.owner === me ? 'You are handling it' : 'Someone else is handling it') : 'Nobody is handling it'} · {x.notes} note{x.notes === 1 ? '' : 's'}</p>
+        <div className="row"><a className="button main" href={`#/${s.desk.role === 'reviewer' ? 'plan' : 'case'}/${x.ref}`}>Open</a><Owner s={s} x={x} />{x.kind === 'TRAIN_CHANGED' && <button disabled={!s.online} onClick={() => void s.act(`/staff/desk/${x.ref}`, { action: 'DONE' })}>Seen, put away</button>}</div></li>)}</ul>}</>;
+}
+function Owner({ s, x }: { s: Staff; x: Item }) {
+  const me = `staff-${s.desk.role}`;
+  if (x.owner && x.owner !== me) return null;
+  return <button disabled={!s.online} onClick={() => void s.act(`/staff/desk/${x.ref}`, { action: x.owner ? 'RELEASE' : 'TAKE' })}>{x.owner ? 'Hand back' : 'I will handle this'}</button>;
+}
+interface Entry { kind: string; at: string; by: string; text: string; version: number | null; reason: string | null }
+function Record({ s, id }: { s: Staff; id: string }) {
+  const [all, setAll] = useState<Entry[] | null>(null), [text, setText] = useState(''), [problem, setProblem] = useState(''), { read } = s, sign = JSON.stringify(s.desk.items.find((x) => x.ref === id) ?? null);
+  const load = useCallback(async () => { const r = await read<{ entries: Entry[] }>(`/staff/desk/${id}/history`); if (r) setAll(r.entries); }, [read, id]);
+  useEffect(() => { void load(); }, [load, sign]);
+  return <section className="box"><h2>Notes and history</h2><form className="stack" onSubmit={submit(async () => { const r = await s.act(`/staff/desk/${id}/notes`, { text: text.trim() }); setProblem(r.ok ? '' : r.text); if (r.ok) { setText(''); await load(); } })}><div className="field"><label htmlFor="note">Add a note. No names, numbers or health details. Notes cannot be changed later.</label><input id="note" size={40} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} /></div><div><button disabled={!text.trim() || !s.online}>Add note</button></div></form><Problem text={problem} />
+    {!all ? <p role="status">Loading…</p> : <ol className="stops plain" data-testid="history">{all.map((e, i) => <li key={i} data-mine={e.kind === 'NOTE' || undefined}><b>{e.kind === 'NOTE' ? 'Note' : words(e.text)}</b> <span className="small">{time(e.at)}, {e.by}{e.version ? `, version ${e.version}` : ''}</span>{e.kind === 'NOTE' && <p>{e.text}</p>}{e.reason && <p>{e.reason}</p>}</li>)}</ol>}</section>;
+}
+
+interface Leg { ticket: string[]; now: string[]; after: string[]; collision: boolean; getsOn: string[] }
+interface PlanView { id: string; version: number; digest: string; state: string; expiresAt: string; better: number; stops: string[]; problems: string[]; berths: { berth: number; coach: string; legs: Leg[] }[]; alternatives: { participants: string[]; riders: string[]; people: number }[]; members: { journeyId: string; label: string; from: string; to: string; board: number; alight: number; decision: string | null; ready: boolean; report: string }[] }
+interface Dry { possible: boolean; people?: number; better?: number; alsoEnds?: number; moves?: { from: number; to: number }[] }
+function PlanPage({ s, id }: { s: Staff; id: string }) {
+  const [p, setP] = useState<PlanView | null>(null), [why, setWhy] = useState(''), [leg, setLeg] = useState(0), [reason, setReason] = useState(''), [problem, setProblem] = useState(''), [tried, setTried] = useState<{ key: string; dry: Dry; participants: string[] } | null>(null), item = s.desk.items.find((x) => x.ref === id);
+  const open = async () => { const r = await s.act(`/staff/plans/${id}/view`, { reason: why.trim() }); if (r.ok) { setP(r.body as PlanView); setProblem(''); setTried(null); } else setProblem(r.text); };
+  const decide = async (decision: 'APPROVE' | 'REJECT' | 'SUGGEST', participants?: string[]) => { const r = await s.act(`/reviews/${id}/decision`, { version: p!.version, planDigest: p!.digest, decision, reason: reason.trim(), ...(participants && { participants }) }); if (r.ok) setReason(''); await open(); setProblem(r.ok ? '' : r.text); };
+  if (!p) return <><Title>Open a plan</Title><form className="box" onSubmit={submit(open)}><p>A full plan shows where people sit, so opening it is recorded with your reason.</p><Reason id="why" label="Why are you opening it?" presets={['It is in my queue', 'A rider asked for help', 'Checking an earlier decision']} value={why} onChange={setWhy} /><div><button className="main" disabled={why.trim().length < 3 || !s.online}>Open the plan</button></div></form><Problem text={problem} /></>;
+  // The queue is fresher than what was opened. If it moved on, the old view may not be used to decide.
+  const moved = item !== undefined && item.state !== p.state, waiting = p.state === 'STAFF_REVIEW_PENDING' && !moved, ready = reason.trim().length > 0 && s.online, stretch = `${p.stops[leg]} to ${p.stops[leg + 1]}`;
+  const live = ['PROPOSED', 'PARTIALLY_ACCEPTED', 'STAFF_REVIEW_PENDING', 'READY_CHECK'].includes(p.state), said = ['HANDOVER_PENDING', 'DISPUTED', 'COMPLETED'].includes(p.state);
+  return <><Title>Plan, version {p.version}</Title><p data-testid="state"><b>{words(p.state)}</b>{live && `, ends ${time(p.expiresAt)}`}. {p.members.length} riders, {p.better} better off.</p>
+    <div className="row"><button onClick={() => void open()} disabled={!s.online}>Look again</button>{item && <Owner s={s} x={item} />}</div>{moved && <p className="hint" role="alert">This plan has moved on. Look again before deciding.</p>}<Problem text={problem} />
+    {p.problems.length > 0 && <section className="hint" data-testid="problems"><h2>This plan cannot go ahead</h2><ul>{p.problems.map((x) => <li key={x}>{PROBLEMS[x] ?? `The separate checker refused it: ${words(x)}.`}</li>)}</ul></section>}
+    <section className="box"><h2>Who sits where</h2><div className="field"><label htmlFor="leg">Part of the trip</label><input id="leg" type="range" min={0} max={p.stops.length - 2} value={leg} aria-valuetext={stretch} onChange={(e) => setLeg(Number(e.target.value))} /><output htmlFor="leg" data-testid="stretch"><b>{stretch}</b></output></div>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Who sits where"><table data-testid="compare"><thead><tr><th scope="col">Berth</th><th scope="col">On the ticket</th><th scope="col">Now, in the demo</th><th scope="col">{said ? 'Agreed' : 'After this plan'}</th><th scope="col">Look out for</th></tr></thead><tbody>{p.berths.map((b) => { const l = b.legs[leg]!, who = (x: string[]) => x.join(' and ') || 'Nobody'; return <tr key={`${b.coach}-${b.berth}`} data-changed={l.collision || undefined}><th scope="row">{b.coach}, {b.berth}</th><td>{who(l.ticket)}</td><td>{who(l.now)}</td><td>{who(l.after)}</td><td>{l.collision && <b>Two people in one berth. </b>}{l.getsOn.length ? `${who(l.getsOn)} gets on at ${p.stops[leg]}` : l.collision ? '' : 'Nothing'}</td></tr>; })}</tbody></table></div></section>
+    <section className="box"><h2>Riders</h2><div className="scroll" tabIndex={0} role="region" aria-label="Riders"><table data-testid="riders"><thead><tr><th scope="col">Rider</th><th scope="col">Change</th><th scope="col">Trip</th><th scope="col">Answer</th>{said && <th scope="col">After the change</th>}</tr></thead><tbody>{p.members.map((m) => <tr key={m.label}><th scope="row">{m.label}</th><td>Berth {m.from.split('-').at(-1)} to {m.to.split('-').at(-1)}</td><td>{p.stops[m.board]} to {p.stops[m.alight]}</td><td>{m.decision ? words(m.decision) : 'No answer yet'}{m.ready ? ', ready' : ''}</td>{said && <td>{REPORTS[m.report]}</td>}</tr>)}</tbody></table></div></section>
+    {live && <form className="box" onSubmit={(e) => e.preventDefault()}><h2>Decide</h2><p>Approving is a rule of this demo, not of the railway. It applies to version {p.version} only.</p><Reason id="reason" label="Reason, kept in the record" presets={REJECT} value={reason} onChange={setReason} />
+      <div className="row"><button className="main" disabled={!waiting || p.problems.length > 0 || !ready} onClick={() => void decide('APPROVE')}>Approve this version</button><button className="bad" disabled={!waiting || !ready} onClick={() => void decide('REJECT')}>Reject it</button></div>{!waiting && !moved && <p className="small">It can be approved once everyone has accepted.</p>}
+      <h3>Other combinations</h3>{!p.alternatives.length ? <p>There is no other possible swap for these riders.</p> : <ul className="plain">{p.alternatives.map((a) => { const key = a.participants.join(); return <li key={key} className="row" data-testid="alternative"><span>{a.riders.join(', then ')}</span><button disabled={!s.online} onClick={() => void s.act(`/staff/plans/${id}/dry`, { participants: a.participants }).then((r) => { if (r.ok) setTried({ key, dry: r.body as Dry, participants: a.participants }); else setProblem(r.text); })}>Try it without saving</button></li>; })}</ul>}
+      {tried && <div className="hint" role="status" data-testid="dry">{tried.dry.possible ? <><p>Possible. {tried.dry.people} people, {tried.dry.better} better off (this plan: {p.members.length} and {p.better}). {tried.dry.moves!.map((m) => `Berth ${m.from} to ${m.to}`).join(', ')}.{tried.dry.alsoEnds ? ` It would also end ${tried.dry.alsoEnds} other open plan${tried.dry.alsoEnds === 1 ? '' : 's'}.` : ''} Everybody would have to agree again.</p><button disabled={!ready} onClick={() => void decide('SUGGEST', tried.participants)}>Suggest this instead</button></> : <p>No longer possible.</p>}</div>}</form>}
+    {p.state === 'DISPUTED' && <p className="hint">Each rider’s own words stand side by side. Nobody is moved back, and a new change needs a new plan with new answers. A moderator closes the case with a note.</p>}
+    <Record s={s} id={id} /></>;
+}
+
+interface Case { id: string; number: string; kind: string; text: string; state: string; note: string | null; appeal: string | null; at: string; plan?: { state: string; reports: string[] } }
+function CasePage({ s, id }: { s: Staff; id: string }) {
+  const [c, setC] = useState<Case | null | 'missing'>(null), [note, setNote] = useState(''), [why, setWhy] = useState(''), [copy, setCopy] = useState(''), [problem, setProblem] = useState(''), { read } = s, item = s.desk.items.find((x) => x.ref === id), sign = item?.state;
+  const load = useCallback(async () => { const r = await read<{ cases: Case[] }>('/cases'); if (r) setC(r.cases.find((x) => x.id === id) ?? 'missing'); }, [read, id]);
+  useEffect(() => { void load(); }, [load, sign]);
+  if (!c) return <><Title>Case</Title><p role="status">Loading…</p></>;
+  if (c === 'missing') return <><Title>Case</Title><p>This case is not available.</p></>;
+  return <><Title>Case {c.number}</Title><p><b>{words(c.state)}</b>. {ABOUT[c.kind]}. Opened {time(c.at)}. You see what was reported, not who reported it.</p>{item && <div><Owner s={s} x={item} /></div>}
+    <section className="box"><h2>What was reported</h2><p>{c.text}</p>{c.appeal && <><h3>Appeal</h3><p>{c.appeal}</p></>}{c.plan && <><h3>The change it is about</h3><p>{words(c.plan.state)}. Reports from the riders:</p><ul>{c.plan.reports.map((r, i) => <li key={i}>{REPORTS[r]}</li>)}</ul></>}{c.note && <><h3>Answer given</h3><p>{c.note}</p></>}</section>
+    {c.state !== 'RESOLVED' && <form className="box" onSubmit={submit(async () => { const r = await s.act(`/cases/${id}/resolve`, { note: note.trim() }); setProblem(r.ok ? '' : r.text); if (r.ok) setNote(''); await load(); })}><h2>Close the case</h2><p>The rider sees your answer and can appeal once. Closing moves nobody.</p><div className="field"><label htmlFor="answer">Answer to the rider</label><textarea id="answer" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></div><div><button className="main" disabled={!note.trim() || !s.online}>Close with this answer</button></div></form>}<Problem text={problem} />
+    <Record s={s} id={id} />
+    <form className="box" onSubmit={submit(async () => { const r = await s.act(`/staff/cases/${id}/export`, { reason: why.trim() }); setProblem(r.ok ? '' : r.text); if (r.ok) setCopy(JSON.stringify(r.body, null, 2)); })}><h2>Make a copy without identities</h2><p>The rider’s own words are left out, and numbers, addresses and booking references are removed from notes. Making a copy is recorded.</p><Reason id="copy-why" label="Why do you need it?" value={why} onChange={setWhy} /><div><button disabled={why.trim().length < 3 || !s.online}>Make the copy</button></div>
+      {copy && <><div className="scroll" tabIndex={0} role="region" aria-label="The copy"><pre data-testid="copy">{copy}</pre></div><p><a className="button" download={`${c.number}.json`} href={URL.createObjectURL(new Blob([copy], { type: 'application/json' }))}>Save the copy</a></p></>}</form></>;
+}
+
+interface CoachData { stops: string[]; asking: number; coaches: { name: string; unsupported?: boolean; provenance?: string; berths: { berth: number; kind: string; bay: number; legs: string[]; changesAt: number[] }[] }[]; plans: { id: string; state: string; people: number; agreed: number }[] }
+function CoachPage({ s }: { s: Staff }) {
+  const [d, setD] = useState<CoachData | null>(null), [free, setFree] = useState(false), { read } = s, sign = JSON.stringify([s.desk.run.revision, s.desk.items.length]);
+  const load = useCallback(async () => { const r = await read<CoachData>('/staff/coach'); if (r) setD(r); }, [read]);
+  useEffect(() => { void load(); }, [load, sign]);
+  if (!d) return <><Title>Coach</Title><p role="status">{s.online ? 'Loading…' : 'No connection.'}</p></>;
+  return <><Title>Coach</Title><p>Made-up bookings. {d.asking} rider{d.asking === 1 ? ' is' : 's are'} asking for a swap.</p>
+    <section className="stack"><h2>Open plans</h2>{!d.plans.length ? <p>None.</p> : <ul className="plain">{d.plans.map((p) => <li key={p.id} data-testid="plan-line">{words(p.state)}: {p.agreed} of {p.people} have agreed{s.desk.role === 'reviewer' && <> · <a href={`#/plan/${p.id}`}>Open</a></>}</li>)}</ul>}</section>
+    <label><input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} />Only berths that are free somewhere</label><p className="small">A free berth here means only that the made-up chart shows nobody in it. It gives nobody a right to it.</p>
+    {d.coaches.map((c) => <section key={c.name} className="box"><h2>Coach {c.name}</h2>{c.unsupported ? <p>No checked layout for this coach, so nothing is shown.</p> : <><p className="small">{c.provenance}.</p><div className="scroll" tabIndex={0} role="region" aria-label={`Coach ${c.name}`}><table><thead><tr><th scope="col">Berth</th>{d.stops.slice(0, -1).map((x, i) => <th scope="col" key={i}>{x} to {d.stops[i + 1]}</th>)}</tr></thead><tbody>{c.berths.filter((b) => !free || b.legs.includes('FREE')).map((b) => <tr key={b.berth}><th scope="row">{b.berth} {words(b.kind)}</th>{b.legs.map((x, i) => <td key={i} data-use={x}>{words(x)}{b.changesAt.includes(i) && x !== 'FREE' && ' (someone new)'}</td>)}</tr>)}</tbody></table></div></>}</section>)}</>;
+}
+
+function TrainPage({ s }: { s: Staff }) {
+  const { run } = s.desk, [seen, setSeen] = useState(run.revision), [why, setWhy] = useState(''), [problem, setProblem] = useState(''), [done, setDone] = useState(''), [type, setType] = useState('DELAY'), [call, setCall] = useState(1), [minutes, setMinutes] = useState('30'), [coach, setCoach] = useState(run.coaches[0]?.id ?? ''), [to, setTo] = useState(''), [verified, setVerified] = useState(false);
+  const say = (r: Done, text: string) => { setProblem(r.ok ? '' : r.text); setDone(r.ok ? text : ''); return r.ok; }, mode = async (m: string, text: string) => { if (say(await s.act(`/runs/${run.id}/mode`, { mode: m, seenRunRevision: seen, reason: why.trim() }), text)) setWhy(''); }, can = why.trim().length > 0 && s.online;
+  const change = async () => { say(await s.act(`/runs/${run.id}/changes`, type === 'DELAY' ? { type, fromCall: call, minutes: Number(minutes) } : type === 'SKIP_STOP' ? { type, call } : type === 'REMOVE_COACH' ? { type, coach } : { type, coach, to: to.trim(), verified }), 'The made-up train has changed. Plans it touches were ended.'); };
+  return <><Title>Train</Title><p data-testid="mode"><b>{{ OPEN: 'Matching is on', PAUSED: 'New matches are paused', FROZEN: 'Everything is frozen' }[run.mode]}</b>. Train information number {run.revision}.</p><p role="status">{done}</p><Problem text={problem} />
+    <section className="box"><h2>Pause or freeze</h2><p>Pausing stops new suggestions. Freezing also stops answers and changes. Tickets, reports and help stay open either way.</p><Reason id="mode-why" label="Reason, kept in the record" value={why} onChange={setWhy} />
+      <div className="row"><button disabled={!can || run.mode === 'PAUSED'} onClick={() => void mode('PAUSED', 'New matches are paused.')}>Pause new matches</button><button className="bad" disabled={!can || run.mode === 'FROZEN'} onClick={() => void mode('FROZEN', 'Everything is frozen.')}>Freeze this train</button></div>
+      {run.mode !== 'OPEN' && <div className="stack">{seen !== run.revision ? <p className="hint">The train changed while you were away. <button onClick={() => setSeen(run.revision)}>I have looked at the present train</button></p> : null}<div><button className="main" disabled={!can || seen !== run.revision} onClick={() => void mode('OPEN', 'Matching is on again.')}>Start matching again</button></div></div>}</section>
+    <form className="box" onSubmit={submit(change)}><h2>Change the made-up train</h2><div className="field"><label htmlFor="type">What happens</label><select id="type" value={type} onChange={(e) => setType(e.target.value)}><option value="DELAY">The train runs late</option><option value="SKIP_STOP">It skips a stop</option><option value="RENAME_COACH">A coach gets another name</option><option value="REMOVE_COACH">A coach is taken off</option></select></div>
+      {(type === 'DELAY' || type === 'SKIP_STOP') && <div className="field"><label htmlFor="call">{type === 'DELAY' ? 'From which stop on' : 'Which stop'}</label><select id="call" value={call} onChange={(e) => setCall(Number(e.target.value))}>{run.stops.map((x, i) => <option key={i} value={i}>{i + 1}. {x}</option>)}</select></div>}
+      {type === 'DELAY' && <div className="field"><label htmlFor="minutes">Minutes late</label><input id="minutes" type="number" min={1} max={5000} required value={minutes} onChange={(e) => setMinutes(e.target.value)} /></div>}
+      {type.endsWith('COACH') && <div className="field"><label htmlFor="coach">Coach</label><select id="coach" value={coach} onChange={(e) => setCoach(e.target.value)}>{run.coaches.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>}
+      {type === 'RENAME_COACH' && <><div className="field"><label htmlFor="to">New name</label><input id="to" required maxLength={24} value={to} onChange={(e) => setTo(e.target.value)} /></div><label><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} />Checked: it is the same coach. Open plans may continue.</label></>}
+      <div><button disabled={!s.online}>Make this change</button></div></form></>;
+}
+interface Results { asking: number; helped: number; proven: boolean; swaps: { people: number; better: number }[]; byWish: { group: string; asked: number | null; helped: number | null }[] }
+function ResultsPage({ s }: { s: Staff }) {
+  const [r, setR] = useState<Results | null>(null), [text, setText] = useState(''), [busy, setBusy] = useState(false), { read } = s, load = useCallback(async () => { setBusy(true); const x = await read<Results>('/staff/results'); if (x) setR(x); setBusy(false); }, [read]);
+  useEffect(() => { void load(); }, [load]);
+  return <><Title>Best choice now</Title><p>A preview among riders who are free. Looking asks nobody anything.</p><div className="row"><button onClick={() => void load()} disabled={busy || !s.online}>Work it out again</button><button className="main" disabled={!s.online || s.desk.run.mode !== 'OPEN' || !r?.swaps.length} onClick={() => void s.act(`/runs/${s.desk.run.id}/match`, {}).then((x) => { setText(x.ok ? `${(x.body as { proposals: number }).proposals} suggestion(s) sent. Each rider decides.` : x.text); void load(); })}>Send these as suggestions</button></div><p role="status">{text}</p>
+    {!r ? <p>{busy ? 'Working…' : 'No connection.'}</p> : <><section className="box" data-testid="results"><p className="big">{r.helped} of {r.asking} helped</p><p>{r.proven ? 'Proved: no other choice helps more people under these rules.' : 'Best found. There may be a better one.'}</p>{r.swaps.length > 0 && <ul>{r.swaps.map((x, i) => <li key={i}>{x.people} people swap, {x.better} better off</li>)}</ul>}</section>
+      {r.byWish.length > 0 && <section className="box"><h2>By what people asked for</h2><div className="scroll" tabIndex={0} role="region" aria-label="By wish"><table><thead><tr><th scope="col">Asked for</th><th scope="col">Asked</th><th scope="col">Helped</th></tr></thead><tbody>{r.byWish.map((g) => <tr key={g.group}><th scope="row">{words(g.group)}</th><td>{g.asked ?? 'Under 5, hidden'}</td><td>{g.helped ?? 'Hidden'}</td></tr>)}</tbody></table></div></section>}</>}</>;
+}
+interface AuditRow { seq: string; at: string; actor: string; action: string; plan_id: string | null; plan_version: number | null; detail: object }
+function AuditPage({ s }: { s: Staff }) {
+  const [all, setAll] = useState<AuditRow[] | null>(null), [find, setFind] = useState(''), { read } = s, load = useCallback(async () => { const r = await read<{ entries: AuditRow[] }>('/audit'); if (r) setAll(r.entries); }, [read]);
+  useEffect(() => { void load(); }, [load]);
+  const shown = all?.filter((x) => JSON.stringify(x).toLowerCase().includes(find.trim().toLowerCase())) ?? [];
+  return <><Title>Audit record</Title><p>Read only. Entries cannot be changed by anyone. The first 1,000 are listed.</p><div className="row"><div className="field"><label htmlFor="find">Find</label><input id="find" value={find} onChange={(e) => setFind(e.target.value)} /></div><button disabled={!s.online} onClick={() => void load()}>Refresh</button></div>
+    {!all ? <p role="status">Loading…</p> : <><p role="status">{shown.length} of {all.length} entries</p><div className="scroll" tabIndex={0} role="region" aria-label="Audit record"><table data-testid="audit"><thead><tr><th scope="col">Time</th><th scope="col">By</th><th scope="col">What</th><th scope="col">Plan</th><th scope="col">Details</th></tr></thead><tbody>{shown.map((x) => <tr key={x.seq}><td>{time(x.at)}</td><td>{x.actor.startsWith('demo-') ? 'a rider' : x.actor}</td><td>{words(x.action)}</td><td>{x.plan_id ? `${x.plan_id.slice(0, 8)}, version ${x.plan_version}` : ''}</td><td><code>{JSON.stringify(x.detail)}</code></td></tr>)}</tbody></table></div></>}</>;
+}
+
+const PAGES: Record<Role, [string, string][]> = { reviewer: [['', 'Queue'], ['coach', 'Coach']], moderator: [['', 'Queue']], operator: [['', 'Train'], ['coach', 'Coach'], ['results', 'Best choice']], auditor: [['', 'Audit record']] };
+function Workspace() {
+  const [token, setToken] = useState(takeKey), [path, setPath] = useState(route), s = useStaff(token);
+  useEffect(() => { const f = () => { document.body.dataset['moved'] = '1'; if (route()[0] === 'enter') { takeKey(); location.reload(); return; } setPath(route()); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  const [area = '', id = ''] = path, { desk } = s;
+  useEffect(() => { document.title = `Practice ${desk?.role ?? 'staff'} (simulation)`; }, [desk?.role]);
+  if (s.over) return <><header><strong data-testid="simulation">Simulation: not a railway service</strong></header><main><Title>Practice staff workspace</Title><p>Open this from the practice control room, which hands out a link for each role. A passenger page never leads here.</p><p><a className="button main" href="/control">Practice control room</a></p></main></>;
+  if (!desk) return <><header><strong data-testid="simulation">Simulation: not a railway service</strong></header><main><Title>Practice staff workspace</Title><p role="status">{s.online ? 'Loading…' : 'No connection. Trying again.'}</p></main></>;
+  const staff: Staff = { desk, online: s.online, read: s.read, act: s.act }, { role, run } = desk;
+  const page = role === 'reviewer' && area === 'plan' ? <PlanPage key={id} s={staff} id={id} /> : role === 'moderator' && area === 'case' ? <CasePage key={id} s={staff} id={id} /> : area === 'coach' && (role === 'reviewer' || role === 'operator') ? <CoachPage s={staff} /> : role === 'operator' ? (area === 'results' ? <ResultsPage s={staff} /> : <TrainPage s={staff} />) : role === 'auditor' ? <AuditPage s={staff} /> : <Queue s={staff} />;
+  const at = PAGES[role].some(([x]) => x === area) ? area : '';
+  return <div className="shell"><header><div><b>Practice {role}</b><br /><strong data-testid="simulation">Simulation: not a railway service. A made-up role, not railway staff.</strong></div><div className="trip"><div><b>{run.train}</b> · {run.originDate} · {{ OPEN: 'Matching is on', PAUSED: 'New matches paused', FROZEN: 'Frozen' }[run.mode]}</div><div className="small" role="status" data-testid="connection">{s.online ? 'Up to date' : 'No connection. This may be out of date, and decisions wait.'}</div></div><button onClick={() => { sessionStorage.removeItem(KEEP); setToken(null); location.replace('/staff'); }}>Close workspace</button></header>
+    <nav className="bar" aria-label="Main menu">{PAGES[role].map(([to, name]) => <a key={to} href={`#/${to}`} aria-current={at === to ? 'page' : undefined}>{name}{name === 'Queue' && desk.items.length > 0 && <> <span className="badge" aria-label={`${desk.items.length} waiting`}>{desk.items.length}</span></>}</a>)}</nav><main>{page}</main></div>;
+}
+applyLook({ ...loadLook(), lang: 'en' }, false);
+createRoot(document.getElementById('app')!).render(<Workspace />);

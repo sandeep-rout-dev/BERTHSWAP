@@ -12,7 +12,7 @@ self.addEventListener('install', (e) => e.waitUntil(shell().then(() => self.skip
 self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/v1') || u.pathname.startsWith('/control')) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/v1') || ['/control', '/staff'].includes(u.pathname)) return;
   if (u.pathname === '/') e.respondWith(fetch(e.request).then((r) => { if (r.ok) e.waitUntil(shell().catch(() => {})); return r; }).catch(async () => (await caches.match('/')) ?? Response.error()));
   else e.respondWith(caches.match(e.request).then((r) => r ?? fetch(e.request)));
 });
