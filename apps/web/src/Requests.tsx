@@ -19,8 +19,9 @@ export function Requests({ id }: { id: string }) {
 function PlanCard({ p }: { p: Plan }) {
   const { say, lang, view, go, refresh, act, tell } = useApp(), [asking, setAsking] = useState<'accept' | 'block' | null>(null), [problem, setProblem] = useState('');
   const pending = view.pending.filter((x) => x.planId === p.id).at(-1), waiting = pending && ['NOT_SENT', 'SENDING', 'UNKNOWN'].includes(pending.state), v = p.view;
-  // An open question belongs to one version. If the plan changes underneath, the question goes away.
-  useEffect(() => { setAsking(null); }, [p.version, p.state]);
+  // An open question belongs to one version, for as long as it can be answered. Another rider's answer alone does not close it.
+  const answerable = OPEN_STATES.includes(p.state);
+  useEffect(() => { setAsking(null); }, [p.version, answerable]);
   const why = (code: string) => (code === 'NEEDS_CONNECTION' || code === 'UNKNOWN' ? say('needsConnection') : code === 'EXPIRED' ? say('endedTime') : code === 'CHECKING' ? WORDS.CHECKING[lang] : say('somethingWrong'));
   const run = async (f: () => Promise<{ ok: boolean; why?: string }>) => { setProblem(''); const r = await f(); if (!r.ok) setProblem(why(r.why ?? '')); await refresh(); };
   const decide = (a: 'accept' | 'decline' | 'withdraw') => { setAsking(null); void run(() => device.decide(p.id, a)); };

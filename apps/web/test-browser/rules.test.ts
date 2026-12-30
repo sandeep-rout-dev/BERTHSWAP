@@ -26,6 +26,13 @@ test('D08: a question left open disappears when the plan changes under it', asyn
   const { a, suggest } = await changeable(); await button(a, en('accept')).click(); await a.getByRole('dialog').waitFor();
   await suggest(); await a.getByRole('dialog').waitFor({ state: 'detached' }); await a.getByText(en('changedTitle')).waitFor(); expect(await a.getByText(en('waitOthers')).count()).toBe(0);
 });
+test('a question stays open when only another rider’s answer arrives', async () => {
+  const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') }); await join(p); const r = d.riders.find((x) => x.label === 'dev')!, token = await w.h.signIn(d.scenario, 'demo-dev'), c = await w.h.call(token, 'POST', '/journey-claims', { reference: r.reference, code: r.code }, { 'idempotency-key': 'claim-key-dev' }), dev = w.h.person('dev', token, c.body.journeyId);
+  await dev.send('POST', '/requests', { journeyId: dev.allocationId, wish: { berths: [1] }, publish: true }); await go(p, en('find')); await p.getByLabel(en('MIDDLE'), { exact: true }).check(); await button(p, en('publish')).click(); await go(p, en('requests')); await button(p, en('accept')).click(); await p.getByRole('dialog').waitFor();
+  const { id } = (await dev.get('/plans')).body.plans[0], q = (await dev.get(`/plans/${id}`)).body, seen = p.waitForResponse(async (x) => x.url().endsWith(`/plans/${id}`) && (await x.json()).state === 'PARTIALLY_ACCEPTED');
+  await dev.send('POST', `/plans/${id}/decisions`, { decision: 'accept', planDigest: q.digest, seenRunRevision: q.runRevision }, { 'if-match': `"${q.version}"` }); await seen; await p.waitForTimeout(500);
+  await button(p, en('yesAccept')).click({ timeout: 2000 }); await p.getByText(en('waitReview')).waitFor();
+});
 test('D08: a yes saved without a connection is not used for the changed plan', async () => {
   const { a, suggest } = await changeable(); await a.context().setOffline(true); await button(a, en('accept')).click(); await button(a, en('yesAccept')).click(); await a.getByText(WORDS.SAVED_NOT_SENT.en).waitFor();
   await suggest(); await a.context().setOffline(false); await a.getByText(en('changedTitle')).waitFor(); await a.getByText(WORDS.NOT_USED.en).waitFor(); await button(a, en('accept')).waitFor();

@@ -23,7 +23,17 @@ const freePort = () => new Promise<number>((done, stop) => {
   s.once('error', stop);
   s.listen(0, '127.0.0.1', () => { const { port } = s.address() as { port: number }; s.close(() => done(port)); });
 });
-const answers = async (port: number) => { const c = new pg.Client({ connectionString: urlFor(port), connectionTimeoutMillis: 1500 }); try { await c.connect(); await c.end(); return true; } catch { return false; } };
+/** Asks until the database answers. A busy computer can make it slow, which is not the same as nobody being there: `gone` is told apart at once. */
+const answers = async (port: number, { seconds, gone = false }: { seconds: number; gone?: boolean }) => {
+  for (const end = Date.now() + seconds * 1000; ;) {
+    const c = new pg.Client({ connectionString: urlFor(port), connectionTimeoutMillis: 5000 });
+    try { await c.connect(); await c.end(); return true; } catch (e) {
+      c.end().catch(() => {});
+      if ((gone && (e as { code?: string }).code === 'ECONNREFUSED') || Date.now() >= end) return false;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+};
 const portOf = (dir: string) => { const pid = join(dir, 'postmaster.pid'); return existsSync(pid) ? Number(readFileSync(pid, 'utf8').split('\n')[3]) : 0; };
 
 /** Asks PostgreSQL to close properly. Killing it can leave a helper process that blocks the next start. */
@@ -42,7 +52,7 @@ export async function startLocalPostgres(name: string): Promise<{ url: string; s
   const dir = folderFor(name);
   // One may already be running, from another window or after a crash. Share it, and leave stopping it to whoever started it.
   const old = portOf(dir);
-  if (old && await answers(old)) return { url: urlFor(old), stop: async () => {} };
+  if (old && await answers(old, { seconds: 15, gone: true })) return { url: urlFor(old), stop: async () => {} };
 
   const { pg_ctl, initdb } = await programs();
   if (!existsSync(join(dir, 'PG_VERSION'))) {
@@ -56,7 +66,7 @@ export async function startLocalPostgres(name: string): Promise<{ url: string; s
   const log = `${dir}.log`;
   // pg_ctl leaves the server running on its own, so its output must go to a file and not to us.
   const code = await new Promise<number | null>((done) => { spawn(pg_ctl, ['start', '-D', dir, '-l', log, '-w', '-t', '60', '-o', flags.join(' ')], { stdio: 'ignore', windowsHide: true }).on('close', done).on('error', () => done(1)); });
-  if (code !== 0 || !await answers(port)) {
+  if (code !== 0 || !await answers(port, { seconds: 45 })) {
     const why = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').slice(-3).join('\n') : 'No log was written.';
     throw new Error(`The local database did not start.\n${why}\nIf an old database process is stuck, restart the computer or delete ${dir}. It holds only made-up data.`);
   }
