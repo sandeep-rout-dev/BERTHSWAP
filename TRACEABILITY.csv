@@ -145,7 +145,7 @@ F143,D15,No match versus incomplete search,R1,"4,9",Find,D15,Two different scree
 F144,D16,"Two languages, keyboard, screen reader, large text",R1,9,All,D16,Same meaning in both,partly done,both clients in both languages by keyboard and checker; not tried by a person who uses a screen reader
 F145,A8,Phase 0 research package,All,0,n/a,DOC-01,This package,phase 0 approved,Phase 0 package
 F146,A8,"Benchmarks at 8 to 720 riders, 30 seeds, five graph shapes",R2,11,n/a,BEN-01,Failed seeds shown,done in phase 11,"final-methods.csv: 6 sizes, 5 shapes, 30 seeds; none failed"
-F147,A8,"Provisional budgets: 1 s for 72, 5 s for 720",R2,"4,11",n/a,BEN-02,Missed budgets reported,done in phase 11,"final-time.csv: 8 runs over budget, reported"
+F147,A8,"Provisional budgets: 1 s for 72, 5 s for 720",R2,"4,11",n/a,BEN-02,Missed budgets reported,done in phase 11,"final-time.csv: 9 of 760 runs over budget, reported"
 F148,A8,Per-feature definition of done incl. five UI states,All,"9,10,11",All,DOD-01,Checklist per tracker row,partly done,"every screen has loading, empty, error, stale and success views; no row-by-row checklist"
 F149,A8,Release vetoes enforced,All,11,n/a,VETO-01,Any veto blocks release,done in phase 11,any checker failure fails the command; vetoes listed in PHASE11.md
 F150,A8,"Start command, seed, reset, rollback, diagram, walkthrough script",R1,12,n/a,DEMO-02,Clean machine run,not started,none yet
