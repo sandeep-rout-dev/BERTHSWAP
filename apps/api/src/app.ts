@@ -67,7 +67,7 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
   });
   app.setNotFoundHandler((_req, reply) => { const r = refuse('NOT_AVAILABLE'); return reply.status(r.status).send(r.body); });
   app.addHook('onSend', async (_req, reply) => { reply.headers({ 'x-server-time': now().toISOString(), 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(!reply.hasHeader('cache-control') && { 'cache-control': 'no-store' }) }); });
-  for (const [url, file] of site ?? []) app.get(url, (_req, reply) => reply.headers({ ...SITE_HEADERS, 'content-type': file.type, 'cache-control': url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }).send(file.body));
+  for (const [url, file] of site ?? []) app.get(url, (req, reply) => { const small = /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? '')); return reply.headers({ ...SITE_HEADERS, 'content-type': file.type, vary: 'accept-encoding', ...(small && { 'content-encoding': 'gzip' }), 'cache-control': url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }).send(small ? file.small : file.body); });
 
   const route = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body: object | null, work: (req: FastifyRequest) => Promise<Reply>) =>
     app.route({ method, url: `/v1${url}`, ...(body && { schema: { body } }), handler: async (req, reply) => { const r = await work(req); return reply.status(r.status).send(r.body); } });
