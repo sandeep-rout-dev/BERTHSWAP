@@ -31,11 +31,15 @@ const WISH = { ...obj({
   helper: { type: 'boolean' }, forParty: { type: 'boolean' },
 }, []), minProperties: 1 };
 
-export interface App extends FastifyInstance { sweep(): Promise<void>; /** Tests only. */ failNextCommit(at: FaultPoint): void }
+export interface App extends FastifyInstance { sweep(): Promise<void>; /** Every route with its input rules, so that tests can try them all and none is forgotten. */ readonly everyRoute: { method: string; url: string; body?: object }[]; /** Tests only. */ failNextCommit(at: FaultPoint): void }
 
 export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** The built website, if this server should offer it. */ site?: Site }): App {
   const w: World = { db, now, fault: null };
   const app = Fastify({ logger: false, bodyLimit: 32 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false } } }) as unknown as App;
+
+  const everyRoute: App['everyRoute'] = [];
+  app.decorate('everyRoute', everyRoute);
+  app.addHook('onRoute', (r) => { for (const method of [r.method].flat()) if (method !== 'HEAD' && r.url.startsWith('/v1')) everyRoute.push({ method, url: r.url, ...(r.schema?.body !== undefined && { body: r.schema.body as object }) }); });
 
   /** Simple counters in memory. Enough for one demo server; a second server would need a shared store. */
   const windows = new Map<string, { start: number; count: number }>();
@@ -69,6 +73,9 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
     if (code === 'INTERNAL') process.stderr.write(`Server error: ${e.name}\n`);
     return reply.status(r.status).send(r.body);
   });
+  /** Zero characters and broken pairs of characters cannot be stored. They are refused here once, for every route, before anything looks at them. */
+  const storable = (v: unknown): boolean => typeof v === 'string' ? !v.includes('\u0000') && v.isWellFormed() : v === null || typeof v !== 'object' ? true : Object.entries(v).every(([k, x]) => storable(k) && storable(x));
+  app.addHook('preValidation', async (req) => { if (![req.body, req.params, req.query].every(storable)) throw new Refusal('BAD_REQUEST'); });
   app.setNotFoundHandler((_req, reply) => { const r = refuse('NOT_AVAILABLE'); return reply.status(r.status).send(r.body); });
   app.addHook('onSend', async (_req, reply) => { reply.headers({ 'x-server-time': now().toISOString(), 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(!reply.hasHeader('cache-control') && { 'cache-control': 'no-store' }) }); });
   for (const [url, file] of site ?? []) app.get(url, (req, reply) => { const small = /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? '')); return reply.headers({ ...SITE_HEADERS, 'content-type': file.type, vary: 'accept-encoding', ...(small && { 'content-encoding': 'gzip' }), 'cache-control': url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }).send(small ? file.small : file.body); });
