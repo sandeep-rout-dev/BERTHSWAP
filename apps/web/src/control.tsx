@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import type { Reply } from '@berthswap/client';
 import d01 from '../../../fixtures/D01.json' with { type: 'json' };
 import d02 from '../../../fixtures/D02.json' with { type: 'json' };
+import d03 from '../../../fixtures/D03.json' with { type: 'json' };
 import d06 from '../../../fixtures/D06.json' with { type: 'json' };
 import d15 from '../../../fixtures/D15.json' with { type: 'json' };
 import { ask, send } from './connection.ts';
@@ -18,11 +19,12 @@ const SAMPLES = [
   ['D01', 'Two riders swap', 'Asha has the lower berth and wants the middle one. Dev has the middle one and wants the lower one.', { case: 'D01' }],
   ['D02', 'Three riders in a circle', 'No two of them can swap directly, but all three can together.', { case: 'D02', policy: { maxLoop: 4 } }],
   ['D06', 'A group and two tied swaps', 'A and B can start a group. A wants berth 3, B wants 4, C wants 1 and D wants 2. Both swaps happen together, or neither does.', { case: 'D06', policy: { maxLoop: 4 } }],
+  ['D03', 'For the operator: five riders', 'Let the computer play all five, then open the practice operator and optimize. Matching by itself is off.', { case: 'D03', policy: { auto: false, maxLoop: 4 } }],
   ['D15', 'Nobody compatible', 'Shows what a rider sees when there is no swap for them.', { case: 'D15' }],
   ['BUSY', 'A busy coach', 'Forty made-up riders in one 72-berth coach, for the board and for choices.', { seed: 'control-room', riders: 40, policy: { maxLoop: 4 } }],
 ] as const;
-const CASES = [d01, d02, d06, d15];
-const STAFF = [['reviewer', 'checks plans and handles changes that go wrong.'], ['moderator', 'answers reports without seeing who sent them.'], ['operator', 'pauses the train, changes it and looks at the best choice.'], ['auditor', 'reads the record and can change nothing.']] as const;
+const CASES = [d01, d02, d03, d06, d15];
+const STAFF = [['reviewer', 'checks plans and handles changes that go wrong.'], ['moderator', 'answers reports without seeing who sent them.'], ['operator', 'pauses the train, changes it and optimizes the coach.'], ['auditor', 'reads the record and can change nothing.']] as const;
 const KEEP = 'berthswap-control';
 const load = (): Demo | null => { try { return JSON.parse(sessionStorage.getItem(KEEP) ?? 'null') as Demo | null; } catch { return null; } };
 const link = (d: Demo, r: Rider) => `${location.origin}/#/join/${d.scenario}/${r.reference}/${r.code}`;

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { compilePreferences, parseChart, type MatchInput, type PreferenceForm, type SwapRequest } from '@berthswap/domain';
 import { CASES, DEFAULT_PARAMS, caseMatchInput, generateWorld, worldMatchInput } from '../../simulator/src/index.ts';
-import { auditOutcome, choicesFor, forcedChoice, matchBest, nearMiss, riderView } from '../src/index.ts';
+import { auditOutcome, buildGraph, choicesFor, findLoops, forcedChoice, matchBest, nearMiss, proposeLoop, riderView } from '../src/index.ts';
 
 const ofCase = (id: string) => caseMatchInput(CASES.find((c) => c.id === id)!)!;
 const w = generateWorld({ ...DEFAULT_PARAMS, seed: 'x', riders: 72, journeys: 'FULL', optIn: 1 }); if (!w.ok) throw new Error();
@@ -63,6 +63,19 @@ describe('G1: a near miss, explained privately', () => {
 
 describe('G8: explaining the optimizer to staff', () => {
   test('forcing D03’s easy pair shows it would help two fewer people', () => expect(forcedChoice(ofCase('D03'), ['alloc-1', 'alloc-2'])).toMatchObject({ possible: true, best: { improved: 4 }, forced: { improved: 2 }, fewerPeople: 2, proven: true, competesFor: ['alloc-1'] }));
+  test('agrees with trying every set of swaps, on many small coaches', () => {
+    let compared = 0;
+    for (let i = 0; i < 60; i++) {
+      const g = generateWorld({ ...DEFAULT_PARAMS, seed: `force-${i}`, riders: 9, journeys: 'FULL', optIn: 1 }); if (!g.ok) throw new Error();
+      const input = worldMatchInput(g.value), graph = buildGraph(input); if (!graph.ok) throw new Error();
+      for (const maxLength of [2, 4]) {
+        const loops = findLoops(graph.value, { maxLength }).loops.map((ids) => { const x = proposeLoop(graph.value, ids); if (!x.ok) throw new Error(); return x.value; }), helped = (s: (typeof loops)[number]) => s.moves.filter((m) => m.gain > 0).length;
+        const most = (from: number, used: ReadonlySet<string>): number => { let best = 0; for (let k = from; k < loops.length; k++) if (loops[k]!.participants.every((p) => !used.has(p))) best = Math.max(best, helped(loops[k]!) + most(k + 1, new Set([...used, ...loops[k]!.participants]))); return best; };
+        for (const s of loops.slice(0, 4)) { const f = forcedChoice(input, s.participants, { maxLength }); expect(f).toMatchObject({ possible: true, best: { improved: most(0, new Set()) }, forced: { improved: helped(s) + most(0, new Set(s.participants)) } }); compared++; }
+      }
+    }
+    expect(compared).toBeGreaterThan(100);
+  });
   test('an impossible loop is not explained away', () => expect(forcedChoice(ofCase('D03'), ['alloc-1', 'alloc-5'])).toEqual({ possible: false }));
 });
 

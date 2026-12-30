@@ -5,10 +5,12 @@ import { Refusal } from './errors.ts';
 import { matchInput } from './matching.ts';
 import { loadPlan, membersOf, whyNot, type PlanRow } from './plans.ts';
 
-export type ItemKind = 'REVIEW' | 'ENDING' | 'NO_REPORT' | 'TROUBLE' | 'TRAIN_CHANGED' | 'REPORT' | 'APPEAL';
+export type ItemKind = 'REVIEW' | 'ENDING' | 'NO_REPORT' | 'TROUBLE' | 'TRAIN_CHANGED' | 'BROKEN' | 'REPORT' | 'APPEAL';
 interface Item { readonly ref: string; readonly kind: ItemKind; readonly state: string; readonly minutes: number; readonly minutesLeft: number | null; readonly owner: string | null; readonly notes: number; readonly missing?: number; readonly number?: string; readonly about?: string }
 const ENDING_MINUTES = 5;
 const OPEN = ['PROPOSED', 'PARTIALLY_ACCEPTED', 'STAFF_REVIEW_PENDING', 'READY_CHECK'];
+/** Ended before anything changed. With automatic matching off, a reviewer decides whether to look for a replacement. */
+const ENDED_EARLY = ['DECLINED', 'WITHDRAWN', 'EXPIRED', 'STALE', 'REJECTED'];
 export const caseNumber = (id: string) => `DC-${id.slice(0, 8).toUpperCase()}`;
 
 /** Everything this role should look at now, the most urgent first. */
@@ -23,11 +25,11 @@ export async function deskOf(tx: Tx, w: World, run: Run, s: Session) {
       (select a.detail->>'reason' from audit a where a.plan_id=p.id and a.plan_version=p.version and a.action='GO_STALE' limit 1) as why,
       (select count(*)::int from plan_members m where m.plan_id=p.id and m.version=p.version and m.report is null) as missing,
       exists (select 1 from cases c where c.plan_id=p.id and c.kind='HANDOVER' and c.state<>'RESOLVED') as trouble
-      from plans p where p.run_id=$1 and not p.superseded and p.state = any($2)`, [run.id, [...OPEN, 'HANDOVER_PENDING', 'DISPUTED', 'STALE']]);
+      from plans p where p.run_id=$1 and not p.superseded and p.state = any($2)`, [run.id, [...OPEN, 'HANDOVER_PENDING', 'DISPUTED', ...ENDED_EARLY]]);
     for (const p of rows as (PlanRow & { moved_at: Date; why: string | null; missing: number; trouble: boolean })[]) {
       const end = p.state === 'READY_CHECK' ? p.ready_by : p.state === 'HANDOVER_PENDING' ? p.handover_by : OPEN.includes(p.state) ? p.expires_at : null, left = until(end);
       const kind: ItemKind | null = p.state === 'STAFF_REVIEW_PENDING' ? 'REVIEW' : p.state === 'DISPUTED' ? (p.trouble ? 'TROUBLE' : null) : p.state === 'HANDOVER_PENDING' ? (p.missing ? 'NO_REPORT' : null)
-        : p.state === 'STALE' ? (p.why === 'train changed' && !kept.get(p.id)?.done ? 'TRAIN_CHANGED' : null) : left !== null && left < ENDING_MINUTES ? 'ENDING' : null;
+        : ENDED_EARLY.includes(p.state) ? (kept.get(p.id)?.done ? null : p.why === 'train changed' ? 'TRAIN_CHANGED' : !run.policy.auto ? 'BROKEN' : null) : left !== null && left < ENDING_MINUTES ? 'ENDING' : null;
       if (kind) items.push({ ref: p.id, kind, state: p.state, minutes: since(p.moved_at), minutesLeft: left, ...extra(p.id), ...(kind === 'NO_REPORT' && { missing: p.missing }) });
     }
   }
@@ -48,7 +50,7 @@ export async function handle(tx: Tx, w: World, run: Run, s: Session, ref: string
   const { rows: [old] } = await tx.query('select owner from desk where run_id=$1 and ref=$2', [run.id, ref]);
   if (old?.owner && old.owner !== s.actor) throw new Refusal('STALE_SNAPSHOT');
   // Only a finished matter can be put away. Anything still open stays in the queue until it is really settled.
-  if (action === 'DONE' && !(await tx.query("select 1 from plans where run_id=$1 and id=$2 and not superseded and state='STALE'", [run.id, ref])).rowCount) throw new Refusal('NOT_AVAILABLE');
+  if (action === 'DONE' && !(await tx.query("select 1 from plans where run_id=$1 and id=$2 and not superseded and state = any($3)", [run.id, ref, ENDED_EARLY])).rowCount) throw new Refusal('NOT_AVAILABLE');
   await tx.query('insert into desk values ($1,$2,$3,$4) on conflict (run_id, ref) do update set owner=excluded.owner, done=desk.done or excluded.done', [run.id, ref, action === 'TAKE' ? s.actor : null, action === 'DONE']);
   await audit(tx, w, run.id, s.actor, `DESK_${action}`, { ref });
 }

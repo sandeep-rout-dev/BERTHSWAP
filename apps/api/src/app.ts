@@ -10,6 +10,7 @@ import { createDemo, looksSynthetic, readCode, sendCode, verifyCode } from './de
 import { Refusal, refuse, type Reply } from './errors.ts';
 import { compileWish, createPlan, isEligible, matchInput, matchRound, seatedChart, type Wish } from './matching.ts';
 import { PRESETS, join, partiesOf, readRoom, reportMessage, say, startPoll, vote } from './rooms.ts';
+import { explain, optimize, repair, send, sendRepair, view } from './optimize.ts';
 import { stageOf, startTrain, travelView } from './travel.ts';
 import { SITE_HEADERS, type Site } from './site.ts';
 import { addNote, caseNumber, coachView, comparePlan, deskOf, dryRun, exportCase, handle, history, results } from './staff.ts';
@@ -450,6 +451,13 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
   change('POST', '/staff/plans/:id/dry', obj({ participants: { type: 'array', items: JOURNEY, minItems: 2, maxItems: 4, uniqueItems: true } }), ['reviewer'], async (tx, run, _s, req) => ({ status: 200, body: await dryRun(tx, w, run, params(req)['id']!, bodyOf<{ participants: string[] }>(req).participants) }));
   route('GET', '/staff/coach', null, async (req) => { const s = await as(req, 'reviewer', 'operator'); return read(s, (tx, run) => coachView(tx, run)); });
   route('GET', '/staff/results', null, async (req) => { const s = await as(req, 'operator'); limit(`results:${s.runId}`, 30, 1); return read(s, (tx, run) => results(tx, w, run)); });
+  const NOTHING = { type: 'object', additionalProperties: false };
+  change('POST', '/staff/optimize', NOTHING, ['operator'], async (tx, run, s) => ({ status: 201, body: await optimize(tx, w, run, s) }), (s) => limit(`results:${s.runId}`, 30, 1));
+  route('GET', '/staff/optimize/:id', null, async (req) => { const s = await as(req, 'operator'); return read(s, (tx, run) => view(tx, w, run, params(req)['id']!)); });
+  change('POST', '/staff/optimize/:id/send', NOTHING, ['operator'], async (tx, run, s, req) => ({ status: 200, body: await send(tx, w, run, s, params(req)['id']!) }));
+  change('POST', '/staff/optimize/:id/explain', obj({ list: oneOf('SWAPS', 'OTHERS'), index: int(0, 1000) }), ['operator'], async (tx, run, _s, req) => ({ status: 200, body: await explain(tx, run, params(req)['id']!, bodyOf(req)) }), (s) => limit(`explain:${s.runId}`, 60, 1));
+  change('POST', '/staff/plans/:id/repair', NOTHING, ['reviewer'], async (tx, run, _s, req) => ({ status: 200, body: await repair(tx, w, run, params(req)['id']!) }), (s) => limit(`results:${s.runId}`, 30, 1));
+  change('POST', '/staff/plans/:id/repair/send', obj({ mark: DIGEST }), ['reviewer'], async (tx, run, s, req) => ({ status: 200, body: await sendRepair(tx, w, run, s, params(req)['id']!, bodyOf<{ mark: string }>(req).mark) }));
   change('POST', '/staff/cases/:id/export', obj({ reason: text(200, 3) }), ['moderator'], async (tx, run, s, req) => ({ status: 200, body: await exportCase(tx, w, run, s, params(req)['id']!, bodyOf<{ reason: string }>(req).reason) }));
   route('GET', '/audit', null, async (req) => { const s = await as(req, 'auditor'); return read(s, async (tx, run) => ({ entries: (await tx.query('select seq, at, actor, action, plan_id, plan_version, detail from audit where run_id=$1 order by seq limit 1000', [run.id])).rows })); });
 

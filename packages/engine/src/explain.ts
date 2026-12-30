@@ -1,5 +1,5 @@
 import { bayPosition, compilePreferences, describeBerth, findLayout, type BerthKind, type Bundle, type MatchInput, type PreferenceForm, type ResourceId, type Swap } from '@berthswap/domain';
-import { matchBest } from './best.ts';
+import { matchBest, type BestOptions } from './best.ts';
 import { buildGraph, proposeLoop } from './graph.ts';
 import { loopsThrough } from './groups.ts';
 
@@ -102,11 +102,11 @@ export type ForcedChoice = { readonly possible: false } | {
   readonly competesFor: readonly string[]; readonly proven: boolean;
 }
 /** Staff only: what choosing this swap would cost everyone else. Names bookings, so it must never reach a passenger. */
-export function forcedChoice(input: MatchInput, ids: readonly string[]): ForcedChoice {
+export function forcedChoice(input: MatchInput, ids: readonly string[], options: Partial<BestOptions> = {}): ForcedChoice {
   const g = buildGraph(input);
   const swap = g.ok ? proposeLoop(g.value, ids) : null;
-  const best = matchBest(input);
-  const rest = matchBest({ ...input, requests: input.requests.filter((r) => !ids.includes(r.allocationId)) });
+  const best = matchBest(input, options);
+  const rest = matchBest({ ...input, requests: input.requests.filter((r) => !ids.includes(r.allocationId)) }, options);
   if (!swap?.ok || !best.ok || !rest.ok) return { possible: false };
   const forced = { improved: rest.value.score.improved + swap.value.moves.filter((m) => m.gain > 0).length, totalGain: rest.value.score.totalGain + swap.value.moves.reduce((t, m) => t + m.gain, 0) };
   const { improved, totalGain } = best.value.score;
