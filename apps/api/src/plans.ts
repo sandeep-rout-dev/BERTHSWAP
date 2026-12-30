@@ -125,29 +125,38 @@ export async function setReady(tx: Tx, w: World, s: Session, run: Run, id: strin
 }
 
 /**
+ * Why this plan could not be carried out as things stand now, or null when it could. Used for the reviewer's check, the approval and the commit alike.
+ * Without `consent` it leaves aside who has agreed so far.
+ */
+export async function whyNot(tx: Tx, w: World, run: Run, plan: PlanRow, members: readonly MemberRow[], { consent = true }: { consent?: boolean } = {}): Promise<string | null> {
+  const ids = members.map((m) => m.allocation_id);
+  if (plan.run_revision !== run.revision) return 'train changed';
+  if (consent && members.some((m) => m.decision !== 'ACCEPTED' || !m.ready_at)) throw new Error('A commit was tried without everyone’s agreement.');
+  const { rows: rights } = await tx.query('select allocation_id from memberships where run_id=$1 and allocation_id = any($2) and revoked_at is null order by allocation_id for update', [run.id, ids]);
+  if (rights.length !== ids.length) return 'membership';
+  for (const m of members) if (m.request_id) {
+    const { rows: [r] } = await tx.query('select state, revision from requests where id=$1', [m.request_id]);
+    if (r?.state !== 'ACTIVE' || r.revision !== m.request_revision) return 'request';
+  }
+  const { rows: seats } = await tx.query('select allocation_id, resource from assignments where run_id=$1 and allocation_id = any($2) order by resource for update', [run.id, ids]);
+  if (plan.body.swaps.flatMap((x) => x.moves).some((m) => seats.find((x) => x.allocation_id === m.allocationId)?.resource !== m.from)) return 'seating';
+  const blocks = (await tx.query('select blocker, blocked from blocks where run_id=$1', [run.id])).rows.map((b) => [b.blocker, b.blocked] as const);
+  const chart = { ...(await seatedChart(tx, run)), sourceRevision: plan.body.swaps[0]!.chartRevision };
+  const wrong = check({ chart, requests: plan.body.requests, blocks, now: w.now().getTime(), parties: plan.body.parties }, plan.body.swaps, plan.body.bundle ? [plan.body.bundle] : []);
+  return wrong.length ? `checker: ${wrong.join()}` : null;
+}
+
+/**
  * The only place that changes who sits where. Everything is read again under the lock, a separate checker replays the train,
  * and the database refuses a double booking even if both were wrong. Any failure leaves nothing behind.
  */
 async function commit(tx: Tx, w: World, run: Run, plan: PlanRow, members: readonly MemberRow[]): Promise<Reply> {
   const fault = (at: World['fault']) => { if (w.fault === at) { w.fault = null; throw new Error(`Fault injected: ${at}`); } };
   const stale = async (why: string): Promise<Reply> => { await endPlan(tx, w, run, plan, 'GO_STALE', 'server', why); return refuse('STALE_SNAPSHOT'); };
-  const ids = members.map((m) => m.allocation_id);
-  if (plan.run_revision !== run.revision) return stale('train changed');
-  if (members.some((m) => m.decision !== 'ACCEPTED' || !m.ready_at)) throw new Error('A commit was tried without everyone’s agreement.');
+  const ids = members.map((m) => m.allocation_id), moves = plan.body.swaps.flatMap((x) => x.moves);
   if (plan.review && !(await tx.query("select 1 from audit where plan_id=$1 and plan_version=$2 and action='REVIEW_APPROVE'", [plan.id, plan.version])).rowCount) throw new Error('A commit was tried without its review.');
-  const { rows: rights } = await tx.query('select allocation_id from memberships where run_id=$1 and allocation_id = any($2) and revoked_at is null order by allocation_id for update', [run.id, ids]);
-  if (rights.length !== ids.length) return stale('membership');
-  for (const m of members) if (m.request_id) {
-    const { rows: [r] } = await tx.query('select state, revision from requests where id=$1', [m.request_id]);
-    if (r?.state !== 'ACTIVE' || r.revision !== m.request_revision) return stale('request');
-  }
-  const { rows: seats } = await tx.query('select allocation_id, resource from assignments where run_id=$1 and allocation_id = any($2) order by resource for update', [run.id, ids]);
-  const moves = plan.body.swaps.flatMap((x) => x.moves);
-  if (moves.some((m) => seats.find((x) => x.allocation_id === m.allocationId)?.resource !== m.from)) return stale('seating');
-  const blocks = (await tx.query('select blocker, blocked from blocks where run_id=$1', [run.id])).rows.map((b) => [b.blocker, b.blocked] as const);
-  const chart = { ...(await seatedChart(tx, run)), sourceRevision: plan.body.swaps[0]!.chartRevision };
-  const wrong = check({ chart, requests: plan.body.requests, blocks, now: w.now().getTime(), parties: plan.body.parties }, plan.body.swaps, plan.body.bundle ? [plan.body.bundle] : []);
-  if (wrong.length) return stale(`checker: ${wrong.join()}`);
+  const why = await whyNot(tx, w, run, plan, members);
+  if (why) return stale(why);
 
   fault('BEFORE_WRITE');
   await tx.query('update assignments a set resource=v.berth, plan_id=$4 from unnest($2::text[], $3::text[]) v(id, berth) where a.run_id=$1 and a.allocation_id=v.id', [run.id, moves.map((m) => m.allocationId), moves.map((m) => m.to), plan.id]);
@@ -198,9 +207,12 @@ export async function review(tx: Tx, w: World, s: Session, run: Run, id: string,
   if (loaded.version !== b.version || loaded.digest !== b.planDigest) throw new Refusal('PLAN_CHANGED');
   let p = await expireIfDue(tx, w, run, loaded);
   if (p.state === 'EXPIRED') return refuse('EXPIRED');
+  if (b.decision === 'SUGGEST' && run.mode !== 'OPEN') throw new Refusal('RUN_FROZEN');
   if (b.decision === 'SUGGEST') return suggest(tx, w, s, run, p, b.participants ?? [], b.reason);
   if (p.state !== 'STAFF_REVIEW_PENDING') throw new Refusal('NOT_AVAILABLE');
   if (b.decision === 'REJECT') { p = await endPlan(tx, w, run, p, 'REVIEW_REJECT', s.actor, b.reason); return answer(tx, run, p, 'rejected'); }
+  // A reviewer cannot wave through something the rules refuse.
+  if (await whyNot(tx, w, run, p, await membersOf(tx, p), { consent: false })) throw new Refusal('STALE_SNAPSHOT');
   p = await move(tx, w, p, 'REVIEW_APPROVE', s.actor, { reason: b.reason });
   p = await openReadiness(tx, w, run, p);
   await announce(tx, w, p, await membersOf(tx, p));

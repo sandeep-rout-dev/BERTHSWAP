@@ -10,6 +10,7 @@ import { createDemo, looksSynthetic, readCode, sendCode, verifyCode } from './de
 import { Refusal, refuse, type Reply } from './errors.ts';
 import { compileWish, createPlan, isEligible, matchInput, matchRound, seatedChart, type Wish } from './matching.ts';
 import { SITE_HEADERS, type Site } from './site.ts';
+import { addNote, caseNumber, coachView, comparePlan, deskOf, dryRun, exportCase, handle, history, results } from './staff.ts';
 import { decide, endPlan, endPlansOf, loadPlan, membersOf, planView, report, review, setReady, sweepRun } from './plans.ts';
 
 const text = (maxLength: number, minLength = 1) => ({ type: 'string', minLength, maxLength });
@@ -320,10 +321,25 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
     if (b.planId && !(await membersOf(tx, await loadPlan(tx, run.id, b.planId))).some((m) => m.holder === s.holder)) throw new Refusal('NOT_AVAILABLE');
     await tx.query('insert into cases (id, run_id, holder, kind, text, plan_id, at) values ($1,$2,$3,$4,$5,$6,$7)', [id, run.id, s.holder ?? s.actor, b.kind, b.text, b.planId ?? null, w.now()]);
     await emit(tx, w, run.id, ['staff'], 'CASE', id);
-    return { status: 201, body: { caseId: id, state: 'RECEIVED', simulated: true, note: 'Received by demo support only. This does not reach the railway or emergency services.' } };
+    return { status: 201, body: { caseId: id, number: caseNumber(id), state: 'RECEIVED', simulated: true, note: 'Received by demo support only. This does not reach the railway or emergency services.' } };
   }, (s) => limit(`report:${s.runId}:${s.actor}`, 10, 60));
-  route('GET', '/cases', null, async (req) => { const s = await as(req, 'passenger', 'moderator'); return read(s, async (tx, run) => ({ cases: (await tx.query('select id, kind, text, state, note, at, holder from cases where run_id=$1 and ($2 or holder=$3) order by at desc', [run.id, s.role === 'moderator', s.holder ?? s.actor])).rows.map(({ holder, ...c }) => (s.role === 'moderator' ? { ...c, from: holder } : c)) })); });
-  change('POST', '/cases/:id/resolve', obj({ note: text(500) }), ['moderator'], async (tx, run, s, req) => { const id = params(req)['id']!; const r = isUuid(id) ? await tx.query("update cases set state='RESOLVED', note=$3 where id=$1 and run_id=$2", [id, run.id, bodyOf<{ note: string }>(req).note]) : { rowCount: 0 }; if (!r.rowCount) throw new Refusal('NOT_AVAILABLE'); await audit(tx, w, run.id, s.actor, 'RESOLVE_CASE', { case: id }); return { status: 200, body: { id, state: 'RESOLVED' } }; });
+  /** A moderator sees what was reported and how the change stands, never who it is about. */
+  route('GET', '/cases', null, async (req) => { const s = await as(req, 'passenger', 'moderator'), staff = s.role === 'moderator'; return read(s, async (tx, run) => {
+    const { rows } = await tx.query('select * from cases where run_id=$1 and ($2 or holder=$3) order by at desc, id', [run.id, staff, s.holder ?? s.actor]), cases = [];
+    for (const c of rows) {
+      const plan = staff && c.plan_id ? await loadPlan(tx, run.id, c.plan_id) : null;
+      cases.push({ id: c.id, number: caseNumber(c.id), kind: c.kind, text: c.text, state: c.state, note: c.note, at: c.at, appeal: c.appeal, canAppeal: !staff && c.state === 'RESOLVED' && c.appeal === null, ...(plan && { plan: { state: plan.state, reports: (await membersOf(tx, plan)).map((m) => m.report ?? 'UNKNOWN').sort() } }) });
+    }
+    return { cases };
+  }); });
+  change('POST', '/cases/:id/resolve', obj({ note: text(500) }), ['moderator'], async (tx, run, s, req) => { const id = params(req)['id']!; const r = isUuid(id) ? await tx.query("update cases set state='RESOLVED', note=$3 where id=$1 and run_id=$2 and state<>'RESOLVED'", [id, run.id, bodyOf<{ note: string }>(req).note]) : { rowCount: 0 }; if (!r.rowCount) throw new Refusal('NOT_AVAILABLE'); await audit(tx, w, run.id, s.actor, 'RESOLVE_CASE', { case: id }); return { status: 200, body: { id, state: 'RESOLVED' } }; });
+  change('POST', '/cases/:id/appeal', obj({ text: text(500) }), ['passenger'], async (tx, run, s, req) => {
+    const id = params(req)['id']!, r = isUuid(id) ? await tx.query("update cases set state='APPEALED', appeal=$4 where id=$1 and run_id=$2 and holder=$3 and state='RESOLVED' and appeal is null", [id, run.id, s.holder ?? s.actor, bodyOf<{ text: string }>(req).text]) : { rowCount: 0 };
+    if (!r.rowCount) throw new Refusal('NOT_AVAILABLE');
+    await audit(tx, w, run.id, s.actor, 'APPEAL', { case: id });
+    await emit(tx, w, run.id, ['staff'], 'CASE', id);
+    return { status: 200, body: { id, state: 'APPEALED' } };
+  });
   change('POST', '/sharing', obj({ journeyId: JOURNEY }), ['passenger'], async (tx, run, s, req) => {
     const { journeyId } = bodyOf<{ journeyId: string }>(req), id = randomUUID(), token = secret();
     await mustBeMember(tx, s, journeyId);
@@ -395,9 +411,18 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
   change('POST', '/staff/plans/:id/view', obj({ reason: text(200, 3) }), ['reviewer'], async (tx, run, s, req) => {
     const p = await loadPlan(tx, run.id, params(req)['id']!), members = await membersOf(tx, p);
     await audit(tx, w, run.id, s.actor, 'OPENED_FULL_PLAN', { reason: bodyOf<{ reason: string }>(req).reason }, p);
+    const compared = await comparePlan(tx, w, run, p);
     const moves = p.body.swaps.flatMap((x) => x.moves);
-    return { status: 200, body: { simulated: true, id: p.id, version: p.version, digest: p.digest, state: p.state, engine: p.body.engine, members: members.map((m) => { const x = moves.find((y) => y.allocationId === m.allocation_id)!; return { journeyId: m.allocation_id, from: x.from.split('/').slice(1).join('-'), to: x.to.split('/').slice(1).join('-'), board: x.board, alight: x.alight, decision: m.decision, ready: m.ready_at !== null, report: m.report ?? 'UNKNOWN' }; }) } };
+    return { status: 200, body: { simulated: true, id: p.id, version: p.version, digest: p.digest, state: p.state, engine: p.body.engine, ...compared, labels: undefined, members: members.map((m) => { const x = moves.find((y) => y.allocationId === m.allocation_id)!; return { journeyId: m.allocation_id, label: compared.labels[m.allocation_id], from: x.from.split('/').slice(1).join('-'), to: x.to.split('/').slice(1).join('-'), board: x.board, alight: x.alight, decision: m.decision, ready: m.ready_at !== null, report: m.report ?? 'UNKNOWN' }; }) } };
   });
+  route('GET', '/staff/desk', null, async (req) => { const s = await as(req, 'reviewer', 'moderator', 'operator', 'auditor'); return read(s, (tx, run) => deskOf(tx, w, run, s)); });
+  change('POST', '/staff/desk/:id', obj({ action: oneOf('TAKE', 'RELEASE', 'DONE') }), ['reviewer', 'moderator'], async (tx, run, s, req) => { const { action } = bodyOf<{ action: 'TAKE' }>(req); await handle(tx, w, run, s, params(req)['id']!, action); return { status: 200, body: { done: action } }; });
+  change('POST', '/staff/desk/:id/notes', obj({ text: text(300) }), ['reviewer', 'moderator'], async (tx, run, s, req) => { await addNote(tx, w, run, s, params(req)['id']!, bodyOf<{ text: string }>(req).text); return { status: 201, body: { saved: true } }; });
+  route('GET', '/staff/desk/:id/history', null, async (req) => { const s = await as(req, 'reviewer', 'moderator'); return read(s, (tx, run) => history(tx, run, s, params(req)['id']!)); });
+  change('POST', '/staff/plans/:id/dry', obj({ participants: { type: 'array', items: JOURNEY, minItems: 2, maxItems: 4, uniqueItems: true } }), ['reviewer'], async (tx, run, _s, req) => ({ status: 200, body: await dryRun(tx, w, run, params(req)['id']!, bodyOf<{ participants: string[] }>(req).participants) }));
+  route('GET', '/staff/coach', null, async (req) => { const s = await as(req, 'reviewer', 'operator'); return read(s, (tx, run) => coachView(tx, run)); });
+  route('GET', '/staff/results', null, async (req) => { const s = await as(req, 'operator'); limit(`results:${s.runId}`, 30, 1); return read(s, (tx, run) => results(tx, w, run)); });
+  change('POST', '/staff/cases/:id/export', obj({ reason: text(200, 3) }), ['moderator'], async (tx, run, s, req) => ({ status: 200, body: await exportCase(tx, w, run, s, params(req)['id']!, bodyOf<{ reason: string }>(req).reason) }));
   route('GET', '/audit', null, async (req) => { const s = await as(req, 'auditor'); return read(s, async (tx, run) => ({ entries: (await tx.query('select seq, at, actor, action, plan_id, plan_version, detail from audit where run_id=$1 order by seq limit 1000', [run.id])).rows })); });
 
   // --- Housekeeping ---
