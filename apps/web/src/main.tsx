@@ -6,7 +6,8 @@ import type { BerthInfo } from './Coach.tsx';
 import { Find, freshMemory, type Memory } from './Find.tsx';
 import { Journey, Print } from './Journey.tsx';
 import { applyLook, loadLook, type Look } from './look.ts';
-import { Help, Inbox, isQuiet, minuteNow } from './Other.tsx';
+import { Help, Inbox } from './Other.tsx';
+import { isQuiet, minuteNow } from './quiet.ts';
 import { Requests } from './Requests.tsx';
 import { Explore, Join, Welcome } from './Start.tsx';
 import { sayIn, type Key } from './text.ts';
@@ -41,7 +42,8 @@ function Site() {
       const busy = v.online && v.plans.some((p) => LIVE_STATES.includes(p.state));
       timer = window.setTimeout(round, document.hidden ? 15_000 : busy ? 2500 : v.nextTryMs);
     };
-    void show().then(round);
+    // On a shared device the time is checked before anything is shown.
+    void (shared.due() ? signOut() : show()).then(round);
     const now = () => { clearTimeout(timer); void round(); }, seen = () => { if (!document.hidden) now(); }, told = () => { forget(); void show(); };
     addEventListener('online', now); addEventListener('offline', now); addEventListener('hashchange', now); document.addEventListener('visibilitychange', seen); others.addEventListener('message', told);
     for (const e of ['pointerdown', 'keydown'] as const) addEventListener(e, shared.touch);

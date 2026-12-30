@@ -52,7 +52,7 @@ test('D01 and D16: two browsers complete a swap, one by mouse in English, one by
   await go(asha, en('journey'));
   const [ticketAfter, agreedAfter] = await seats();
   expect(ticketAfter).toBe(ticket);
-  expect(agreedAfter).toContain(en('berthN', { n: 2 }));
+  expect(agreedAfter).toContain(en('berthN', { n: 2 })); expect(agreedAfter).toContain(en('agreedOther')); expect(before).toContain(en('agreedSame'));
   await go(asha, en('requests'));
   await button(asha, en('moved')).click();
   await asha.getByText(en('reportMOVED')).waitFor();

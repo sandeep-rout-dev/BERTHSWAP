@@ -84,8 +84,7 @@ describe('The board', () => {
     const holder = (id: string) => h.db.query('select holder from memberships where run_id=$1 and allocation_id=$2', [d.runId, id]).then((r) => r.rows[0].holder);
     await h.db.query('insert into blocks values ($1,$2,$3)', [d.runId, await holder(riders[3]!.allocationId), await holder(riders[0]!.allocationId)]);
     const same = (await search(riders[0]!)).body.total;
-    expect(before - same).toBeGreaterThan(0);
-    expect(before - same).toBeLessThanOrEqual(3);
+    expect(before - same).toBe(3);
   });
 });
 
@@ -99,6 +98,13 @@ describe('Choosing one of the possible swaps', () => {
     expect(x.status).toBe(201);
     expect((await planOf(dev)).id).toBe(x.body.planId);
     expect((await asha.send('POST', '/matches/ask', { journeyId: asha.allocationId, berth: choice.to.berth })).status).toBe(404);
+  });
+  test('never offers a bigger circle than this demo allows', async () => {
+    for (const [maxLoop, status] of [[2, 404], [3, 201]] as const) {
+      const d = await h.demo({ case: 'D02', policy: { auto: false, maxLoop } }), [a, b, c] = await d.all('a', 'b', 'c') as [Rider, Rider, Rider];
+      await wants(a, 2); await wants(b, 3); await wants(c, 1);
+      expect((await a.send('POST', '/matches/ask', { journeyId: a.allocationId, berth: 2 })).status).toBe(status);
+    }
   });
   test('refuses a berth that no valid swap reaches, a paused train and another rider’s journey', async () => {
     const d = await h.demo({ case: 'D01', policy: { auto: false } });

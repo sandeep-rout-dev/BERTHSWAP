@@ -37,7 +37,8 @@ describe('Everyday use', () => {
   test('looking up a train asks which stop is meant when a station comes twice', async () => {
     const p = await w.open({ path: '/#/explore' }); await p.getByLabel(en('station')).selectOption('B'); await button(p, en('search')).click(); await p.getByText('2 choices fit').waitFor().catch(async () => { await p.getByLabel(en('boardDate')).selectOption('2027-01-11'); await button(p, en('search')).click(); await p.getByText('2 choices fit').waitFor(); });
     expect(await p.getByRole('grid').count()).toBe(0); await p.locator('.pick').nth(1).click(); await p.getByLabel(en('berthCheck')).fill('72'); await p.getByText('Berth 72 is Side upper, in bay 9.').waitFor();
-    await p.locator('button[data-n="1"]').focus(); for (const k of ['ArrowRight', 'ArrowDown', 'End']) await p.keyboard.press(k); expect(await p.evaluate(() => document.activeElement?.getAttribute('data-n'))).toBe('72');
+    await p.locator('button[data-n="1"]').focus(); for (const [k, n] of [['ArrowRight', '2'], ['ArrowDown', '10'], ['ArrowUp', '2'], ['ArrowLeft', '1'], ['ArrowLeft', '1'], ['End', '72'], ['Home', '1']] as const) { await p.keyboard.press(k); expect(await p.evaluate(() => document.activeElement?.getAttribute('data-n')), k).toBe(n); }
+    expect(await p.locator('[role=grid] [tabindex="0"]').count()).toBe(1);
   });
   test('it can be installed, but nothing asks for that', async () => {
     const p = await w.open(); await p.evaluate(() => navigator.serviceWorker.ready); const s = await p.context().newCDPSession(p); const { installabilityErrors } = await s.send('Page.getInstallabilityErrors'); expect(installabilityErrors.filter((e) => e.errorId !== 'in-incognito')).toEqual([]);

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { WORDS } from '@berthswap/client';
 import { BOARDINGS, STATIONS, findBoardings } from '../src/catalogue.ts';
+import { isQuiet } from '../src/quiet.ts';
 import { TEXT, describeWish, sayIn, type Key, type Wish } from '../src/text.ts';
 
 const all = Object.entries(TEXT) as [Key, readonly [string, string]][];
@@ -30,6 +31,8 @@ describe('Reading a wish back', () => {
   test('counts one and many properly', () => { expect(en('baysAway', { n: 1 })).toBe('1 bay away'); expect(en('baysAway', { n: 2 })).toBe('2 bays away'); expect(en('rowPeopleValue', { n: 1 })).toBe('You and 1 other'); for (const [k] of all) for (const n of [1, 3]) expect(en(k, { n })).not.toContain('(s)'); });
   test('has as many lines in Hindi', () => { const w: Wish = { berths: [3, 4], forParty: true }; expect(describeWish(w, sayIn('hi'))).toHaveLength(describeWish(w, en).length); });
 });
+
+test('quiet hours can pass midnight', () => { const night = { from: 1320, to: 420 }, day = { from: 540, to: 600 }; expect([1319, 1320, 0, 419, 420].map((n) => isQuiet(night, n))).toEqual([false, true, true, true, false]); expect([539, 540, 599, 600].map((n) => isQuiet(day, n))).toEqual([false, true, true, false]); expect(isQuiet({ from: 5, to: 5 }, 5) || isQuiet(null, 5)).toBe(false); });
 
 describe('Looking for a train by hand', () => {
   test('the date is the day you get on, not the day the train started', () => {

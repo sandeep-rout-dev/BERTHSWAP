@@ -22,6 +22,7 @@ async function offer() {
 describe('One phone, two people', () => {
   test('after signing out, nothing of the first rider is left, even with the Back button', async () => {
     const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') });
+    await button(p, en('continue')).waitFor(); expect(p.url()).not.toContain(d.riders[0]!.code);
     await join(p); await ask(p, [en('MIDDLE')]); await go(p, en('journey'));
     expect(await everything(p)).toContain('alloc-1');
     await button(p, en('signOut')).click();
@@ -43,7 +44,9 @@ describe('One phone, two people', () => {
     const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') });
     await join(p, 'en', { shared: true });
     await p.evaluate(() => localStorage.setItem('berthswap-shared', String(Date.now() - 5 * 60_000 - 1)));
-    await p.reload(); await p.getByText(en('signedOut')).waitFor(); expect(await everything(p)).not.toContain('alloc-1');
+    // Notes whether the journey appears even for a moment.
+    await p.addInitScript(() => { new MutationObserver(() => { if (document.querySelector('[data-testid=ticket]')) document.documentElement.dataset['seen'] = '1'; }).observe(document, { childList: true, subtree: true }); });
+    await p.reload(); await p.getByText(en('signedOut')).waitFor(); expect(await p.evaluate(() => document.documentElement.dataset['seen'])).toBeUndefined(); expect(await everything(p)).not.toContain('alloc-1');
   });
   test('the printout says when it is out of date and holds nothing that signs in', async () => {
     const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') });
@@ -75,6 +78,10 @@ describe('Without a connection', () => {
     await go(p, en('help')); await p.getByLabel(en('reportText')).fill('I feel pressed'); await button(p, en('sendReport')).click(); await p.getByText(en('SAVED')).waitFor();
     await p.context().setOffline(false); await p.getByText(en('RECEIVED')).waitFor(); expect(await p.getByText(en('SAVED')).count()).toBe(0);
     expect(await everything(p)).not.toContain('/v1');
+  });
+  test('a server that never answers counts as no connection, and nothing hangs', async () => {
+    const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') }); await join(p); await p.route('**/v1/**', () => {}); await go(p, en('help'));
+    await p.getByText(/No connection/).waitFor({ timeout: 25_000 }); await go(p, en('journey')); await p.getByTestId('ticket').waitFor(); await p.unrouteAll({ behavior: 'ignoreErrors' });
   });
   test('the wording of an open question keeps its language', async () => {
     const { asha } = await offer(); await button(asha, en('accept')).click();

@@ -2,10 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { device } from './connection.ts';
 import { Choice, Confirm, Empty, Title, moment, useApp } from './ui.tsx';
 import type { Key } from './text.ts';
+import { isQuiet, minuteNow } from './quiet.ts';
 
 const hhmm = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`, minutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
-export const isQuiet = (q: { from: number; to: number } | null, now: number) => q !== null && q.from !== q.to && (q.from < q.to ? now >= q.from && now < q.to : now >= q.from || now < q.to);
-export const minuteNow = () => new Date().getHours() * 60 + new Date().getMinutes();
 
 export function Inbox() {
   const { say, lang, inbox, trip, act, tell } = useApp(), a = trip?.alerts ?? { mode: 'ALL' as const, quiet: null }, [mode, setMode] = useState(a.mode), [quiet, setQuiet] = useState(a.quiet !== null), [from, setFrom] = useState(hhmm(a.quiet?.from ?? 1320)), [to, setTo] = useState(hhmm(a.quiet?.to ?? 420));
