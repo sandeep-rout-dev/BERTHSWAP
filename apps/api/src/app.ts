@@ -9,6 +9,7 @@ import { audit, emit, isUuid, later, loadChart, mustBeMember, once, secret, sha,
 import { createDemo, looksSynthetic, readCode, sendCode, verifyCode } from './demo.ts';
 import { Refusal, refuse, type Reply } from './errors.ts';
 import { compileWish, createPlan, isEligible, matchInput, matchRound, seatedChart, type Wish } from './matching.ts';
+import { SITE_HEADERS, type Site } from './site.ts';
 import { decide, endPlan, endPlansOf, loadPlan, membersOf, planView, report, review, setReady, sweepRun } from './plans.ts';
 
 const text = (maxLength: number, minLength = 1) => ({ type: 'string', minLength, maxLength });
@@ -28,7 +29,7 @@ const WISH = { ...obj({
 
 export interface App extends FastifyInstance { sweep(): Promise<void>; /** Tests only. */ failNextCommit(at: FaultPoint): void }
 
-export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
+export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** The built website, if this server should offer it. */ site?: Site }): App {
   const w: World = { db, now, fault: null };
   const app = Fastify({ logger: false, bodyLimit: 32 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false } } }) as unknown as App;
 
@@ -65,7 +66,8 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     return reply.status(r.status).send(r.body);
   });
   app.setNotFoundHandler((_req, reply) => { const r = refuse('NOT_AVAILABLE'); return reply.status(r.status).send(r.body); });
-  app.addHook('onSend', async (_req, reply) => { reply.headers({ 'x-server-time': now().toISOString(), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }); });
+  app.addHook('onSend', async (_req, reply) => { reply.headers({ 'x-server-time': now().toISOString(), 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(!reply.hasHeader('cache-control') && { 'cache-control': 'no-store' }) }); });
+  for (const [url, file] of site ?? []) app.get(url, (_req, reply) => reply.headers({ ...SITE_HEADERS, 'content-type': file.type, 'cache-control': url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }).send(file.body));
 
   const route = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body: object | null, work: (req: FastifyRequest) => Promise<Reply>) =>
     app.route({ method, url: `/v1${url}`, ...(body && { schema: { body } }), handler: async (req, reply) => { const r = await work(req); return reply.status(r.status).send(r.body); } });

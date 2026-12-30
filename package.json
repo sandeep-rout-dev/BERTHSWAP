@@ -11,6 +11,8 @@
     "apps/*"
   ],
   "scripts": {
+    "start": "npm run build:web && node apps/api/src/server.ts",
+    "build:web": "vite build -c apps/web/vite.config.ts",
     "server": "node apps/api/src/server.ts",
     "walkthrough": "node apps/api/src/walkthrough.ts",
     "walkthrough:offline": "node apps/api/src/offline-walkthrough.ts",
@@ -31,7 +33,7 @@
     "case": "node packages/lab/src/cli.ts case",
     "reset": "node packages/lab/src/cli.ts reset",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web",
     "fixtures:check": "node packages/lab/src/cli.ts check",
     "check": "npm run typecheck && npm test && npm run fixtures:check"
   },

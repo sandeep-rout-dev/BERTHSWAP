@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, inject } from 'vitest';
-import { buildApp, migrate, type App } from '../src/index.ts';
+import { buildApp, loadSite, migrate, type App } from '../src/index.ts';
 
 export interface Rider { name: string; token: string; allocationId: string; get(path: string): Promise<Res>; send(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, headers?: Record<string, string>): Promise<Res> }
 export interface Res { status: number; body: any }
@@ -16,7 +16,7 @@ export function harness() {
     const admin = new pg.Client(url); await admin.connect(); await admin.query(`create database ${name}`); await admin.end();
     h.db = new pg.Pool({ connectionString: url.replace(/\/postgres$/, `/${name}`), max: 16 });
     await migrate(h.db);
-    h.app = buildApp({ db: h.db, now: () => new Date(h.now) });
+    h.app = buildApp({ db: h.db, now: () => new Date(h.now), site: await loadSite() });
     await h.app.ready();
   });
   afterAll(async () => { await h.app.close(); await h.db.end(); const admin = new pg.Client(url); await admin.connect(); await admin.query(`drop database ${name} with (force)`); await admin.end(); });

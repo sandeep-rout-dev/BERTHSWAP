@@ -1,0 +1,97 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import type { Reply } from '@berthswap/client';
+import d01 from '../../../fixtures/D01.json' with { type: 'json' };
+import d02 from '../../../fixtures/D02.json' with { type: 'json' };
+import d15 from '../../../fixtures/D15.json' with { type: 'json' };
+import { ask, send } from './connection.ts';
+import { applyLook, loadLook } from './look.ts';
+import { KINDS } from './text.ts';
+import './styles.css';
+
+/** The practice control room: makes demo trains, hands out rider links and plays the parts nobody else is playing. English only, like the staff tools. */
+interface Rider { label: string; reference: string; code: string }
+interface Demo { sample: string; scenario: string; runId: string; staff: Record<string, string>; riders: Rider[] }
+interface Review { id: string; version: number; digest: string; state: string }
+const SAMPLES = [
+  ['D01', 'Two riders swap', 'Asha has the lower berth and wants the middle one. Dev has the middle one and wants the lower one.', { case: 'D01' }],
+  ['D02', 'Three riders in a circle', 'No two of them can swap directly, but all three can together.', { case: 'D02', policy: { maxLoop: 3 } }],
+  ['D15', 'Nobody compatible', 'Shows what a rider sees when there is no swap for them.', { case: 'D15' }],
+  ['BUSY', 'A busy coach', 'Forty made-up riders in one 72-berth coach, for the board and for choices.', { seed: 'control-room', riders: 40, policy: { maxLoop: 3 } }],
+] as const;
+const CASES = [d01, d02, d15];
+const KEEP = 'berthswap-control';
+const load = (): Demo | null => { try { return JSON.parse(sessionStorage.getItem(KEEP) ?? 'null') as Demo | null; } catch { return null; } };
+const link = (d: Demo, r: Rider) => `${location.origin}/#/join/${d.scenario}/${r.reference}/${r.code}`;
+const change = (token: string, method: 'POST', path: string, body: object, extra: Record<string, string> = {}) => send({ method, path, token, headers: { 'idempotency-key': crypto.randomUUID(), ...extra }, body });
+const read = async <T,>(token: string, path: string) => { const r = await send({ method: 'GET', path, token, headers: {} }); return r.status === 200 ? (r.body as T) : null; };
+
+/** Signs in as one rider and asks for what the case says they want. */
+async function enter(d: Demo, r: Rider): Promise<string> {
+  const contact = `demo-${crypto.randomUUID().slice(0, 13)}`, at = { scenario: d.scenario, contact }, must = (x: Reply) => { if (x.status >= 300) throw new Error('refused'); return x.body; };
+  must(await ask('POST', '/auth/otp', at));
+  const { code } = must(await ask('GET', `/demo/otp-inbox?scenario=${d.scenario}&contact=${contact}`)) as { code: string };
+  const { token } = must(await ask('POST', '/auth/verify', { ...at, code })) as { token: string };
+  const { journeyId } = must(await change(token, 'POST', '/journey-claims', { reference: r.reference, code: r.code })) as { journeyId: string };
+  const c = CASES.find((x) => x.id === d.sample), seats = c?.charts[0]?.chart.allocations ?? [], berths = (c?.wants ?? []).filter(([from]) => from === r.label).flatMap(([, to]) => seats.find((a) => a.holder === `rider-${to}`)?.berthNumber ?? []);
+  const mine = (await read<{ ticket: { kind: string | null } }>(token, `/journeys/${journeyId}/timeline`))?.ticket.kind;
+  // Refused when this rider already has a request or cannot swap, which is fine here.
+  await change(token, 'POST', '/requests', { journeyId, publish: true, wish: berths.length ? { berths } : { berth: { kinds: KINDS.filter((k) => k !== mine), level: 'REQUIRED' } } });
+  return token;
+}
+/** Says yes to everything, as a very agreeable rider would. */
+async function play(token: string): Promise<void> {
+  const list = await read<{ plans: { id: string }[] }>(token, '/plans');
+  for (const { id } of list?.plans.slice(-3) ?? []) {
+    const p = await read<{ version: number; digest: string; runRevision: number; state: string; myDecision: string | null; ready: boolean; handover?: { myReport: string } }>(token, `/plans/${id}`), match = p ? { 'if-match': `"${p.version}"` } : {};
+    if (!p) continue;
+    if (['PROPOSED', 'PARTIALLY_ACCEPTED'].includes(p.state) && !p.myDecision) await change(token, 'POST', `/plans/${id}/decisions`, { decision: 'accept', planDigest: p.digest, seenRunRevision: p.runRevision }, match);
+    else if (p.state === 'READY_CHECK' && !p.ready) await change(token, 'POST', `/plans/${id}/readiness`, { planDigest: p.digest }, match);
+    else if (p.state === 'HANDOVER_PENDING' && p.handover?.myReport === 'UNKNOWN') await change(token, 'POST', `/plans/${id}/handover-reports`, { report: 'MOVED' });
+  }
+}
+
+function Control() {
+  const [demo, setDemo] = useState<Demo | null>(load), [error, setError] = useState(''), [busy, setBusy] = useState(false), [played, setPlayed] = useState<readonly string[]>([]), [queue, setQueue] = useState<Review[]>([]), [auto, setAuto] = useState(false), [copied, setCopied] = useState('');
+  const tokens = useRef(new Map<string, string>()), autoNow = useRef(auto);
+  autoNow.current = auto;
+  const make = async (sample: string, input: object) => {
+    setBusy(true); setError('');
+    try {
+      const r = await ask('POST', '/demo/sessions', input);
+      if (r.status !== 201) throw new Error('refused');
+      const d = { ...(r.body as Omit<Demo, 'sample'>), sample };
+      sessionStorage.setItem(KEEP, JSON.stringify(d)); tokens.current.clear(); setPlayed([]); setQueue([]); setDemo(d);
+    } catch { setError('The demo could not be made. Check that the server is running, then try again.'); }
+    setBusy(false);
+  };
+  const review = useCallback(async (d: Demo, q: Review, decision: 'APPROVE' | 'REJECT') => { await change(d.staff['reviewer']!, 'POST', `/reviews/${q.id}/decision`, { version: q.version, planDigest: q.digest, decision, reason: 'Decided in the practice control room' }); }, []);
+  const look = useCallback(async (d: Demo) => {
+    const q = (await read<{ queue: Review[] }>(d.staff['reviewer']!, '/reviews'))?.queue.filter((x) => x.state === 'STAFF_REVIEW_PENDING') ?? [];
+    if (autoNow.current && q.length) { for (const x of q) await review(d, x, 'APPROVE'); setQueue([]); } else setQueue(q);
+  }, [review]);
+  useEffect(() => {
+    if (!demo) return;
+    let over = false, timer = 0;
+    const round = async () => {
+      try {
+        for (const label of played) { if (over) return; const r = demo.riders.find((x) => x.label === label)!; if (!tokens.current.has(label)) tokens.current.set(label, await enter(demo, r)); await play(tokens.current.get(label)!); }
+        await look(demo); setError('');
+      } catch { if (!over) setError('Something did not get through. Trying again.'); }
+      if (!over) timer = window.setTimeout(round, 2000);
+    };
+    void round();
+    return () => { over = true; clearTimeout(timer); };
+  }, [demo, played, look]);
+  const shown = demo?.riders.slice(0, 6) ?? [], sample = SAMPLES.find(([id]) => id === demo?.sample), name = (r: Rider) => r.label.charAt(0).toUpperCase() + r.label.slice(1);
+  return <><header><strong>Simulation: not a railway service</strong></header><main>
+    <h1>Practice control room</h1><p>Make a made-up train, then open it as one of its riders. For two people, send a second rider’s link to another browser or a private window. One browser window is one rider.</p>
+    <section className="stack"><h2>1. Choose a sample</h2><div className="pair">{SAMPLES.map(([id, title, about, input]) => <div key={id} className="box"><h3>{title}</h3><p>{about}</p><div><button className={demo ? '' : 'main'} disabled={busy} onClick={() => void make(id, input)}>{demo?.sample === id ? 'Start this again' : 'Start'}</button></div></div>)}</div>{error && <p className="error" role="alert">{error}</p>}</section>
+    {demo && <><section className="stack"><h2>2. Open a rider: {sample?.[1]}</h2><ul className="plain">{shown.map((r) => <li key={r.label} className="box" data-testid="rider"><h3>Rider {name(r)}</h3><div className="row">{!played.includes(r.label) && <a className="button main" href={link(demo, r)} target="_blank" rel="noopener">Open as {name(r)}</a>}<button onClick={() => void navigator.clipboard.writeText(link(demo, r)).then(() => setCopied(r.label), () => setError('Copying is not allowed here. Open the link and copy it from there.'))}>{copied === r.label ? 'Copied' : 'Copy link'}</button></div><label><input type="checkbox" checked={played.includes(r.label)} onChange={(e) => setPlayed(e.target.checked ? [...played, r.label] : played.filter((x) => x !== r.label))} />Let the computer play {name(r)}</label></li>)}</ul>
+      {demo.riders.length > shown.length && <div><button disabled={played.length > 6} onClick={() => setPlayed([...new Set([...played, ...demo.riders.slice(6, 26).map((r) => r.label)])])}>Let the computer play twenty more riders</button></div>}</section>
+      <section className="stack"><h2>3. Practice review</h2><p>In this demo a reviewer checks each plan after everyone has agreed. That is a rule of the demo, not of the railway.</p><label><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />Approve plans for me</label>
+        {!queue.length ? <p role="status">Nothing is waiting for review.</p> : <ul className="plain">{queue.map((q) => <li key={q.id} className="box" data-testid="review"><p>A plan is waiting. Everyone in it has accepted.</p><div className="row"><button className="main" onClick={() => void review(demo, q, 'APPROVE').then(() => look(demo))}>Approve</button><button onClick={() => void review(demo, q, 'REJECT').then(() => look(demo))}>Reject</button></div></li>)}</ul>}</section></>}
+    <p><a href="/">Back to the website</a></p></main></>;
+}
+applyLook({ ...loadLook(), lang: 'en' }, false);
+createRoot(document.getElementById('app')!).render(<Control />);

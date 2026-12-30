@@ -43,7 +43,7 @@ describe('reading without a connection', () => {
     t.s.events = [{ id: 6 }]; t.s.plan.version = 4; await d.sync(); expect((await d.view()).plans).toEqual(before.plans);
   });
   test('uses the server’s clock for deadlines, even when the phone’s clock is wrong', async () => {
-    t.s.device -= 20 * 60_000; await d.sync(); expect((await d.view()).plans[0]!.minutesLeft).toBe(60);
+    t.s.device -= 20 * 60_000; await d.sync(); expect((await d.view()).plans[0]!.minutesLeft).toBe(60); expect((await d.view()).serverNow).toBe(t.s.now);
     t.s.fail = 'before'; t.s.device += 61 * 60_000; expect((await d.view()).plans[0]).toMatchObject({ minutesLeft: 0, canAccept: false });
     expect(await d.decide('p1', 'accept')).toEqual({ ok: false, why: 'EXPIRED' });
   });

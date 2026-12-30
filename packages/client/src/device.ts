@@ -23,6 +23,8 @@ export interface View {
   readonly signedIn: boolean; readonly online: boolean;
   /** Minutes since the device last heard from the server, or null if it never has. */
   readonly ageMinutes: number | null; readonly nextTryMs: number;
+  /** The best guess of the server's time now, whatever the device's own clock says. */
+  readonly serverNow: number;
   readonly journeys: readonly JourneyCopy[];
   readonly plans: readonly (PlanCopy & { readonly minutesLeft: number | null; readonly canAccept: boolean })[];
   readonly inbox: readonly unknown[]; readonly requests: readonly unknown[];
@@ -81,7 +83,7 @@ export class Device {
     const server = clock ? this.now() + clock.offset : this.now();
     const label = (i: Intent): Label => i.state === 'NOT_SENT' ? (i.action === 'accept' ? 'SAVED_NOT_SENT' : 'CANCEL_NOT_SENT') : i.state === 'ACKNOWLEDGED' ? (i.action === 'accept' ? 'RECEIVED' : 'CANCELLED') : i.state === 'REFUSED' ? 'NOT_USED' : 'CHECKING';
     return {
-      signedIn: (await this.token()) !== null, online: this.online, ageMinutes: clock ? Math.max(0, Math.floor((this.now() - clock.syncedAt) / 60_000)) : null,
+      signedIn: (await this.token()) !== null, online: this.online, serverNow: server, ageMinutes: clock ? Math.max(0, Math.floor((this.now() - clock.syncedAt) / 60_000)) : null,
       nextTryMs: this.failures ? Math.min(60_000, 1000 * 2 ** this.failures) : CALM_MS, journeys: cache.journeys, inbox: cache.inbox, requests: cache.requests,
       plans: cache.plans.map((p) => { const minutesLeft = p.expiresAt ? Math.max(0, Math.floor((Date.parse(p.expiresAt) - server) / 60_000)) : null; return { ...p, minutesLeft, canAccept: this.acceptable(p, server) }; }),
       help: (await this.notes()).map(({ id, kind, text, state }) => ({ id, kind, text, state })),
