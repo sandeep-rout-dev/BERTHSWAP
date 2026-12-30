@@ -8,7 +8,7 @@
    - **D01 and D16:** one rider by mouse in English, the other by keyboard only, in Hindi, at the largest text size on a 360-pixel phone screen.
    - **D08, D12, D13 and D15**, and a shared phone.
    - Every screen through an automatic accessibility checker, in light, dark and high contrast.
-   - 37 bugs put in on purpose: 34 caught at first. New tests catch two of the rest. The last changes nothing, because a second check does the same job.
+   - 36 bugs put in on purpose: 33 caught at first. New tests catch two of the rest. The last changes nothing, because a second check does the same job.
 4. **Invariant violations.** None. No berth changed before everybody was ready, and no ticket card changed.
 5. **Real problems found and fixed.**
    - A shared phone reopened after its quiet time showed the last rider's journey for a moment.
