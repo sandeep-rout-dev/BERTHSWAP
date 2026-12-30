@@ -86,6 +86,8 @@ describe('Repairing a broken plan (F183, 7.7)', () => {
   test('says so when nothing is left, refuses a repair that is out of date, and never touches a plan that is open or agreed', async () => {
     const d = await manual('D01'), [a, b] = await d.all('asha', 'dev') as [Rider, Rider]; await wants(a, 2); await wants(b, 1); const o = await run(d); await op(d).send('POST', `/staff/optimize/${o.id}/send`, {}); const p = await planOf(a); expect((await repair(d, p.id)).status).toBe(404); await decide(b, p, 'decline'); expect((await repair(d, p.id)).body).toEqual({ possible: false, reason: 'NOTHING_LEFT', untouched: 0 });
     await d.staff.reviewer.send('POST', `/staff/desk/${p.id}`, { action: 'DONE' }); expect((await d.staff.reviewer.get('/staff/desk')).body.items).toEqual([]);
+    // The same swap is still possible, but it rests on a request that was changed since the reviewer looked.
+    const z = await broken(), seen = (await repair(z.d, z.p.id)).body, was = (await z.all[1].get('/requests')).body.requests[0]; await z.all[1].send('PATCH', `/requests/${was.id}`, { revision: was.revision, action: 'EDIT', wish: { berths: [1, 6] } }); expect((await repair(z.d, z.p.id)).body.possible).toBe(true); expect((await send(z.d, z.p.id, seen.mark)).body.code).toBe('STALE_SNAPSHOT');
     const x = await broken(), r = (await repair(x.d, x.p.id)).body, q = (await x.all[1].get('/requests')).body.requests[0]; await x.all[1].send('PATCH', `/requests/${q.id}`, { revision: q.revision, action: 'PAUSE' }); expect((await send(x.d, x.p.id, r.mark)).body.code).toBe('STALE_SNAPSHOT'); expect((await x.d.staff.operator.send('POST', `/staff/plans/${x.p.id}/repair`, {})).status).toBe(404);
   });
 });
