@@ -63,6 +63,10 @@ describe('Every route against hostile input (FUZZ-01)', () => {
     const one = await pair(), two = await pair(), id = two.d.runId, o = one.d.staff.operator; for (const [path, body] of [['mode', { mode: 'FROZEN', seenRunRevision: 1, reason: 'x' }], ['match', {}], ['travel', { speed: 60 }], ['changes', { type: 'DELAY', fromCall: 1, minutes: 5 }], ['memberships/revoke', { journeyId: 'alloc-1', reason: 'x' }]] as const) expect((await o.send('POST', `/runs/${id}/${path}`, body)).status, path).toBe(404);
     expect((await one.asha.get(`/runs/${id}/layout`)).status).toBe(404); for (const d of [one.d, two.d]) expect((await d.staff.operator.get('/staff/desk')).body.run).toMatchObject({ mode: 'OPEN', revision: 1 });
   });
+  test('one sign-in belongs to one rider: a second person’s valid code does not turn it into theirs', async () => {
+    const { body } = await h.call(null, 'POST', '/demo/sessions', { case: 'D01' }), [a, b] = body.riders, p = h.person('p', await h.signIn(body.scenario, 'demo-one')), claim = (r: { reference: string; code: string }) => p.send('POST', '/journey-claims', { reference: r.reference, code: r.code });
+    expect((await claim(a)).status).toBe(201); expect((await claim(b)).status).toBe(404); expect((await claim(a)).status).toBe(201); expect((await p.get('/me/journeys')).body.journeys).toMatchObject([{ journeyId: 'alloc-1' }]); expect((await p.get('/journeys/alloc-2/timeline')).status).toBe(404);
+  });
   test('broken requests get a clear refusal', async () => {
     const { asha } = await pair(), raw = (o: object) => h.app.inject({ method: 'POST', url: '/v1/requests', headers: { authorization: `Bearer ${asha.token}`, 'idempotency-key': randomUUID(), 'content-type': 'application/json' }, ...o });
     for (const payload of ['{', '', '[', 'null', '"x"', '{"a":1}{"b":2}', '['.repeat(20_000)]) expect((await raw({ payload })).statusCode, payload.slice(0, 9)).toBe(400);

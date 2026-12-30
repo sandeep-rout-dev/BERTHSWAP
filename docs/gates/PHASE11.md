@@ -10,7 +10,7 @@
    - a whole journey heard by every role, to see that nobody receives what is not theirs;
    - 4,000 damaged trains, and wishes extreme enough to give 100,000 circles;
    - every button, link and field on every screen, to see that none is dead.
-   - 18 of the server's own protections switched off one at a time: @BUGS@
+   - 18 of the server's own protections switched off one at a time: 16 noticed at first, and all 18 after two tests were added.
 4. **Invariant violations.** None in 3,500 benchmark runs, and none after any attack.
 5. **Real problems found and fixed.** Text holding a zero character made the server fail on several routes. Nothing leaked or changed. It is now refused for every route in one place.
 6. **Mistakes in my own experiments, caught and corrected.** Two experiments compared answers that were secretly the same. The first attack was too shallow to find the crash above.
