@@ -16,7 +16,7 @@ writeFileSync(props, `${readFileSync(props, 'utf8')}\nandroid.builder.sdkDownloa
 writeFileSync(gradle, `ext { ndkVersion = "${ndk}" }\n${readFileSync(gradle, 'utf8')}`.replace(/^(ext \{ ndkVersion = "[^"]+" \})\n([\s\S]*?buildscript \{)/, '$2\n  $1'));
 writeFileSync(join(android, 'local.properties'), `sdk.dir=${sdk.replaceAll('\\', '/')}\n`);
 const windows = process.platform === 'win32';
-run(windows ? 'cmd.exe' : './gradlew', [...(windows ? ['/c', 'gradlew.bat'] : []), 'assembleRelease', '--no-daemon', '--console=plain'], { cwd: android, env: { ...process.env, NODE_ENV: 'production', GRADLE_USER_HOME: join(folder, 'gradle'), EXPO_NO_TELEMETRY: '1' } });
+run(windows ? 'cmd.exe' : './gradlew', [...(windows ? ['/c', '.\\gradlew.bat'] : []), 'assembleRelease', '--no-daemon', '--console=plain'], { cwd: android, env: { ...process.env, NODE_ENV: 'production', GRADLE_USER_HOME: join(folder, 'gradle'), EXPO_NO_TELEMETRY: '1' } });
 const out = join(folder, 'berthswap-simulation.apk');
 mkdirSync(folder, { recursive: true });
 copyFileSync(join(android, 'app/build/outputs/apk/release/app-release.apk'), out);
