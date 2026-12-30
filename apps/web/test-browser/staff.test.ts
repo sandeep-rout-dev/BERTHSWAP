@@ -31,6 +31,12 @@ describe('The reviewer', () => {
     const s = await staff(d, 'reviewer'); await openPlan(s); await s.getByTestId('problems').getByText('no longer in the berth this plan expects').waitFor(); await s.getByLabel('Reason, kept in the record').fill('x'); expect(await button(s, 'Approve this version').isDisabled()).toBe(true); expect(await button(s, 'Reject it').isDisabled()).toBe(false);
     await button(s, 'Reject it').click(); await s.getByText('Rejected').first().waitFor();
   });
+  test('moving along the trip changes what is shown, and a clash is spelled out', async () => {
+    const { d } = await waiting(), s = await staff(d, 'reviewer');
+    await s.route('**/view', async (r) => { const x = await r.fetch(), body = await x.json(); Object.assign(body.berths[0].legs[2], { after: ['Rider A', 'Someone else'], collision: true, getsOn: ['Someone else'] }); await r.fulfill({ response: x, json: body }); });
+    await openPlan(s); const text = () => s.getByTestId('compare').innerText(); expect(await text()).not.toContain('Two people'); await s.getByLabel('Part of the trip').focus(); for (let i = 0; i < 2; i++) await s.keyboard.press('ArrowRight');
+    expect(await text()).toContain('Two people in one berth. Someone else gets on at Station C'); await s.keyboard.press('ArrowRight'); expect(await text()).not.toContain('Two people');
+  });
   test('tries another combination, suggests it, and everyone has to agree again', async () => {
     const d = await w.demo({ case: 'D08' }), [a, b, c] = await riders(d, 'a', 'b', 'c') as [Rider, Rider, Rider]; await want(b, 1); await want(a, 2, 3); await want(c, 1); const p = await plan(a); for (const r of [a, p.view.to.berth === 2 ? b : c]) await accept(r, p);
     const s = await staff(d, 'reviewer'); await openPlan(s); await button(s, 'Try it without saving').first().click(); await s.getByTestId('dry').getByText('Everybody would have to agree again').waitFor(); expect((await plan(a)).version).toBe(1);
@@ -62,7 +68,7 @@ test('the operator freezes the train, riders keep their tickets, and starting ag
 test('the operator previews the best choice before anyone is asked; the auditor finds it in the record', async () => {
   const d = await w.demo({ case: 'D01', policy: { auto: false } }), [a, b] = await riders(d, 'asha', 'dev') as [Rider, Rider]; await want(a, 2); await want(b, 1); const o = await staff(d, 'operator'); await o.getByRole('link', { name: 'Best choice' }).click(); await o.getByText('2 of 2 helped').waitFor(); await o.getByText('Proved').waitFor(); expect((await a.get('/plans')).body.plans).toEqual([]);
   await button(o, 'Send these as suggestions').click(); await o.getByText('1 suggestion(s) sent').waitFor(); expect((await plan(a)).state).toBe('PROPOSED'); await o.getByRole('link', { name: 'Coach', exact: true }).click(); await o.getByTestId('plan-line').getByText('0 of 2 have agreed').waitFor();
-  const x = await staff(d, 'auditor'); await x.getByLabel('Find').fill('propose'); await x.getByText(/^1 of \d+ entries$/).waitFor(); expect(await x.getByTestId('audit').innerText()).not.toMatch(/demo-asha/); expect(await x.locator('main form').count()).toBe(0);
+  const x = await staff(d, 'auditor'); await x.getByLabel('Find').fill('propose'); await x.getByText(/^1 of \d+ entries$/).waitFor(); await x.getByLabel('Find').fill('claim'); await x.getByText(/^2 of \d+ entries$/).waitFor(); expect(await x.getByTestId('audit').innerText()).toContain('a rider'); expect(await x.getByTestId('audit').innerText()).not.toMatch(/demo-(asha|dev)/); expect(await x.locator('main form').count()).toBe(0);
 });
 test('F006: a passenger cannot become staff, a role cannot become another, and closing the workspace forgets the key', async () => {
   const d = await w.demo({ case: 'D01' }), phone = await w.open({ path: d.link('asha') }); await join(phone); await phone.goto(`${w.url}/staff#/plan/x`); await phone.getByText('A passenger page never leads here.').waitFor();

@@ -89,6 +89,38 @@ describe('Comparing and deciding (F077, F078)', () => {
     const later = await h.demo({ case: 'D04', policy: { auto: false } }); const coach = (await later.staff.reviewer.get('/staff/coach')).body, two = coach.coaches[0].berths.find((b: any) => b.berth === 2);
     expect(two.legs).toEqual(['TAKEN', 'TAKEN', 'TAKEN', 'TAKEN']); expect(two.changesAt).toEqual([2]);
   });
+  test('in a busy coach the comparison agrees with a separate count, stop by stop, and shows who gets on later', async () => {
+    const { body: made } = await h.call(null, 'POST', '/demo/sessions', { seed: 'staff', riders: 60, policy: { auto: false } }), person = (k: string) => h.person(k, made.staff[k]);
+    for (const [i, e] of made.riders.entries()) {
+      const token = await h.signIn(made.scenario, `demo-n${i}`), c = await h.call(token, 'POST', '/journey-claims', { reference: e.reference, code: e.code }, { 'idempotency-key': `claim-key-${i}` }), r = h.person(e.label, token, c.body.journeyId), t = (await r.get(`/journeys/${r.allocationId}/timeline`)).body;
+      if (t.eligibility.eligible) await r.send('POST', '/requests', { journeyId: r.allocationId, publish: true, wish: { berth: { kinds: ['LOWER', 'MIDDLE', 'UPPER', 'SIDE_LOWER', 'SIDE_UPPER'].filter((k) => k !== t.ticket.kind), level: 'REQUIRED' } } });
+    }
+    await person('operator').send('POST', `/runs/${made.runId}/match`, {});
+    const { rows: plans } = await h.db.query('select id, body from plans where run_id=$1', [made.runId]), { rows: seats } = await h.db.query('select a.allocation_id as id, a.resource, lower(a.legs) as board, upper(a.legs) as alight from assignments a where run_id=$1 and not shared', [made.runId]);
+    let later = 0; expect(plans.length).toBeGreaterThan(3);
+    for (const { id, body } of plans) {
+      const v = (await person('reviewer').send('POST', `/staff/plans/${id}/view`, { reason: 'check' })).body, moves = body.swaps.flatMap((x: any) => x.moves), goes = new Map(moves.map((m: any) => [m.allocationId, m.to])), names = new Map(v.members.map((m: any) => [m.journeyId, m.label]));
+      const places = [...new Set(moves.flatMap((m: any) => [m.from, m.to]))] as string[]; expect(v.berths.map((b: any) => b.berth).sort((x: number, y: number) => x - y)).toEqual(places.map((p) => Number(p.split('/')[2])).sort((x, y) => x - y));
+      for (const b of v.berths) for (const [leg, l] of b.legs.entries()) {
+        const at = places.find((p) => Number(p.split('/')[2]) === b.berth)!, here = (where: (s: any) => unknown) => seats.filter((s) => s.board <= leg && leg < s.alight && where(s) === at), label = (s: any) => names.get(s.id) ?? 'Someone else';
+        expect(l.now).toEqual(here((s) => s.resource).map(label)); const next = here((s) => goes.get(s.id) ?? s.resource); expect(l.after).toEqual(next.map(label)); expect(l.collision).toBe(false); expect(l.getsOn).toEqual(next.filter((s) => leg > 0 && s.board === leg).map(label)); later += l.getsOn.includes('Someone else') ? 1 : 0;
+      }
+    }
+    expect(later).toBeGreaterThan(0);
+    // A reviewer may only rearrange the riders of the plan in front of them.
+    const [one, two] = plans, others = two.body.swaps[0].participants; expect((await person('reviewer').send('POST', `/staff/plans/${two.id}/dry`, { participants: others })).body.possible).toBe(true); expect((await person('reviewer').send('POST', `/staff/plans/${one.id}/dry`, { participants: others })).body).toEqual({ possible: false });
+    // People who already have a suggestion are not counted again.
+    expect((await person('operator').get('/staff/results')).body.asking).toBeLessThan((await person('operator').get('/staff/coach')).body.asking);
+  });
+  test('two people sent to one berth are marked and cannot be approved', async () => {
+    const { d, asha, dev } = await pair(); const p = await loopPlan(d, [asha, dev], [1, 2]); await all([asha, dev], p);
+    await h.db.query("update plans set body=jsonb_set(body, '{swaps,0,moves,1,to}', body #> '{swaps,0,moves,0,to}') where id=$1", [p.id]);
+    const { body } = await open(d, p); expect(body.berths.some((b: any) => b.legs.every((l: any) => l.collision))).toBe(true); expect(body.problems.length).toBeGreaterThan(0); expect((await approve(d, p)).status).toBe(409);
+  });
+  test('someone who lost access stops the plan', async () => {
+    const { d, asha, dev } = await pair(); const p = await loopPlan(d, [asha, dev], [1, 2]); await all([asha, dev], p); await h.db.query("update memberships set revoked_at=now() where run_id=$1 and allocation_id='alloc-2'", [d.runId]);
+    expect((await open(d, p)).body.problems).toEqual(['MEMBERSHIP']); expect((await approve(d, p)).body.code).toBe('STALE_SNAPSHOT');
+  });
   test('trying another combination changes nothing; suggesting it starts consent again', async () => {
     const d = await h.demo({ case: 'D08' }), [a, b, c] = await d.all('a', 'b', 'c') as [Rider, Rider, Rider]; await wants(b, 1); await wants(a, 2, 3); await wants(c, 1); const p = await planOf(a); await decide(a, p, 'accept');
     const view = (await open(d, p)).body, other = p.view.to.berth === 2 ? c : b; expect(view.alternatives).toContainEqual(expect.objectContaining({ participants: expect.arrayContaining([a.allocationId, other.allocationId]) }));
