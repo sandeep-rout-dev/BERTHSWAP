@@ -1,53 +1,53 @@
 ﻿ID,spec_ref,requirement,release,phase,screen,tests,done_when,status,evidence
-F001,A1,"Browser demo works with no install, account, key or railway link",R1,"9,12",Journey,DEMO-01,Fresh browser completes D01,not started,none yet
+F001,A1,"Browser demo works with no install, account, key or railway link",R1,"9,12",Journey,DEMO-01,Fresh browser completes D01,done in phase 9a,look.test.ts: one fresh browser finishes D01 with the computer as the other rider
 F002,A1,One domain model and one decision service for all clients,R1,7,All,ARCH-01,"Web, staff and mobile call the same service",partly done,one service; clients are phases 9 and 10
 F003,A1,"Product name, project ID P5, custom solver and gates preserved",All,0-12,n/a,GATE-01,Checked at every gate,not started,none yet
-F004,A1,Original ticket always visible and unchanged; keeping it is default,R1,"1,9",Journey,"D01,D15",Ticket record has no update path,partly done,chart.test.ts; no screen yet
-F005,A1,No paid visibility or queue position,All,9,n/a,COPY-02,No price or boost field exists,not started,none yet
+F004,A1,Original ticket always visible and unchanged; keeping it is default,R1,"1,9",Journey,"D01,D15",Ticket record has no update path,done in phase 9a,swap.test.ts: ticket card identical before and after; no update path
+F005,A1,No paid visibility or queue position,All,9,n/a,COPY-02,No price or boost field exists,done in phase 9a,words.test.ts; no such field exists
 F006,A1,Separate staff workspace,R1,10,Staff,ROLE-01,Staff routes refuse passenger sessions,not started,none yet
 F007,A1,Native mobile client,R2,9,All,PAR-01,Parity checklist passes,not started,none yet
 F008,A1,"Lab features behind independent flags, never in default journey",Lab,"5,6",n/a,FLAG-01,Default session cannot see lab results,partly done,"flags off by default, lab.test.ts; screens are phase 9"
 F009,A2,Atomic competitor matrix with allowed decisions,All,0,n/a,DOC-01,Every row has one allowed decision,phase 0 approved,Phase 0 package
 F010,A2,Revisit matrix before each release; link rows to proof,All,"11,12",n/a,DOC-02,No released row without proof path,not started,none yet
-F011,A3,"Five destinations on narrow screens: Journey, Find, Requests, Inbox, Help",R1,9,All,UI-01,Works at 360 px,not started,none yet
-F012,A3,"Journey, connection age and simulation label always visible",R1,9,All,UI-02,Present on every route,not started,none yet
-F013,A3,"Desktop list, synchronized coach view and details panel",R1,9,Find,UI-03,Selection stays in step; filters survive return,not started,none yet
-F014,A3,"No fake counters, testimonials or dead controls",R1,9,All,UI-04,Every control has a handler,not started,none yet
-F015,J01.1,Public explainer with playable three-person example and sample journey,R1,9,Journey,D02,Guest sandbox is isolated,not started,none yet
-F016,J01.1,"Resume, switch trip, sign out of shared phone, clear local data",R1,9,Journey,G9-01,Second user sees nothing of first,partly done,device side of sign-out; screens are phase 9
-F017,J01.2,"Demo code, manual search, mock booking lookup",R1,"1,9",Journey,AUTH-01,Only synthetic references accepted,partly done,pnr.test.ts; no sign-in screen yet
-F018,J01.2,Local OTP inbox with throttle and expiry,R1,"7,9",Journey,AUTH-01,Fourth fast retry refused; expired code refused,partly done,server done; screen is phase 9
+F011,A3,"Five destinations on narrow screens: Journey, Find, Requests, Inbox, Help",R1,9,All,UI-01,Works at 360 px,done in phase 9a,"look.test.ts at 360 px, largest text"
+F012,A3,"Journey, connection age and simulation label always visible",R1,9,All,UI-02,Present on every route,done in phase 9a,look.test.ts checks every screen
+F013,A3,"Desktop list, synchronized coach view and details panel",R1,9,Find,UI-03,Selection stays in step; filters survive return,done in phase 9a,"find.test.ts: list, map and details stay in step; filters survive"
+F014,A3,"No fake counters, testimonials or dead controls",R1,9,All,UI-04,Every control has a handler,partly done,every control used has a handler; full sweep is phase 11
+F015,J01.1,Public explainer with playable three-person example and sample journey,R1,9,Journey,D02,Guest sandbox is isolated,done in phase 9a,look.test.ts: example changes only when all three agree
+F016,J01.1,"Resume, switch trip, sign out of shared phone, clear local data",R1,9,Journey,G9-01,Second user sees nothing of first,partly done,"shared-phone.test.ts; one journey per demo, so switching means signing out"
+F017,J01.2,"Demo code, manual search, mock booking lookup",R1,"1,9",Journey,AUTH-01,Only synthetic references accepted,done in phase 9a,"look.test.ts: demo code, search by hand, refused references"
+F018,J01.2,Local OTP inbox with throttle and expiry,R1,"7,9",Journey,AUTH-01,Fourth fast retry refused; expired code refused,done in phase 9a,access.test.ts and the practice message on screen
 F019,J01.2,Entitlement required; manual entry cannot publish until bound,R1,"1,7",Journey,AUTH-02,Reference alone gives no membership,done in phase 7,access.test.ts
-F020,J01.3,"Origin date versus boarding date, day offsets, repeated stations",R1,"1,9",Journey,D10,Rider picks the exact instance and call,partly done,route.test.ts; no screen yet
-F021,J01.4,Distinct eligibility states with reason and next step,R1,"1,9",Journey,D14,Seven states each demonstrated,partly done,eligibility.test.ts; no screen yet
+F020,J01.3,"Origin date versus boarding date, day offsets, repeated stations",R1,"1,9",Journey,D10,Rider picks the exact instance and call,done in phase 9a,"words.test.ts, look.test.ts: repeated station asks which stop"
+F021,J01.4,Distinct eligibility states with reason and next step,R1,"1,9",Journey,D14,Seven states each demonstrated,done in phase 9a,every state worded in both languages; rules.test.ts shows one end to end
 F022,J01.5,Import synthetic PDF locally with review and rejection rules,R2,9,Journey,"D14,IMP-01",Bad files rejected; nothing uploaded; no duplicate trip,not started,none yet
-F023,J02,Ticket seat shown apart from agreed demo seat,R1,9,Journey,D01,Both visible on conflict screen,not started,none yet
-F024,J02,"Station timeline, next change, return obligation, last update",R1,"5,9",Journey,D04,Matches ledger by leg,partly done,itineraryOf; screen is phase 9
-F025,J02,Berth calculator from layout template; unknown orientation stays unknown,R1,"1,9",Journey,LAY-01,All 72 numbers map correctly,partly done,layout.test.ts; no screen yet
-F026,J02,"Keyboard rows, zoom, labels; no manifest",R1,9,Journey,"D16,PRIV-01",No stranger data in responses,not started,none yet
-F027,J03.1,"Quick mode and Smart mode with required, preferred, irrelevant",R1,"6,9",Find,PREF-01,Plain-language preview equals stored request,partly done,preferences.test.ts; screen is phase 9
+F023,J02,Ticket seat shown apart from agreed demo seat,R1,9,Journey,D01,Both visible on conflict screen,done in phase 9a,find.test.ts: both cards on the dispute screen
+F024,J02,"Station timeline, next change, return obligation, last update",R1,"5,9",Journey,D04,Matches ledger by leg,done in phase 9a,Journey screen; stops matched by exact call
+F025,J02,Berth calculator from layout template; unknown orientation stays unknown,R1,"1,9",Journey,LAY-01,All 72 numbers map correctly,done in phase 9a,"look.test.ts, layout.test.ts; direction stays unknown"
+F026,J02,"Keyboard rows, zoom, labels; no manifest",R1,9,Journey,"D16,PRIV-01",No stranger data in responses,done in phase 9a,"look.test.ts: one Tab stop, arrow keys, zoom; own berth only"
+F027,J03.1,"Quick mode and Smart mode with required, preferred, irrelevant",R1,"6,9",Find,PREF-01,Plain-language preview equals stored request,done in phase 9a,find.test.ts: preview equals the stored request
 F028,J03.1,Personal reasons stay private,R1,"6,7",Find,PRIV-03,Never returned to others,partly done,server refuses private notes; device storage is phase 9
-F029,J03.2,Direct invitation by single-use expiring code,R1,"7,9",Find,INV-01,Second redemption fails,partly done,server done; screen is phase 9
-F030,J03.2,Restricted board and automatic private matching share one validator,R1,"2,7,9",Find,"D01,D11",Same result by all three routes,partly done,invitation and automatic matching share the engine; the board is phase 9
-F031,J03.3,"Filters, sort and stable pagination",R1,"7,9",Find,PAGE-01,No skip or repeat while data changes,not started,none yet
-F032,J03.3,Coarse location and small-count suppression,R1,"7,9",Find,PRIV-01,Probing queries cannot enumerate riders,not started,none yet
-F033,J03.4,"Draft, publish, pause, resume, edit, duplicate, withdraw, archive",R1,"7,9",Find,REQ-01,Each action persists after restart,partly done,server done except copying to a later trip; screen is phase 9
+F029,J03.2,Direct invitation by single-use expiring code,R1,"7,9",Find,INV-01,Second redemption fails,done in phase 9a,find.test.ts: second use refused
+F030,J03.2,Restricted board and automatic private matching share one validator,R1,"2,7,9",Find,"D01,D11",Same result by all three routes,done in phase 9a,"passenger.test.ts: board, code and automatic matching share proposeLoop"
+F031,J03.3,"Filters, sort and stable pagination",R1,"7,9",Find,PAGE-01,No skip or repeat while data changes,partly done,"passenger.test.ts: pages never skip or repeat; no filter by moves or people yet, as R1 swaps are one move"
+F032,J03.3,Coarse location and small-count suppression,R1,"7,9",Find,PRIV-01,Probing queries cannot enumerate riders,done in phase 9a,passenger.test.ts: thirds of a coach; under three never listed
+F033,J03.4,"Draft, publish, pause, resume, edit, duplicate, withdraw, archive",R1,"7,9",Find,REQ-01,Each action persists after restart,partly done,"find.test.ts; copying works within the trip, as a demo has one trip"
 F034,J03.4,One active intent per allocation interval; edits retire plans,R1,7,Find,"D08,REQ-02",Two tabs cannot double-post,done in phase 7,apps/api tests
-F035,J03.5,Watches with expiry and deduplicated alerts,R1,"7,9",Inbox,D13,At most one inbox item,partly done,one message per watch; screen is phase 9
-F036,J03.5,"Quiet hours, digest, mute, read, delete, clear, unsubscribe",R1,9,Inbox,D13,Deleting an alert leaves consent alone,not started,none yet
-F037,J03.6,Five distinct empty states with next actions,R1,9,Find,D15,Each reachable by fixture,partly done,choicesFor and compilePreferences reasons; screens are phase 9
-F038,J04,Compare keeping seat with up to three alternatives,R1,"6,9",Requests,CMP-01,"Shows before, after, moves, expiry, policy",partly done,explain.test.ts; screen is phase 9
+F035,J03.5,Watches with expiry and deduplicated alerts,R1,"7,9",Inbox,D13,At most one inbox item,done in phase 9a,"find.test.ts, passenger.test.ts"
+F036,J03.5,"Quiet hours, digest, mute, read, delete, clear, unsubscribe",R1,9,Inbox,D13,Deleting an alert leaves consent alone,done in phase 9a,"find.test.ts, words.test.ts: quiet hours, summary, off, clear"
+F037,J03.6,Five distinct empty states with next actions,R1,9,Find,D15,Each reachable by fixture,done in phase 9a,find.test.ts: all five screens
+F038,J04,Compare keeping seat with up to three alternatives,R1,"6,9",Requests,CMP-01,"Shows before, after, moves, expiry, policy",done in phase 9a,"find.test.ts, swap.test.ts"
 F039,J04,Readable list equivalent for cycle diagram,R2,9,Requests,"D02,D16",Same facts without picture,not started,none yet
-F040,J04,State whether search was exhaustive,R1,"4,9",Requests,D15,Capped run says best found,partly done,result says so; screen is phase 9
-F041,J04,"Explicit accept, keep, decide later; no default or penalty",R1,"7,9",Requests,D02,Holdout never identified,partly done,server done; screen is phase 9
-F042,J04,Changed plan highlights differences and disables old buttons,R1,"7,9",Requests,D08,v3 cannot approve v4,partly done,changedFields; screen is phase 9
-F043,J04,Opt out of approaches for the whole trip,R1,"7,9",Requests,G7-01,No contact on any device,partly done,server done; screen is phase 9
-F044,J04,No moving instruction in notifications,R1,"7,9",Inbox,COPY-04,Template test,partly done,journeys.test.ts; screen is phase 9
-F045,J05,Readiness check for the displayed plan only,R1,"7,9",Requests,RDY-01,Expired check blocks commit,partly done,server done; screen is phase 9
-F046,J05,Short-lived handover phrase or accessible code,R1,"7,9",Requests,RDY-02,Useless after expiry,partly done,phrase and code shown only after agreement; expiry with the trip is phase 9
-F047,J05,"Handover card with moved, not moved, help and discreet exit",R1,9,Requests,D12,Only on fresh authorized read,not started,none yet
+F040,J04,State whether search was exhaustive,R1,"4,9",Requests,D15,Capped run says best found,done in phase 9a,find.test.ts
+F041,J04,"Explicit accept, keep, decide later; no default or penalty",R1,"7,9",Requests,D02,Holdout never identified,done in phase 9a,"swap.test.ts, shared-phone.test.ts: the holdout is never named"
+F042,J04,Changed plan highlights differences and disables old buttons,R1,"7,9",Requests,D08,v3 cannot approve v4,done in phase 9a,rules.test.ts: D08 in the browser
+F043,J04,Opt out of approaches for the whole trip,R1,"7,9",Requests,G7-01,No contact on any device,done in phase 9a,rules.test.ts: holds on a second device
+F044,J04,No moving instruction in notifications,R1,"7,9",Inbox,COPY-04,Template test,done in phase 9a,"words.test.ts, journeys.test.ts"
+F045,J05,Readiness check for the displayed plan only,R1,"7,9",Requests,RDY-01,Expired check blocks commit,done in phase 9a,"plans.test.ts, swap.test.ts"
+F046,J05,Short-lived handover phrase or accessible code,R1,"7,9",Requests,RDY-02,Useless after expiry,done in phase 9a,passenger.test.ts: words end with the handover; device-more.test.ts: never kept
+F047,J05,"Handover card with moved, not moved, help and discreet exit",R1,9,Requests,D12,Only on fresh authorized read,done in phase 9a,"swap.test.ts, find.test.ts"
 F048,J05,Missing report is unknown; incident path; no auto-reversal,R1,"7,10",Requests,D12,DISPUTED shown,partly done,server done; staff screen is phase 10
-F049,J05,Close session and expire links on arrival,R1,"7,9",Journey,LIFE-01,Fake clock test,partly done,"demos close by time, not yet by arrival"
+F049,J05,Close session and expire links on arrival,R1,"7,9",Journey,LIFE-01,Fake clock test,partly done,"journey closes by time in browser and server; the clock is the demo length, not the train"
 F050,J06,Private party by invitation across mock bookings,R2,"6,7,9",Requests,INV-01,Membership is not swap consent,partly done,server done; screen is phase 9
 F051,J06,Dependants stay with guardian; unverified excluded,R2,"6,7",Requests,D14,Never matched alone,partly done,dependants stay excluded; no guardian process
 F052,J06,Private poll; votes are not consent,R2,9,Requests,SAFE-03,Votes change no plan state,not started,none yet
@@ -62,12 +62,12 @@ F060,J07.2,General-coach note is unverified and never inventory,R2,9,Requests,CO
 F061,J07.3,"Travel panel: progress, stops, delays, platform, coach position, source",R2,"1,9",Journey,COMP-01,Synthetic source and age shown,not started,none yet
 F062,J07.3,"Stop alarm with preview, fallback and honest limits",R2,9,Journey,COMP-02,Permission denied path works,not started,none yet
 F063,J07.4,"Companion link: coarse stage, preview, expiry, revoke, history",R2,"7,9",Journey,COMP-03,Old link dead after reissue,partly done,server done; screen is phase 9
-F064,J07.5,"Help: exit, coercion report, official routes, status labels",R1,"9,10",Help,SAFE-02,"Saved, received, resolved are distinct",partly done,reports and cases; official routes and screens are phase 9
-F065,J07.5,No distress broadcast and no simulated alert reaching emergency services,R1,"9,10",Help,SAFE-04,No such route exists; copy reviewed,not started,none yet
+F064,J07.5,"Help: exit, coercion report, official routes, status labels",R1,"9,10",Help,SAFE-02,"Saved, received, resolved are distinct",partly done,"shared-phone.test.ts: saved, then received; the moderator screen is phase 10"
+F065,J07.5,No distress broadcast and no simulated alert reaching emergency services,R1,"9,10",Help,SAFE-04,No such route exists; copy reviewed,done in phase 9a,Help screen; no such route exists
 F066,J07.5,Guide from versioned directory and FAQs with unknown fallback,R2,9,Help,COMP-05,Cannot change a plan,not started,none yet
-F067,J07.6,English and Hindi complete,R1,9,All,D16,Safety and consent text human reviewed,not started,none yet
+F067,J07.6,English and Hindi complete,R1,9,All,D16,Safety and consent text human reviewed,partly done,complete in both languages; the Hindi needs a human review
 F068,J07.6,"Tamil, Telugu, Kannada, Malayalam, Gujarati, Marathi",R2,9,All,D16,Reviewed; six languages named in spec,not started,none yet
-F069,J07.6,Decision language never changes mid-confirmation,R1,9,Requests,D16,Locked during confirm,not started,none yet
+F069,J07.6,Decision language never changes mid-confirmation,R1,9,Requests,D16,Locked during confirm,done in phase 9a,shared-phone.test.ts
 F070,E2,Private outcome feedback; no public passenger scores,R2,"7,9",Requests,SAFE-05,No score in any response,not started,none yet
 F071,E2,Decide women-only option after safety and legal review,Unresolved,0,Requests,OPEN-04,Decision recorded before R2,open question,none yet
 F072,E5,Decide whether to add an optional thank-you message,Unresolved,0,Requests,OPEN-06,Decision recorded before R2,open question,none yet
@@ -86,9 +86,9 @@ F084,G3,Private backup after decline,Lab,7,n/a,G3-01,Zero stale consents,not sta
 F085,G4,Return plan for partial overlap,Lab,5,Journey,"D04,G4-01",Rejects missing return,done in phase 5,lab.test.ts; benchmarks/phase5.csv
 F086,G5,Worst-member group optimisation,R2,6,Requests,G5-01,Beats average-only on asymmetric groups,done in phase 6,groups.test.ts G5; benchmarks/phase6.csv
 F087,G6,Disruption rehearsal,Lab,11,Staff,G6-01,No invented probability,not started,none yet
-F088,G7,Quiet participation,R1,"7,9",Requests,G7-01,Opt-out holds on second device,partly done,opt-out and approach limit; batching is phase 9
+F088,G7,Quiet participation,R1,"7,9",Requests,G7-01,Opt-out holds on second device,done in phase 9a,rules.test.ts; summary mode for messages
 F089,G8,Explain optimizer decision,R2,"6,10",Staff,G8-01,Agrees with enumeration,partly done,explain.test.ts G8; staff screen is phase 10
-F090,G9,Shared-device journey,R1,9,All,G9-01,Back button reveals nothing,partly done,sign-out and next-person tests; browser and print are phase 9
+F090,G9,Shared-device journey,R1,9,All,G9-01,Back button reveals nothing,done in phase 9a,shared-phone.test.ts
 F091,G10,Learn when waiting helps,Lab,11,n/a,G10-01,Sparse and dense results reported,not started,none yet
 F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10",Repeated station resolved,done in phase 1,"route, timeline tests"
 F093,A5.data,"Three separate records: allocation, assignment, observations",R1,"1,7",n/a,D12,No shared writes,done in phase 7,separate tables; journeys and plans tests
@@ -119,7 +119,7 @@ F117,A6.api,Plan version separate from event sequence,R1,7,n/a,VER-01,Another ac
 F118,A6.state,Full state machine; terminal plans never reopen,R1,7,Requests,STM-01,Illegal transitions refused,done in phase 7,apps/api tests
 F119,A6.state,Atomic commit with stable lock order and re-read,R1,7,n/a,D07,Fault injection leaves no partial write,done in phase 7,apps/api tests
 F120,A6.state,Outbox in same transaction; no network call inside,R1,7,n/a,OUT-01,Crash replay test,done in phase 7,apps/api tests
-F121,A6.state,Late withdrawal opens assistance path,R1,"7,9",Requests,D07,Committed plan not undone,partly done,server done; screen is phase 9
+F121,A6.state,Late withdrawal opens assistance path,R1,"7,9",Requests,D07,Committed plan not undone,done in phase 9a,plans.test.ts; dispute screen in find.test.ts
 F122,A6.off,"Offline cache, pending intent, refresh before action",R1,8,All,D08,R1 has cached read and safe reconnect,done in phase 8,device.test.ts; offline tests
 F123,A6.off,Full offline recovery and queued withdrawal first,R2,8,All,"D08,OFF-01",Clock skew handled,done in phase 8,"offline-off, offline-lost and offline-random tests"
 F124,A6.priv,"Data purpose, retention and deletion with fake clock",R1,7,Help,PRIV-04,Invite 10 min; demo 24 h,partly done,"invitations, sessions, idle demos and delete-me tested; report retention is phase 11"
@@ -139,20 +139,20 @@ F137,D09,Late chart change or revocation,R1,7,Staff,D09,No stale commit,done in 
 F138,D10,Adjacent dates and repeated station,R1,1,Journey,D10,No cross-run contact,done in phase 1,route.test.ts
 F139,D11,Blocked rider in indirect cycle,R1,"3,7",Help,D11,Nothing revealed,partly done,server done; help screen is phase 9
 F140,D12,Physical handover fails after commit,R1,"7,10",Requests,D12,"DISPUTED, no reversal",partly done,server done; staff screen is phase 10
-F141,D13,Delayed duplicate watch alert,R1,"7,9",Inbox,D13,"One item, no revival",partly done,server done; screen is phase 9
-F142,D14,Unsupported or malformed input,R1,"1,9",Journey,D14,No invented eligibility,partly done,"eligibility, chart, cases tests; no screen yet"
-F143,D15,No match versus incomplete search,R1,"4,9",Find,D15,Two different screens,partly done,result tells them apart; screens are phase 9
-F144,D16,"Two languages, keyboard, screen reader, large text",R1,9,All,D16,Same meaning in both,not started,none yet
+F141,D13,Delayed duplicate watch alert,R1,"7,9",Inbox,D13,"One item, no revival",done in phase 9a,find.test.ts
+F142,D14,Unsupported or malformed input,R1,"1,9",Journey,D14,No invented eligibility,done in phase 9a,cases.test.ts; rules.test.ts shows the refusal
+F143,D15,No match versus incomplete search,R1,"4,9",Find,D15,Two different screens,done in phase 9a,find.test.ts: two different screens
+F144,D16,"Two languages, keyboard, screen reader, large text",R1,9,All,D16,Same meaning in both,partly done,"swap.test.ts: Hindi, keyboard only, largest text; not tried by a person who uses a screen reader"
 F145,A8,Phase 0 research package,All,0,n/a,DOC-01,This package,phase 0 approved,Phase 0 package
 F146,A8,"Benchmarks at 8 to 720 riders, 30 seeds, five graph shapes",R2,11,n/a,BEN-01,Failed seeds shown,not started,none yet
 F147,A8,"Provisional budgets: 1 s for 72, 5 s for 720",R2,"4,11",n/a,BEN-02,Missed budgets reported,partly done,benchmarks/phase4-time.csv; full workloads are phase 11
-F148,A8,Per-feature definition of done incl. five UI states,All,"9,10,11",All,DOD-01,Checklist per tracker row,not started,none yet
+F148,A8,Per-feature definition of done incl. five UI states,All,"9,10,11",All,DOD-01,Checklist per tracker row,partly done,followed for 9a; checked again in 10 and 11
 F149,A8,Release vetoes enforced,All,11,n/a,VETO-01,Any veto blocks release,not started,none yet
 F150,A8,"Start command, seed, reset, rollback, diagram, walkthrough script",R1,12,n/a,DEMO-02,Clean machine run,not started,none yet
 F151,B1,Answer: does whole-coach optimisation beat pairwise?,R2,11,n/a,BEN-01,"Measured, including where it does not help",partly done,first answer in the phase 4 report; final in phase 11
-F152,B2,"Exchange, ticket transfer and chart change kept distinct in copy",R1,9,All,COPY-01,Copy review,not started,none yet
-F153,B2,"Ticketing, PNR, running status and grievances handed to official services with no personal data",R1,9,Help,COPY-03,Links carry no parameters; routes rechecked at release,not started,none yet
-F154,B2,"No payments, tips, bidding, barter or resale",All,"9,11",n/a,COPY-02,Scan and chat corpus,not started,none yet
+F152,B2,"Exchange, ticket transfer and chart change kept distinct in copy",R1,9,All,COPY-01,Copy review,done in phase 9a,words.test.ts and the first page
+F153,B2,"Ticketing, PNR, running status and grievances handed to official services with no personal data",R1,9,Help,COPY-03,Links carry no parameters; routes rechecked at release,partly done,look.test.ts: plain links; addresses are checked again at release
+F154,B2,"No payments, tips, bidding, barter or resale",All,"9,11",n/a,COPY-02,Scan and chat corpus,partly done,words.test.ts; chat corpus comes with chat
 F155,B3,Never infer sensitive traits; explain every recommendation,All,"6,11",n/a,PRIV-03,No such field or model,not started,none yet
 F156,B4,Rules register with dates and uncertainty,All,"0,11",n/a,DOC-03,Rechecked per release,phase 0 approved,Phase 0 package
 F157,B4.4,Hypotheses A to M with evidence and decision,All,"0,11",n/a,DOC-04,Report table,phase 0 approved,Phase 0 package
@@ -162,7 +162,7 @@ F160,B5.2,Berth occupancy timeline; vacancy is not free,R1,"1,5",n/a,INV-P2,No v
 F161,B5.3,"Versioned, sourced coach templates; no universal formula",R1,1,Journey,LAY-01,Unsupported class refused,done in phase 1,layout.test.ts
 F162,B5.3,"Cross-coach exchange configurable, off by default",Lab,5,n/a,XC-01,Flag test,done in phase 5,lab.test.ts F162
 F163,B5.3,More layouts and classes,Lab,1,Journey,LAY-02,Each has provenance,not started,none yet
-F164,B6,"Berth, window/aisle, bay, companion, coach, quiet, access, safety, no-chat preferences",R1,"6,9",Find,PREF-01,Window/aisle waits for a seated template,partly done,"berth, bay, companion and helper work; unsupported wishes are refused or set aside"
+F164,B6,"Berth, window/aisle, bay, companion, coach, quiet, access, safety, no-chat preferences",R1,"6,9",Find,PREF-01,Window/aisle waits for a seated template,partly done,form offers all; window and aisle wait for a seated layout
 F165,B6,Abstain when a declared constraint cannot be evaluated,R1,6,Find,PREF-02,Explains abstention,done in phase 6,preferences.test.ts
 F166,B6.1,Fairness audit without sensitive attributes,R2,"6,11",Staff,FAIR-01,Reports who benefits and who does not,partly done,audit.ts; full audit is phase 11
 F167,B6.1,No repeated targeting,R1,7,Requests,G7-01,Invitation cap holds,done in phase 7,apps/api tests
@@ -173,14 +173,14 @@ F171,B7.4,"Exact small solver, heuristic large solver, bounds and gap",R2,4,n/a,
 F172,B7.5,Segment-aware optimisation,R2,5,n/a,"D04,D05",General timeline proof tests,done in phase 5,"lab.test.ts; whole-journey rules are normal, part journeys are lab"
 F173,B7.6,Group consolidation (A5/J06 indivisible package governs),R2,6,Requests,D06,See DECISIONS D-07,done in phase 6,groups.test.ts
 F174,B7.7,Dynamic repair with fresh consent,R2,7,Requests,REP-01,Unrelated plans untouched,done in phase 7,apps/api tests
-F175,B7.8,Explanation (other riders' berths hidden per A1),R1,"6,9",Requests,EXP-01,Actor-specific projection,partly done,explain.test.ts; screen is phase 9
+F175,B7.8,Explanation (other riders' berths hidden per A1),R1,"6,9",Requests,EXP-01,Actor-specific projection,done in phase 9a,"swap.test.ts, explain.test.ts"
 F176,B8,"Decline, withdraw, expire, duplicate and concurrent handling",R1,7,Requests,"STM-01,D07",All orders tested,done in phase 7,apps/api tests
 F177,B9,Rate limits and abuse controls,R1,7,n/a,SEC-02,Limits tested,partly done,"limits in memory, one server only"
 F178,B9.1,Queued acceptance is never committed consent,R1,8,Requests,D08,Pending label,done in phase 8,device.test.ts; words.ts
 F179,B9.2,Protection for eleven listed abuse cases,R1,"7,11",Help,SEC-01,One test per threat,partly done,most covered in access tests; full list is phase 11
 F180,B10,Ten app modes,R2,9,All,PAR-01,Mapped in SCREEN_FLOWS,not started,none yet
-F181,B10,"Large text, dark/light, low bandwidth, screen-reader labels",R1,9,All,ACC-01,Audited both themes,not started,none yet
-F182,B10,Must not look like IRCTC or RailOne,R1,9,All,COPY-01,Visual review,not started,none yet
+F181,B10,"Large text, dark/light, low bandwidth, screen-reader labels",R1,9,All,ACC-01,Audited both themes,done in phase 9a,"look.test.ts: axe in light, dark and high contrast"
+F182,B10,Must not look like IRCTC or RailOne,R1,9,All,COPY-01,Visual review,partly done,"own colours, layout and name; the user should confirm by eye"
 F183,B11,"Mock chart, timeline, vacancies, results, consent, conflicts, repair, audit",R1,10,Staff,OPS-02,Repair view arrives in R2,not started,none yet
 F184,B11,Optimize coach nine-step flow,R2,10,Staff,OPS-06,Runs end to end,not started,none yet
 F185,B11,Demo staff roles labelled as simulated,R1,10,Staff,COPY-01,Label on every page,not started,none yet
@@ -198,7 +198,7 @@ F196,B16,"Eight comparisons, metrics and p50/p95/p99",R2,11,n/a,BEN-01,Scripts r
 F197,B16,Six ablations; report where engine does not help,R2,11,n/a,BEN-04,Negative results published,not started,none yet
 F198,B17,Ten research directions with experiment cards,Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,phase 0 approved,Phase 0 package
 F199,B18,"Auth, least privilege, short tokens, limits, validation, encryption, secrets",R1,"7,11",n/a,SEC-01,Threat table tests,partly done,"all but encryption in transit, which is phase 12"
-F200,B19,"High contrast, keyboard, simple language, no colour-only status, reduced motion",R1,"9,11",All,ACC-01,Automated plus manual audit,not started,none yet
+F200,B19,"High contrast, keyboard, simple language, no colour-only status, reduced motion",R1,"9,11",All,ACC-01,Automated plus manual audit,partly done,axe finds nothing on any screen; manual audit is phase 11
 F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,not started,none yet
 F202,B21.min,Minimum credible MVP list,R1,1-10,n/a,DOD-01,Twelve items evidenced,not started,none yet
 F203,B21.adv,Advanced release list,R2,3-11,n/a,DOD-01,Nine items evidenced,not started,none yet
@@ -218,8 +218,8 @@ F216,INN-4,Database overlap guard as second line of defence,R1,7,n/a,INN-B2,Bad 
 F217,INN-5,Decision certificate anyone can replay,R2,"4,12",Demo,INN-B3,Separate checker agrees,partly done,certificate.test.ts; public demo is phase 12
 F218,INN-6,Adoption curve: riders served by opt-in rate,R2,11,n/a,INN-B4,Curve with failed seeds,not started,none yet
 F219,INN-7,Night-only and day-only preferences,Lab,5,Find,INN-B5,Return moves validated,done in phase 5,lab.test.ts INN-7; night legs from the timetable
-F220,A1,Passenger website installable as a PWA; install never forced,R1,9,All,UI-05,Installs from a browser and works without installing,not started,none yet
-F221,J05,"Handover needs no background GPS or camera, and never asks a rider to show a ticket to a stranger",R1,9,Journey,SAFE-08,Handover completes with location and camera denied; copy never asks for a ticket,not started,none yet
-F222,G9,Printable personal summary with expiry and no credential,R1,9,Journey,G9-02,Printout shows its expiry and cannot authorize a change,not started,none yet
+F220,A1,Passenger website installable as a PWA; install never forced,R1,9,All,UI-05,Installs from a browser and works without installing,done in phase 9a,look.test.ts: Chrome reports no install problem
+F221,J05,"Handover needs no background GPS or camera, and never asks a rider to show a ticket to a stranger",R1,9,Journey,SAFE-08,Handover completes with location and camera denied; copy never asks for a ticket,done in phase 9a,site.test.ts: both blocked by the page rules; swap.test.ts finishes without them
+F222,G9,Printable personal summary with expiry and no credential,R1,9,Journey,G9-02,Printout shows its expiry and cannot authorize a change,done in phase 9a,shared-phone.test.ts
 F223,A2,Interface and code designed independently of competitors,All,0-12,n/a,ORIG-01,No competitor code or assets in the repository; checked at each gate,not started,none yet
 F224,B14,Service health check,R1,7,n/a,API-20,Reports service and database state without private data,done in phase 7,apps/api tests

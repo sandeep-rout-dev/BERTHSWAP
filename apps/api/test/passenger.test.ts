@@ -53,6 +53,14 @@ describe('The board', () => {
     }
     expect(few).toBeGreaterThan(0);
   });
+  test('“same journey” means the same start and the same end', async () => {
+    const { riders } = await busyCoach(26);
+    const trips = new Map<string, string>();
+    for (const r of riders) { const t = (await r.get(`/journeys/${r.allocationId}/timeline`)).body.ticket; trips.set(r.name, JSON.stringify([t.from, t.to])); }
+    const same = (r: Rider) => riders.filter((x) => x !== r && trips.get(x.name) === trips.get(r.name)).length;
+    const me = riders.find((r) => same(r) >= 3 && same(r) < riders.length - 1)!, { body } = await search(me, { sameJourney: true });
+    expect(body.total).toBe(same(me)); expect(body.posts.every((p: any) => p.sameJourney)).toBe(true);
+  });
   test('someone else cannot open my search, and it ends after five minutes', async () => {
     const { riders } = await busyCoach();
     const { body } = await search(riders[0]!);

@@ -2,10 +2,11 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 8 (offline use) complete, waiting for approval. The website is not built yet.
+**Status:** Phase 9a (passenger website) complete, waiting for approval. The staff website is next.
 
 ```
 npm install
+npm start                 # the website, on this computer only
 npm run walkthrough       # two riders swap berths through the real server
 npm run walkthrough:offline  # a rider accepts in a tunnel while the plan changes
 npm run server            # the demo server, on this computer only
@@ -25,7 +26,7 @@ npm run bench:journeys    # about 65 seconds; the same applies
 npm run bench:groups      # about 85 seconds; the same applies
 ```
 
-Needs Node 24 or newer. To keep families together: `npm run best -- --journeys FULL --families`. To try the part-journey experiment: `npm run best -- --journeys MIXED --lab part`. To change the train: `npm run demo -- --seed anything --riders 72 --journeys FULL`.
+Needs Node 24 or newer. The browser tests use the Chrome or Edge already on the computer. To keep families together: `npm run best -- --journeys FULL --families`. To try the part-journey experiment: `npm run best -- --journeys MIXED --lab part`. To change the train: `npm run demo -- --seed anything --riders 72 --journeys FULL`.
 
 Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirement in [TRACEABILITY.csv](TRACEABILITY.csv).
 
@@ -33,7 +34,8 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE8.md](docs/gates/PHASE8.md) |
+| Latest gate report | [PHASE9A.md](docs/gates/PHASE9A.md) |
+| Website | [WEBSITE.md](WEBSITE.md) |
 | Server | [API_REFERENCE.md](API_REFERENCE.md), [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
 | Offline use | [OFFLINE.md](OFFLINE.md) |
 | Order of work | [BACKLOG.md](BACKLOG.md) |

@@ -23,15 +23,17 @@ Every answer has `X-Server-Time`, so a device with a wrong clock can still show 
 |---|---|
 | `GET /me/journeys`, `GET /runs/{id}/layout`, `GET /journeys/{id}/timeline` | Own journeys, coach layout, ticket beside agreed berth |
 | `POST /requests`, `GET /requests`, `PATCH /requests/{id}` | Actions: PUBLISH, PAUSE, RESUME, EDIT, WITHDRAW, ARCHIVE |
-| `GET /matches`, `POST /watches` | Up to three choices now; one message later if something becomes possible |
+| `GET /matches`, `POST /watches`, `GET /watches`, `DELETE /watches/{id}` | Up to three choices now; one message later if something becomes possible |
 | `GET /plans`, `GET /plans/{id}` | Own view of a proposal |
 | `POST /plans/{id}/decisions` | `accept`, `decline` or `withdraw` |
 | `POST /plans/{id}/readiness` | The last person's readiness commits the change |
 | `POST /plans/{id}/handover-reports` | `MOVED`, `NOT_MOVED` or `NEEDS_HELP` |
 | `POST /invites`, `POST /invites/redeem` | A code that works once, for 10 minutes |
 | `POST /parties`, `/parties/{id}/invites`, `/goals`, `/leave` | Travelling together |
-| `GET /events?after=cursor`, `GET /inbox`, `PATCH /inbox/{id}` | `refresh: true` means start again from a fresh read |
-| `POST /me/preferences` | Stop all approaches for the trip |
+| `GET /events?after=cursor`, `GET /inbox`, `PATCH /inbox/{id}`, `POST /inbox/clear` | `refresh: true` means start again from a fresh read |
+| `POST /me/preferences`, `POST /me/alerts` | Stop all approaches for the trip; how to be alerted, with quiet hours |
+| `POST /matches/ask` | Ask for the possible swap that gives one berth |
+| `POST /board/search`, `GET /board/{id}?page=`, `POST /board/ask` | Coarse list of requests in the same coach; pages of one search stay the same for five minutes |
 | `POST /blocks`, `POST /reports`, `GET /cases` | Contact limits and help |
 | `POST /sharing`, `POST /sharing/revoke`, `GET /shared/{token}` | Trip stage only |
 | `DELETE /me` | Removes the rider's data and says what is kept |
@@ -64,6 +66,6 @@ Each has `code`, `retry`, `next`, and `message` in English and Hindi. The Hindi 
 
 ## Different from the specification
 
-- `GET /matches` finds the journey from the session.
-- Events are read by cursor. A live stream can be added with the website if polling is not enough.
+- `GET /matches` finds the journey from the session, or takes `?journey=`.
+- Events are read by cursor. Polling proved enough for the website, so there is no live stream.
 - Plans also accept `withdraw` through the same decisions route.

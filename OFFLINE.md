@@ -1,6 +1,6 @@
 # Working without a connection
 
-The device part is [packages/client](packages/client/src/device.ts). The website and the mobile app will both use it. Try it with `npm run walkthrough:offline`.
+The device part is [packages/client](packages/client/src/device.ts). The website uses it now, and the mobile app will. Try it with `npm run walkthrough:offline`.
 
 ## What the device keeps
 
@@ -35,9 +35,10 @@ Everything goes on sign-out, when another person signs in, or when the server sa
 
 ## Limits
 
-- The device looks for news about every 15 seconds when all is well, and waits up to a minute after repeated failures. The app decides when to call it.
+- The website looks for news every 2.5 seconds while a plan is open and about every 15 seconds otherwise. After repeated failures it waits up to a minute.
+- A call for help is also saved, and sent when the connection returns.
 - When nothing has happened, looking costs one small request.
 - Making or editing a request needs a connection. Only decisions can be saved for later.
 - Signing out without a connection clears the phone at once. The server's own session then ends by itself, within 12 hours.
-- Whoever holds an unlocked phone can read what is on it. The screen lock comes in Phase 9.
-- The app must give up on a request that takes too long. That belongs to the part that talks to the network, in Phase 9.
+- Whoever holds an unlocked phone can read what is on it. On a shared device the website can sign out after five quiet minutes.
+- A request without an answer in 10 seconds counts as no connection.

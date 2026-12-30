@@ -27,7 +27,7 @@ describe('Reading a wish back', () => {
     const w: Wish = { berth: { kinds: ['LOWER', 'SIDE_LOWER'], level: 'REQUIRED' }, near: { berth: 12, bays: 1, level: 'PREFERRED' }, location: { wish: 'QUIET', level: 'PREFERRED' }, helper: true };
     expect(describeWish(w, en)).toEqual(['It must be: Lower, Side lower.', 'You would prefer it within 1 bay of berth 12.', '“Quiet” cannot be checked on this coach, so it is set aside.', 'You would also take a berth that is just as good, to help others.', 'For the rest of your journey.']);
   });
-  test('leaves out what does not matter, and is empty when nothing is asked', () => { expect(describeWish({ berth: { kinds: ['LOWER'], level: 'IRRELEVANT' } }, en)).toEqual([]); expect(describeWish({}, en)).toEqual([]); });
+  test('leaves out what does not matter, and is empty when nothing is asked', () => { expect(describeWish({ berth: { kinds: ['LOWER'], level: 'IRRELEVANT' }, near: { berth: 3, bays: 1, level: 'IRRELEVANT' }, location: { wish: 'QUIET', level: 'IRRELEVANT' } }, en)).toEqual([]); expect(describeWish({}, en)).toEqual([]); });
   test('counts one and many properly', () => { expect(en('baysAway', { n: 1 })).toBe('1 bay away'); expect(en('baysAway', { n: 2 })).toBe('2 bays away'); expect(en('rowPeopleValue', { n: 1 })).toBe('You and 1 other'); for (const [k] of all) for (const n of [1, 3]) expect(en(k, { n })).not.toContain('(s)'); });
   test('has as many lines in Hindi', () => { const w: Wish = { berths: [3, 4], forParty: true }; expect(describeWish(w, sayIn('hi'))).toHaveLength(describeWish(w, en).length); });
 });

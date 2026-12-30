@@ -11,6 +11,8 @@ Every screen carries the active journey, the age of the connection and the label
 | Help | Report, block, official routes, delete my data | J07 |
 | Staff (separate app) | Queues, plan review, station slider, incidents, audit | J08 |
 
+Built in 9a: everything above except the family group, companion and staff screens. See [WEBSITE.md](WEBSITE.md).
+
 ## The ten app modes in spec section 10
 
 Quick Swap, Smart Swap and Preference Assist are in Find. Multi-Way, Family Reunite and Masked Communication are in Requests. Journey Hub and Seat Explorer are in Journey. Notifications are in Inbox. Offline status is on every screen.

@@ -38,3 +38,8 @@ Only `CONFIRMED` is eligible. Blocked states: `PENDING_ALLOCATION`, `JOURNEY_DIS
 A leg with no booking is `NO_BOOKING_SEEN`. It is never called free and never offered.
 
 When a coach is renamed without a verified mapping, removed, or given a new layout, it is `FROZEN`.
+
+## Added with the website
+
+- `board_searches`: one rider's search result, kept five minutes so that pages do not shift. It names bookings, so only the coarse part leaves the server.
+- `memberships.alerts`: how a rider wants alerts for this trip, with quiet hours.

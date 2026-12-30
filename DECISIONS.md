@@ -54,6 +54,11 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-39 | Clients read events by cursor; no live stream yet | Enough for the demo; revisit in Phase 9 |
 | D-40 | One saved choice per plan; a newer one replaces the older | An old acceptance can then never follow a cancellation |
 | D-41 | Requests cannot be made offline yet | They are not urgent, and stale wishes would need checking anyway |
+| D-42 | React with Vite instead of Next.js; the server offers the built site | One address and one process. Nothing here needs a server that draws pages |
+| D-43 | The website asks for news instead of holding a stream open | Simple, survives bad connections, and one small request when nothing changed |
+| D-44 | Fewer than three board results are never listed | A narrow filter could otherwise point at one person. They still take part in automatic matching |
+| D-45 | A practice control room stands in for staff until 10a | One person can finish the demo alone. It is a separate page, so the passenger pages hold no staff tools |
+| D-46 | Hindi is complete but marked as a draft | Safety and consent wording needs a person to review it before R1 |
 
 ## Open
 
@@ -63,4 +68,5 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | O-2 | Do you prefer Flutter? | Phase 9b | React Native |
 | O-3 | PostgreSQL install or Docker? | Settled | Neither: see D-36 |
 | O-4 | Is a women-only option wanted, given the sensitive data it needs? | Before R2 | Not built; block, no-chat and quiet mode only |
+| O-6 | Who can review the Hindi wording, above all consent and safety? | R1 | Stays marked as a draft |
 | O-5 | Who can review the legal and railway-domain questions? | Before any live use | Synthetic demo only |

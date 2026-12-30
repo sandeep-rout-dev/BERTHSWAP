@@ -1,6 +1,6 @@
 # Architecture
 
-What exists after Phase 8. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
+What exists after Phase 9a. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
 
 | Package | Job | Depends on |
 |---|---|---|
@@ -10,6 +10,7 @@ What exists after Phase 8. Later parts are described in [technology choices](res
 | `packages/simulator` | Made-up worlds, requests, mock bookings, written cases | `domain` |
 | `apps/api` | The demo server: sign-in, consent, commit, staff tools, housekeeping | Everything except `lab`, plus Fastify and PostgreSQL |
 | `packages/client` | What a phone or browser remembers, and safe replay of saved decisions | Nothing |
+| `apps/web` | The passenger website and the practice control room | `client`, `domain`, saved cases, React |
 | `packages/lab` | Command line and benchmark | All of the above |
 
 **One way in.** Untrusted data enters only through `parseChart`. It drops unknown fields, reports every problem and repairs nothing. A chart that passes is frozen.
@@ -20,4 +21,6 @@ What exists after Phase 8. Later parts are described in [technology choices](res
 
 **Commit.** Only the last readiness check commits. The server then reads everything again, asks the separate checker, writes all berths at once, and saves the audit record, cancelled offers and events in the same transaction. If the checker and the engine were both wrong, the database still refuses.
 
-**No build step.** Node runs the TypeScript directly. `npm run check` runs types, tests and saved cases.
+**One address.** The server also offers the built website, so there is no second server and no access from other sites to allow.
+
+**One build step.** Node runs the TypeScript directly; only the website is built, by Vite. `npm run check` runs types, tests and saved cases.

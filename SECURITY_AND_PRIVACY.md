@@ -1,6 +1,6 @@
 # Security and privacy
 
-What is built after Phase 7. The wider picture is in the [threat model](THREAT_MODEL.md) and [data lifecycle](DATA_LIFECYCLE.md).
+What is built after Phase 9a. The wider picture is in the [threat model](THREAT_MODEL.md) and [data lifecycle](DATA_LIFECYCLE.md).
 
 | Risk | What the server does |
 |---|---|
@@ -15,7 +15,10 @@ What is built after Phase 7. The wider picture is in the [threat model](THREAT_M
 | Guessing codes | Five guesses per sign-in code; limits on claims, invitations and reports |
 | Stolen database | Tokens, personal codes, invitations and share links are stored only as fingerprints. Practice sign-in codes are readable for 5 minutes, because the practice inbox shows them |
 | Oversized or odd input | 32 KB limit; unknown fields refused; every value checked by schema; queries never built from text a person typed |
-| Caches | Every answer says `no-store` |
+| Caches | Every answer says `no-store`. The offline copy holds only the site itself |
+| Finding a person through the board | Berth type and a third of the coach only; fewer than three results are never listed; results belong to one rider and end after five minutes |
+| Scripts from outside, or the site inside another page | Refused by the page's own rules |
+| Someone using the phone next | Sign-out clears everything in every tab; optional sign-out after five quiet minutes |
 
 ## Kept for how long
 
@@ -33,4 +36,5 @@ What is built after Phase 7. The wider picture is in the [threat model](THREAT_M
 - No encryption in transit: the server listens only on this computer. HTTPS is needed before hosting (Phase 12).
 - Limits are counted in memory, so they restart with the server and do not cover a second one.
 - Anyone who can create a demo gets its staff tokens. That is right for a sandbox and wrong for anything else.
+- Whoever holds an unlocked phone can read what is on it until sign-out.
 - No outside security review.

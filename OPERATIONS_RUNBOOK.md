@@ -4,7 +4,7 @@ For the demo on one computer. Hosting is Phase 12.
 
 | Task | How |
 |---|---|
-| Start | `npm install`, then `npm run server`. The first start builds a database and can take up to a minute |
+| Start | `npm install`, then `npm start`, which builds the website and starts the server. The first start also builds a database and can take up to a minute. `npm run server` skips the build |
 | Check | Open `http://127.0.0.1:4310/v1/health` |
 | See it work | `npm run walkthrough` |
 | Stop | Ctrl+C. If a window was closed or crashed, `npm run db:stop` closes the database left running |
