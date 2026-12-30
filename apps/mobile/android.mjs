@@ -10,10 +10,10 @@ prepare();
 check();
 rmSync(join(app, 'android'), { recursive: true, force: true });
 run(process.execPath, ['node_modules/expo/bin/cli', 'prebuild', '--platform', 'android', '--no-install']);
-const android = join(app, 'android'), ndk = readdirSync(join(sdk, 'ndk')).sort().at(-1), gradle = join(android, 'build.gradle'), props = join(android, 'gradle.properties');
+const android = join(app, 'android'), newest = (part, name = (x) => x) => readdirSync(join(sdk, part)).map(name).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1), ndk = newest('ndk'), tools = newest('build-tools'), platform = newest('platforms', (x) => x.replace('android-', '')), gradle = join(android, 'build.gradle'), props = join(android, 'gradle.properties');
 writeFileSync(props, `${readFileSync(props, 'utf8')}\nandroid.builder.sdkDownload=false\nreactNativeArchitectures=arm64-v8a,x86_64\norg.gradle.jvmargs=-Xmx3072m\norg.gradle.workers.max=6\n`);
-// The newest NDK that is installed, instead of one that would have to be downloaded.
-writeFileSync(gradle, `ext { ndkVersion = "${ndk}" }\n${readFileSync(gradle, 'utf8')}`.replace(/^(ext \{ ndkVersion = "[^"]+" \})\n([\s\S]*?buildscript \{)/, '$2\n  $1'));
+// The newest parts that are installed, instead of ones that would have to be downloaded.
+writeFileSync(gradle, readFileSync(gradle, 'utf8').replace('buildscript {', `buildscript {\n  ext { ndkVersion = "${ndk}"; buildToolsVersion = "${tools}"; compileSdkVersion = ${parseInt(platform, 10)}; targetSdkVersion = ${parseInt(platform, 10)} }`));
 writeFileSync(join(android, 'local.properties'), `sdk.dir=${sdk.replaceAll('\\', '/')}\n`);
 const windows = process.platform === 'win32';
 run(windows ? 'cmd.exe' : './gradlew', [...(windows ? ['/c', '.\\gradlew.bat'] : []), 'assembleRelease', '--no-daemon', '--console=plain'], { cwd: android, env: { ...process.env, NODE_ENV: 'production', GRADLE_USER_HOME: join(folder, 'gradle'), EXPO_NO_TELEMETRY: '1' } });

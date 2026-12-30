@@ -20,13 +20,14 @@ describe('The demo ticket file (F022)', () => {
     ['runs something', () => bytes(text.replace('/Type /Catalog', '/Type /Catalog /OpenAction 9 0 R')), 'UNSUPPORTED'], ['script', () => bytes(text.replace('/Type /Page ', '/Type /Page /JavaScript (x) ')), 'UNSUPPORTED'], ['hidden name', () => bytes(text.replace('/Type /Page ', '/Type /Page /Java#53cript (x) ')), 'UNSUPPORTED'], ['link', () => bytes(text.replace('/Type /Page ', '/Type /Page /Annots [] ')), 'UNSUPPORTED'], ['packed', () => bytes(text.replace('/Length', '/Filter /FlateDecode /Length')), 'UNSUPPORTED'],
     ['no mark', () => bytes(text.replace(MARK, 'ELECTRONIC RESERVATION SLIP')), 'NOT_DEMO'], ['real-looking number', () => bytes(text.replace('DEMO-000001', '4512345678 ')), 'DAMAGED'], ['cut short', () => file.slice(0, 700), 'DAMAGED'], ['two trains of data', () => bytes(text.replace('Demo: ', 'Dem0: ')), 'DAMAGED'],
   ] as const)('refused: %s', (_n, make, expected) => expect(why(make())).toBe(expected));
+  test('a fact given twice is not trusted', () => { const r = readTicket(bytes(text.replace('(Date: 2027-01-10) Tj T*', '(Date: 2027-01-10) Tj T*\n(Date: 2027-02-11) Tj T*'))); expect(r.ok && [r.ticket.date, r.sure.date]).toEqual(['', 'CHECK']); });
   test('random damage never crashes it or invents a rider', () => { for (let i = 0; i < 400; i++) { const b = file.slice(); for (let k = 0; k < 3; k++) b[(i * 7919 + k * 104729) % b.length] = (i * 31 + k * 17) % 256; const r = readTicket(b); if (r.ok) for (const x of r.ticket.riders) expect(x.reference).toMatch(/^DEMO-[A-Z0-9]{6}$/); } });
 });
 
 describe('The guide (F066)', () => {
   const ask = (q: string, lang: 'en' | 'hi' = 'en') => askGuide(q, lang, sayIn(lang), [{ name: 'Station C', time: '12:00' }]);
   test('answers from its list with a source and a date', () => { expect(ask('Can I change my ticket here?')!.text).toMatch(/Nothing here changes/); expect(ask('How much does it cost?')!.source).toMatch(/2026-12-30/); expect(ask('क्या यह असली है?', 'hi')!.text).toMatch(/सिमुलेशन/); expect(ask('When do we reach Station C?')!.text).toBe('The made-up train reaches Station C at 12:00.'); });
-  test('says it does not know instead of guessing', () => { for (const q of ['Will it rain tomorrow?', 'Which platform?', 'What medicine should I take?', '', 'ट्रेन में खाना कब मिलेगा?']) expect(ask(q), q).toBeNull(); });
+  test('says it does not know instead of guessing', () => { for (const q of ['Will it rain tomorrow?', 'Which platform?', 'What medicine should I take?', 'I feel like a song', 'Is there an illustrated map?', '', 'ट्रेन में खाना कब मिलेगा?']) expect(ask(q), q).toBeNull(); });
   test('danger comes first', () => expect(ask('My ticket change can wait, I need a doctor')!.text).toMatch(/112/));
   test('no answer promises, sells or claims to be official', () => { for (const e of GUIDE) { expect(e.answer[0]).not.toMatch(/guarantee|we will move|approved by/i); expect(e.answer[1]).toMatch(/[\u0900-\u097f]/); } expect(TEXT.guideUnknown[0]).toMatch(/does not know/); });
 });
