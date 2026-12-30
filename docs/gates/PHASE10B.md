@@ -12,7 +12,7 @@
    - explanations compared with trying every set of swaps on 60 small coaches;
    - a repair in a coach of 60, after which every unrelated plan was exactly as before;
    - answers refused after a rider paused, opted out, blocked someone, or the train changed.
-   - 26 bugs put in on purpose: @BUGS@
+   - 26 bugs put in on purpose: 19 caught at first and 25 after new tests. The last changes nothing, because a second check does the same job.
 4. **Invariant violations.** None. Looking and explaining created no plan.
 5. **Speed.** Five made-up full coaches, 72 riders all asking: 0.8 to 0.9 seconds each, and the number helped was proved the most possible every time. Explaining one choice took about as long. Measured once on this computer, with other programs running.
 6. **Real problems found and fixed.** The list of swaps left out closed itself every few seconds.
