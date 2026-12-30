@@ -7,7 +7,7 @@
    - The practice operator can optimize a coach in the specification's nine steps: look, connect, list every circle, choose, check a second way, explain, ask, review and change.
    - For any swap, chosen or left out, the page says what fixing it first would cost everybody else.
    - When a plan breaks, the reviewer can look for a replacement among the riders it could still concern. Everyone is asked again from the beginning.
-3. **Tests.** All @N@ pass. They cover:
+3. **Tests.** All 1,071 pass, and the 8 phone tests. They cover:
    - **OPS-06:** from looking to changed berths in the browser, with one rider on a phone-sized screen;
    - explanations compared with trying every set of swaps on 60 small coaches;
    - a repair in a coach of 60, after which every unrelated plan was exactly as before;
