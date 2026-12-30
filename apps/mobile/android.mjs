@@ -16,7 +16,12 @@ writeFileSync(props, `${readFileSync(props, 'utf8')}\nandroid.builder.sdkDownloa
 writeFileSync(gradle, readFileSync(gradle, 'utf8').replace('buildscript {', `buildscript {\n  ext { ndkVersion = "${ndk}"; buildToolsVersion = "${tools}"; compileSdkVersion = ${parseInt(platform, 10)}; targetSdkVersion = ${parseInt(platform, 10)} }`));
 writeFileSync(join(android, 'local.properties'), `sdk.dir=${sdk.replaceAll('\\', '/')}\n`);
 const windows = process.platform === 'win32';
-run(windows ? 'cmd.exe' : './gradlew', [...(windows ? ['/c', '.\\gradlew.bat'] : []), 'assembleRelease', '--no-daemon', '--console=plain'], { cwd: android, env: { ...process.env, NODE_ENV: 'production', GRADLE_USER_HOME: join(folder, 'gradle'), EXPO_NO_TELEMETRY: '1' } });
+// Some Android tools on Windows still stop at 260 characters, so the build runs from a borrowed drive letter that is given back afterwards.
+const letter = windows ? [...'ZYXWVUTSR'].find((l) => !existsSync(`${l}:/`)) : null, short = letter ? `${letter}:/` : `${folder}/`;
+if (letter) run('subst.exe', [`${letter}:`, folder]);
+try {
+  run(windows ? 'cmd.exe' : './gradlew', [...(windows ? ['/c', '.\\gradlew.bat'] : []), 'assembleRelease', '--no-daemon', '--console=plain'], { cwd: `${short}apps/mobile/android`, env: { ...process.env, NODE_ENV: 'production', GRADLE_USER_HOME: join(folder, 'gradle'), EXPO_NO_TELEMETRY: '1' } });
+} finally { if (letter) run('subst.exe', [`${letter}:`, '/D']); }
 const out = join(folder, 'berthswap-simulation.apk');
 mkdirSync(folder, { recursive: true });
 copyFileSync(join(android, 'app/build/outputs/apk/release/app-release.apk'), out);
