@@ -248,7 +248,7 @@ export async function planView(tx: Tx, w: World, s: Session, run: Run, id: strin
     ...base, state: p.state, digest: p.digest, runRevision: p.run_revision, expiresAt: (p.state === 'READY_CHECK' ? p.ready_by! : p.expires_at).toISOString(), myDecision: mine.decision, ready: mine.ready_at !== null,
     waitingForOthers: mine.decision === 'ACCEPTED' && members.some((m) => m !== mine && m.decision !== 'ACCEPTED'), review: p.review, reviewPolicy: p.review ? 'A practice reviewer checks this. It is a demo rule, not a railway requirement.' : 'No review step in this demo.',
     changedFields, view: { ...view, expiresAt: undefined },
-    ...(p.state === 'HANDOVER_PENDING' || p.state === 'DISPUTED' || p.state === 'COMPLETED' ? { handover: { phrase: `${WORDS[parseInt(phrase[0]!, 16)]} ${WORDS[parseInt(phrase[1]!, 16)]}`, code: String(parseInt(phrase.slice(2, 8), 16) % 10_000).padStart(4, '0'), myReport: mine.report ?? 'UNKNOWN', by: p.handover_by?.toISOString() ?? null } } : {}),
+    ...(p.state === 'HANDOVER_PENDING' || p.state === 'DISPUTED' || p.state === 'COMPLETED' ? { handover: { ...(p.state === 'HANDOVER_PENDING' && { phrase: `${WORDS[parseInt(phrase[0]!, 16)]} ${WORDS[parseInt(phrase[1]!, 16)]}`, code: String(parseInt(phrase.slice(2, 8), 16) % 10_000).padStart(4, '0') }), myReport: mine.report ?? 'UNKNOWN', by: p.handover_by?.toISOString() ?? null } } : {}),
   } };
 }
 

@@ -139,7 +139,7 @@ export class Device {
     try { const r = await this.send({ method: 'GET', path, token, headers: {} }); return r.status === 200 ? r.body : null; } catch { this.online = false; return null; }
   }
   /** The words riders use to find each other. Only ever read fresh, and never kept. */
-  async handover(planId: string): Promise<Handover | null> { return ((await this.read(`/plans/${planId}`)) as { handover?: Handover } | null)?.handover ?? null; }
+  async handover(planId: string): Promise<Handover | null> { const h = ((await this.read(`/plans/${planId}`)) as { handover?: Partial<Handover> } | null)?.handover; return h?.phrase ? (h as Handover) : null; }
   /** Does something that cannot wait for later. If the answer is lost, the same action again uses the same key. */
   async act(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<Acted> {
     const token = await this.token(), what = `${method} ${path} ${JSON.stringify(body)}`, key = this.unanswered.get(what) ?? this.newId();

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import { harness, planOf, wants, type Demo, type Rider } from './harness.ts';
+import { decide, harness, planOf, ready, wants, type Demo, type Rider } from './harness.ts';
 
 const h = harness();
 /** A coach of 72 where many people ask, with automatic matching off so that the board has something to show. */
@@ -115,6 +115,19 @@ describe('Choosing one of the possible swaps', () => {
     expect((await asha.get(`/matches?journey=${dev.allocationId}`)).status).toBe(404);
     await d.staff.operator.send('POST', `/runs/${d.runId}/mode`, { mode: 'PAUSED', seenRunRevision: 1, reason: 'test' });
     expect((await asha.send('POST', '/matches/ask', { journeyId: asha.allocationId, berth: 2 })).body.code).toBe('RUN_FROZEN');
+  });
+});
+
+describe('The handover words', () => {
+  test.each([['MOVED', 'COMPLETED'], ['NEEDS_HELP', 'DISPUTED']])('stop working once the handover is over: %s', async (said, state) => {
+    const d = await h.demo({ case: 'D01', policy: { review: false } }), [asha, dev] = await d.all('asha', 'dev') as [Rider, Rider];
+    await wants(asha, 2); await wants(dev, 1); const p = await planOf(asha);
+    for (const r of [asha, dev]) await decide(r, p, 'accept');
+    for (const r of [asha, dev]) await ready(r, p);
+    expect((await planOf(asha)).handover).toMatchObject({ phrase: expect.any(String), code: expect.stringMatching(/^\d{4}$/) });
+    for (const r of [asha, dev]) await r.send('POST', `/plans/${p.id}/handover-reports`, { report: said });
+    const after = await planOf(asha);
+    expect(after.state).toBe(state); expect(after.handover.myReport).toBe(said); expect(after.handover).not.toHaveProperty('phrase'); expect(after.handover).not.toHaveProperty('code');
   });
 });
 
