@@ -70,6 +70,9 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-55 | Messages are never translated by machine | A wrong translation about a swap could mislead. Ready-made messages are translated by hand |
 | D-56 | No further languages until a person can review them | Consent and safety wording must be right |
 | D-57 | The train moves on a practice clock that the control room starts | The made-up dates are not today's, and a demo should not take a day |
+| D-58 | An optimizer answer is refused if anything behind it changed | Better to work it out again than to ask people about something that no longer holds |
+| D-59 | A repair looks at the riders connected to the broken plan, and no further | Riders with no path of possible exchanges between them cannot affect one another, which Phase 4 tested |
+| D-60 | Blocks are never mentioned to staff in an explanation | A swap that a block prevents is simply not listed |
 
 ## Open
 

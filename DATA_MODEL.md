@@ -57,3 +57,7 @@ When a coach is renamed without a verified mapping, removed, or given a new layo
 - `feedback`: one private answer per person and plan. Staff see totals of five or more.
 - `runs.travel`: when the practice train started, and its speed.
 - `shares.opened_at`: when a companion link was opened, the last 19 times.
+
+## Added for optimizing
+
+- `optimizations`: one answer of the optimizer, the fingerprint of what it rested on, and the plans it became. It names bookings, so staff see only the berths in it.

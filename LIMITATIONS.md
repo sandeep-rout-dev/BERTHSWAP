@@ -29,6 +29,6 @@ BerthSwap is a demonstration. Do not use it to decide where to sit on a real tra
 - Anyone who can make a demo receives its staff keys. That suits a sandbox and nothing else.
 - Alerts appear only inside the site.
 - A journey closes by the demo's clock, two days after it is made, not when the train arrives.
-- The phone app has not been tried on a real phone. The full coach optimizer for staff and more languages are not built.
+- The phone app has not been tried on a real phone. More languages are not built.
 - The chat filter works by pattern and can be fooled. The reminder before a stop works only while the site or app is open.
 - With a full coach of families, finding the best answer can take up to 2.4 seconds and the result may be "best found", not proved.

@@ -46,9 +46,9 @@ Every answer has `X-Server-Time`, so a device with a wrong clock can still show 
 
 | Role | Routes |
 |---|---|
-| Operator | `POST /runs/{id}/match`, `/mode`, `/changes`, `/travel`, `/memberships/revoke`, `GET /staff/results` |
+| Operator | `POST /runs/{id}/match`, `/mode`, `/changes`, `/travel`, `/memberships/revoke`, `GET /staff/results`, `POST /staff/optimize`, `GET /staff/optimize/{id}`, and its `/explain` and `/send` |
 | All | `GET /staff/desk`: the train and this role's queue |
-| Reviewer | `GET /reviews`, `POST /reviews/{plan}/decision`, `POST /staff/plans/{id}/view` (needs a reason, which is recorded; compares berths stop by stop), `POST /staff/plans/{id}/dry` (tries a combination, saves nothing) |
+| Reviewer | `GET /reviews`, `POST /reviews/{plan}/decision`, `POST /staff/plans/{id}/view` (needs a reason, which is recorded; compares berths stop by stop), `POST /staff/plans/{id}/dry` (tries a combination, saves nothing), `/repair` (looks for a replacement) and `/repair/send` |
 | Reviewer, moderator | `POST /staff/desk/{id}` (`TAKE`, `RELEASE`, `DONE`), `/notes`, `GET /staff/desk/{id}/history` |
 | Reviewer, operator | `GET /staff/coach` |
 | Moderator | `GET /cases`, `POST /cases/{id}/resolve`, `POST /staff/cases/{id}/export` |

@@ -82,12 +82,12 @@ F080,J08,"Case number, appeal, redacted export, auditable closure",R1,10,Staff,O
 F081,A4,"Each research bet has a comparison, a counterexample and a keep-or-drop result",Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,phase 0 approved,Phase 0 package
 F082,G1,Private near-miss explanation,Lab,6,Find,G1-01,Beats generic empty result without leaking,done in phase 6,explain.test.ts G1; repeated-query limits are phase 7
 F083,G2,Preserve scarce options as tie-break,Lab,6,n/a,G2-01,Includes a throughput-loss case,not started,moved to phase 11: needs riders arriving over time
-F084,G3,Private backup after decline,Lab,7,n/a,G3-01,Zero stale consents,not started,none yet
+F084,G3,Private backup after decline,Lab,7,n/a,G3-01,Zero stale consents,not started,"moved to phase 11, to be measured against the repair built in 10b"
 F085,G4,Return plan for partial overlap,Lab,5,Journey,"D04,G4-01",Rejects missing return,done in phase 5,lab.test.ts; benchmarks/phase5.csv
 F086,G5,Worst-member group optimisation,R2,6,Requests,G5-01,Beats average-only on asymmetric groups,done in phase 6,groups.test.ts G5; benchmarks/phase6.csv
 F087,G6,Disruption rehearsal,Lab,11,Staff,G6-01,No invented probability,not started,none yet
 F088,G7,Quiet participation,R1,"7,9",Requests,G7-01,Opt-out holds on second device,done in phase 9a,rules.test.ts; summary mode for messages
-F089,G8,Explain optimizer decision,R2,"6,10",Staff,G8-01,Agrees with enumeration,partly done,forcedChoice; the staff can try combinations; the full explanation is 10b
+F089,G8,Explain optimizer decision,R2,"6,10",Staff,G8-01,Agrees with enumeration,done in phase 10b,explain.test.ts: agrees with trying every set on 60 coaches; staff.test.ts in the browser
 F090,G9,Shared-device journey,R1,9,All,G9-01,Back button reveals nothing,done in phase 9a,shared-phone.test.ts
 F091,G10,Learn when waiting helps,Lab,11,n/a,G10-01,Sparse and dense results reported,not started,none yet
 F092,A5.data,"Run, call and leg identity; rights keyed by leg",R1,1,n/a,"D05,D10",Repeated station resolved,done in phase 1,"route, timeline tests"
@@ -164,7 +164,7 @@ F162,B5.3,"Cross-coach exchange configurable, off by default",Lab,5,n/a,XC-01,Fl
 F163,B5.3,More layouts and classes,Lab,1,Journey,LAY-02,Each has provenance,not started,none yet
 F164,B6,"Berth, window/aisle, bay, companion, coach, quiet, access, safety, no-chat preferences",R1,"6,9",Find,PREF-01,Window/aisle waits for a seated template,partly done,form offers all; window and aisle wait for a seated layout
 F165,B6,Abstain when a declared constraint cannot be evaluated,R1,6,Find,PREF-02,Explains abstention,done in phase 6,preferences.test.ts
-F166,B6.1,Fairness audit without sensitive attributes,R2,"6,11",Staff,FAIR-01,Reports who benefits and who does not,partly done,audit.ts; full audit is phase 11
+F166,B6.1,Fairness audit without sensitive attributes,R2,"6,11",Staff,FAIR-01,Reports who benefits and who does not,partly done,audit.ts and the Who is helped page; full audit is phase 11
 F167,B6.1,No repeated targeting,R1,7,Requests,G7-01,Invitation cap holds,done in phase 7,apps/api tests
 F168,B7.1,Preference graph with edge metadata,R1,2,n/a,CYC-01,No edge if hard rule fails,done in phase 2,graph.ts; engine.test.ts
 F169,B7.2,Four baselines,R1,2,n/a,BEN-03,"No swap, FCFS, greedy, preference ranked",done in phase 2,engine.test.ts; benchmarks/phase2.csv
@@ -172,7 +172,7 @@ F170,B7.3,SCC pruning and bounded enumeration with documented complexity,R2,3,n/
 F171,B7.4,"Exact small solver, heuristic large solver, bounds and gap",R2,4,n/a,ORA-01,Zero invalid results,done in phase 4,"best, pack, oracle tests; benchmarks/phase4.csv"
 F172,B7.5,Segment-aware optimisation,R2,5,n/a,"D04,D05",General timeline proof tests,done in phase 5,"lab.test.ts; whole-journey rules are normal, part journeys are lab"
 F173,B7.6,Group consolidation (A5/J06 indivisible package governs),R2,6,Requests,D06,See DECISIONS D-07,done in phase 6,groups.test.ts
-F174,B7.7,Dynamic repair with fresh consent,R2,7,Requests,REP-01,Unrelated plans untouched,done in phase 7,apps/api tests
+F174,B7.7,Dynamic repair with fresh consent,R2,7,Requests,REP-01,Unrelated plans untouched,done in phase 10b,optimize.test.ts: a repair leaves every unrelated plan as it was
 F175,B7.8,Explanation (other riders' berths hidden per A1),R1,"6,9",Requests,EXP-01,Actor-specific projection,done in phase 9a,"swap.test.ts, explain.test.ts"
 F176,B8,"Decline, withdraw, expire, duplicate and concurrent handling",R1,7,Requests,"STM-01,D07",All orders tested,done in phase 7,apps/api tests
 F177,B9,Rate limits and abuse controls,R1,7,n/a,SEC-02,Limits tested,partly done,"limits in memory, one server only"
@@ -181,8 +181,8 @@ F179,B9.2,Protection for eleven listed abuse cases,R1,"7,11",Help,SEC-01,One tes
 F180,B10,Ten app modes,R2,9,All,PAR-01,Mapped in SCREEN_FLOWS,done in phase 9b,SCREEN_FLOWS.md; PHONE.md lists every task on both
 F181,B10,"Large text, dark/light, low bandwidth, screen-reader labels",R1,9,All,ACC-01,Audited both themes,done in phase 9a,"look.test.ts: axe in light, dark and high contrast"
 F182,B10,Must not look like IRCTC or RailOne,R1,9,All,COPY-01,Visual review,partly done,"own colours, layout and name; the user should confirm by eye"
-F183,B11,"Mock chart, timeline, vacancies, results, consent, conflicts, repair, audit",R1,10,Staff,OPS-02,Repair view arrives in R2,done in phase 10a,"staff.test.ts: chart, free berths, results, consent, conflicts, record; repair is 10b"
-F184,B11,Optimize coach nine-step flow,R2,10,Staff,OPS-06,Runs end to end,not started,none yet
+F183,B11,"Mock chart, timeline, vacancies, results, consent, conflicts, repair, audit",R1,10,Staff,OPS-02,Repair view arrives in R2,done in phase 10b,"staff.test.ts: all views, repair included"
+F184,B11,Optimize coach nine-step flow,R2,10,Staff,OPS-06,Runs end to end,done in phase 10b,staff.test.ts OPS-06: nine steps end to end
 F185,B11,Demo staff roles labelled as simulated,R1,10,Staff,COPY-01,Label on every page,done in phase 10a,staff.test.ts: label on every staff screen
 F186,B12,Mock PNR service and labelled deterministic simulator,R1,1,n/a,SIM-01,"Same seed, same manifest",done in phase 1,"generate, pnr tests"
 F187,B12,All simulator parameters including RAC and connectivity loss,R2,"1,11",n/a,SIM-02,Each parameter covered,partly done,all but behaviour over a whole simulated train
@@ -201,7 +201,7 @@ F199,B18,"Auth, least privilege, short tokens, limits, validation, encryption, s
 F200,B19,"High contrast, keyboard, simple language, no colour-only status, reduced motion",R1,"9,11",All,ACC-01,Automated plus manual audit,partly done,axe finds nothing on any screen; manual audit is phase 11
 F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,not started,none yet
 F202,B21.min,Minimum credible MVP list,R1,1-10,n/a,DOD-01,Twelve items evidenced,done in phase 10a,docs/gates/R1_CHECK.md
-F203,B21.adv,Advanced release list,R2,3-11,n/a,DOD-01,Nine items evidenced,not started,none yet
+F203,B21.adv,Advanced release list,R2,3-11,n/a,DOD-01,Nine items evidenced,done in phase 10b,"all listed items work: loops of 3 and 4, whole coach, timelines, later bookings, groups, repair, offline and outside solver"
 F204,B21.str,Whole-train optimisation,Lab,"4,11",n/a,BEN-05,Ten coaches solved,partly done,same-coach whole train works; cross-coach is lab
 F205,B21.str,Robust optimisation under changes,Lab,11,n/a,G6-01,Compared with nominal,not started,none yet
 F206,B21.str,Privacy-preserving journey verification design,Lab,11,n/a,DOC-07,Design only,not started,none yet

@@ -2,7 +2,7 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 9b (phone app, circles, groups and chat) complete, waiting for approval. The first usable demonstration (R1) is built.
+**Status:** Phase 10b (coach optimizer, explanations and repairs for staff) complete, waiting for approval. The first usable demonstration (R1) is built.
 
 ```
 npm install
@@ -35,7 +35,7 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE9B.md](docs/gates/PHASE9B.md), [R1 check](docs/gates/R1_CHECK.md) |
+| Latest gate report | [PHASE10B.md](docs/gates/PHASE10B.md), [R1 check](docs/gates/R1_CHECK.md) |
 | Website and staff | [WEBSITE.md](WEBSITE.md), [STAFF.md](STAFF.md) |
 | Phone app | [PHONE.md](PHONE.md) |
 | Limits | [LIMITATIONS.md](LIMITATIONS.md) |

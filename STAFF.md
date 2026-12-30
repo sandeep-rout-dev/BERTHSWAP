@@ -6,9 +6,9 @@ Run `npm start`, open the practice control room, start a sample, then open a rol
 
 | Role | Sees | Can do |
 |---|---|---|
-| Reviewer | Plans in the queue, the coach, a full plan after giving a reason | Approve one exact version, reject, try and suggest another combination, note |
+| Reviewer | Plans in the queue, the coach, a full plan after giving a reason | Approve one exact version, reject, try and suggest another combination, repair a plan that broke, note |
 | Moderator | What was reported and how the change stands, never who reported it | Answer and close a case, note, make a copy without identities |
-| Operator | The train, the coach, the best choice now | Pause, freeze and restart matching; change the made-up train; send suggestions |
+| Operator | The train, the coach, the best choice now and who it helps | Pause, freeze and restart matching; change the made-up train; optimize a coach and send the result as suggestions |
 | Auditor | The whole record | Nothing: read only |
 
 ## Rules it keeps
@@ -24,9 +24,23 @@ Run `npm start`, open the practice control room, start a sample, then open a rol
 - A copy of a case leaves out the rider's own words, because they could say who it is. Numbers, addresses and booking references are removed from notes.
 - A rider can appeal a closed case once.
 
+## Optimizing a coach
+
+Start the sample **For the operator: five riders**, let the computer play all five, open the operator and choose **Optimize**.
+
+1. Steps 1 to 6 only look. Nobody is asked and nothing is saved except the answer itself.
+2. Step 5 replays the answer in a separate checker. If the two disagree, it cannot be sent.
+3. **Why not this one?** runs the search again with that swap fixed, and says how many fewer people would be helped.
+4. Sending is refused if anything has changed since: a request, a block, a group, a berth or the train.
+5. Steps 7 to 9 follow the real plans.
+
+## Repairing a plan
+
+A plan that ends early appears in the reviewer's queue. The search covers the riders who are left, everyone they could exchange with, and so on outwards. Nobody outside that circle shares a possible swap with them, so their plans are not touched. The old plan stays ended, and no earlier yes counts.
+
 ## Limits
 
 - One person per role in each demo.
 - English only.
 - Names written into a note by staff cannot be spotted. The page asks staff not to write them.
-- The nine-step "optimize coach" view, the explanation of a choice against its alternatives, and repair plans belong to 10b.
+- Repairs are offered when automatic matching is off. When it is on, the server looks again by itself.
