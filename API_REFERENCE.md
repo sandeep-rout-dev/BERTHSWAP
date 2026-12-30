@@ -35,14 +35,18 @@ Every answer has `X-Server-Time`, so a device with a wrong clock can still show 
 | `POST /matches/ask` | Ask for the possible swap that gives one berth |
 | `POST /board/search`, `GET /board/{id}?page=`, `POST /board/ask` | Coarse list of requests in the same coach; pages of one search stay the same for five minutes |
 | `POST /blocks`, `POST /reports`, `GET /cases`, `POST /cases/{id}/appeal` | Contact limits and help |
-| `POST /sharing`, `POST /sharing/revoke`, `GET /shared/{token}` | Trip stage only |
+| `GET /sharing`, `POST /sharing`, `POST /sharing/revoke`, `GET /shared/{token}` | Trip stage only. A new link ends the one before |
+| `GET /parties`, `POST /parties/{id}/polls`, `POST /polls/{id}/vote` | The rider's own group, and opinions in it |
+| `GET /rooms/{id}`, `POST /rooms/{id}/join`, `/messages`, `/report` | Chat for a plan or a group. `join` sets `OFF`, `PRESETS` or `TEXT` |
+| `GET /journeys/{id}/travel` | Where the made-up train is |
+| `POST /plans/{id}/feedback` | `GOOD`, `MIXED` or `BAD`, private |
 | `DELETE /me` | Removes the rider's data and says what is kept |
 
 ## Simulated staff
 
 | Role | Routes |
 |---|---|
-| Operator | `POST /runs/{id}/match`, `/mode`, `/changes`, `/memberships/revoke`, `GET /staff/results` |
+| Operator | `POST /runs/{id}/match`, `/mode`, `/changes`, `/travel`, `/memberships/revoke`, `GET /staff/results` |
 | All | `GET /staff/desk`: the train and this role's queue |
 | Reviewer | `GET /reviews`, `POST /reviews/{plan}/decision`, `POST /staff/plans/{id}/view` (needs a reason, which is recorded; compares berths stop by stop), `POST /staff/plans/{id}/dry` (tries a combination, saves nothing) |
 | Reviewer, moderator | `POST /staff/desk/{id}` (`TAKE`, `RELEASE`, `DONE`), `/notes`, `GET /staff/desk/{id}/history` |
@@ -64,7 +68,7 @@ Each has `code`, `retry`, `next`, and `message` in English and Hindi. The Hindi 
 | MEMBERSHIP_REVOKED | 403 | No |
 | NOT_AVAILABLE | 404 | No. Used alike for blocks, other people's things and missing things |
 | RATE_LIMITED | 429 | Later |
-| CANNOT_CHECK, EXCLUDED_ALL, ALREADY_SUITS, NOT_ELIGIBLE | 422 | No |
+| TEXT_NOT_ALLOWED, CANNOT_CHECK, EXCLUDED_ALL, ALREADY_SUITS, NOT_ELIGIBLE | 422 | No |
 | BAD_REQUEST, NOT_SYNTHETIC, TOO_LARGE, UNAUTHENTICATED, INTERNAL | 400, 400, 413, 401, 500 | See `retry` |
 
 ## Different from the specification

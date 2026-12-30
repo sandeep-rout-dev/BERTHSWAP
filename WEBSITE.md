@@ -45,5 +45,5 @@ Signing out clears everything, in every tab, with or without a connection. Demo 
 - The Hindi is a draft that nobody has reviewed. English messages and Hindi messages carry the same facts; a test checks that.
 - Checked with an automatic accessibility checker and by keyboard, not with people who use screen readers.
 - Alerts appear only inside the site. There are no push messages or sounds.
-- Family groups, chat, a companion link and more languages are not here. They come with 9b.
+- More languages wait for people who can review them.
 - One demo has one journey per rider. To switch, sign out and open another link.

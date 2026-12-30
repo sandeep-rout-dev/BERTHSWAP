@@ -5,7 +5,7 @@ F003,A1,"Product name, project ID P5, custom solver and gates preserved",All,0-1
 F004,A1,Original ticket always visible and unchanged; keeping it is default,R1,"1,9",Journey,"D01,D15",Ticket record has no update path,done in phase 9a,swap.test.ts: ticket card identical before and after; no update path
 F005,A1,No paid visibility or queue position,All,9,n/a,COPY-02,No price or boost field exists,done in phase 9a,words.test.ts; no such field exists
 F006,A1,Separate staff workspace,R1,10,Staff,ROLE-01,Staff routes refuse passenger sessions,done in phase 10a,staff.test.ts in the browser and on the server; passenger pages hold no staff code
-F007,A1,Native mobile client,R2,9,All,PAR-01,Parity checklist passes,not started,none yet
+F007,A1,Native mobile client,R2,9,All,PAR-01,Parity checklist passes,partly done,phone.test.ts: every main task against the real server; not tried on a real phone
 F008,A1,"Lab features behind independent flags, never in default journey",Lab,"5,6",n/a,FLAG-01,Default session cannot see lab results,partly done,"flags off by default, lab.test.ts; screens are phase 9"
 F009,A2,Atomic competitor matrix with allowed decisions,All,0,n/a,DOC-01,Every row has one allowed decision,phase 0 approved,Phase 0 package
 F010,A2,Revisit matrix before each release; link rows to proof,All,"11,12",n/a,DOC-02,No released row without proof path,not started,none yet
@@ -20,7 +20,7 @@ F018,J01.2,Local OTP inbox with throttle and expiry,R1,"7,9",Journey,AUTH-01,Fou
 F019,J01.2,Entitlement required; manual entry cannot publish until bound,R1,"1,7",Journey,AUTH-02,Reference alone gives no membership,done in phase 7,access.test.ts
 F020,J01.3,"Origin date versus boarding date, day offsets, repeated stations",R1,"1,9",Journey,D10,Rider picks the exact instance and call,done in phase 9a,"words.test.ts, look.test.ts: repeated station asks which stop"
 F021,J01.4,Distinct eligibility states with reason and next step,R1,"1,9",Journey,D14,Seven states each demonstrated,done in phase 9a,every state worded in both languages; rules.test.ts shows one end to end
-F022,J01.5,Import synthetic PDF locally with review and rejection rules,R2,9,Journey,"D14,IMP-01",Bad files rejected; nothing uploaded; no duplicate trip,not started,none yet
+F022,J01.5,Import synthetic PDF locally with review and rejection rules,R2,9,Journey,"D14,IMP-01",Bad files rejected; nothing uploaded; no duplicate trip,done in phase 9b,"logic.test.ts, together.test.ts: 13 kinds of bad file refused; nothing sent"
 F023,J02,Ticket seat shown apart from agreed demo seat,R1,9,Journey,D01,Both visible on conflict screen,done in phase 9a,find.test.ts: both cards on the dispute screen
 F024,J02,"Station timeline, next change, return obligation, last update",R1,"5,9",Journey,D04,Matches ledger by leg,done in phase 9a,Journey screen; stops matched by exact call
 F025,J02,Berth calculator from layout template; unknown orientation stays unknown,R1,"1,9",Journey,LAY-01,All 72 numbers map correctly,done in phase 9a,"look.test.ts, layout.test.ts; direction stays unknown"
@@ -37,7 +37,7 @@ F035,J03.5,Watches with expiry and deduplicated alerts,R1,"7,9",Inbox,D13,At mos
 F036,J03.5,"Quiet hours, digest, mute, read, delete, clear, unsubscribe",R1,9,Inbox,D13,Deleting an alert leaves consent alone,done in phase 9a,"find.test.ts, words.test.ts: quiet hours, summary, off, clear"
 F037,J03.6,Five distinct empty states with next actions,R1,9,Find,D15,Each reachable by fixture,done in phase 9a,find.test.ts: all five screens
 F038,J04,Compare keeping seat with up to three alternatives,R1,"6,9",Requests,CMP-01,"Shows before, after, moves, expiry, policy",done in phase 9a,"find.test.ts, swap.test.ts"
-F039,J04,Readable list equivalent for cycle diagram,R2,9,Requests,"D02,D16",Same facts without picture,not started,none yet
+F039,J04,Readable list equivalent for cycle diagram,R2,9,Requests,"D02,D16",Same facts without picture,done in phase 9b,"together.test.ts, logic.test.ts: circle and tied swaps in words"
 F040,J04,State whether search was exhaustive,R1,"4,9",Requests,D15,Capped run says best found,done in phase 9a,find.test.ts
 F041,J04,"Explicit accept, keep, decide later; no default or penalty",R1,"7,9",Requests,D02,Holdout never identified,done in phase 9a,"swap.test.ts, shared-phone.test.ts: the holdout is never named"
 F042,J04,Changed plan highlights differences and disables old buttons,R1,"7,9",Requests,D08,v3 cannot approve v4,done in phase 9a,rules.test.ts: D08 in the browser
@@ -48,27 +48,27 @@ F046,J05,Short-lived handover phrase or accessible code,R1,"7,9",Requests,RDY-02
 F047,J05,"Handover card with moved, not moved, help and discreet exit",R1,9,Requests,D12,Only on fresh authorized read,done in phase 9a,"swap.test.ts, find.test.ts"
 F048,J05,Missing report is unknown; incident path; no auto-reversal,R1,"7,10",Requests,D12,DISPUTED shown,done in phase 10a,staff.test.ts: missing report shown as unknown; nobody moved back
 F049,J05,Close session and expire links on arrival,R1,"7,9",Journey,LIFE-01,Fake clock test,partly done,"journey closes by time in browser and server; the clock is the demo length, not the train"
-F050,J06,Private party by invitation across mock bookings,R2,"6,7,9",Requests,INV-01,Membership is not swap consent,partly done,server done; screen is phase 9
-F051,J06,Dependants stay with guardian; unverified excluded,R2,"6,7",Requests,D14,Never matched alone,partly done,dependants stay excluded; no guardian process
-F052,J06,Private poll; votes are not consent,R2,9,Requests,SAFE-03,Votes change no plan state,not started,none yet
+F050,J06,Private party by invitation across mock bookings,R2,"6,7,9",Requests,INV-01,Membership is not swap consent,done in phase 9b,"together.test.ts, phone.test.ts"
+F051,J06,Dependants stay with guardian; unverified excluded,R2,"6,7",Requests,D14,Never matched alone,partly done,dependants stay excluded; a guardian process needs a reviewed policy
+F052,J06,Private poll; votes are not consent,R2,9,Requests,SAFE-03,Votes change no plan state,done in phase 9b,rooms.test.ts: votes change nothing
 F053,J06,Party-ordered goals; worst separation per leg; locked pairs,R2,6,Requests,"D06,G5-01",Worst-member value shown,done in phase 6,groups.test.ts
 F054,J06,Indivisible package of several cycles,R2,"6,7",Requests,D06,All or nothing in one transaction,done in phase 7,journeys.test.ts D06
-F055,J07.1,"Proposal room: presets first, optional text, original with translation",R2,"7,9",Requests,SAFE-01,Mutual opt-in enforced,not started,none yet
-F056,J07.1,"Block links, contact details and solicitation; mute, report, block",R2,"7,9",Requests,SAFE-01,Corpus test,not started,none yet
+F055,J07.1,"Proposal room: presets first, optional text, original with translation",R2,"7,9",Requests,SAFE-01,Mutual opt-in enforced,done in phase 9b,"rooms.test.ts, together.test.ts: lowest level everyone allows; ready-made messages in both languages"
+F056,J07.1,"Block links, contact details and solicitation; mute, report, block",R2,"7,9",Requests,SAFE-01,Corpus test,done in phase 9b,"rooms.test.ts: 20 refused, 10 allowed; mute, report, block"
 F057,J07.1,Block stops group and indirect cycle matching without revealing it,R1,"3,7",Help,D11,Error text identical to no match,done in phase 7,"loops, groups, journeys tests"
-F058,J07.2,"Private group room, notes, polls, reminders",R2,9,Requests,SAFE-03,Invite only,not started,none yet
-F059,J07.2,Lost-property report to simulated support,R2,"9,10",Help,COMP-06,Not visible to passengers,partly done,reported in Help and answered by the moderator; polished in 9b
-F060,J07.2,General-coach note is unverified and never inventory,R2,9,Requests,COMP-04,Creates no edge,not started,none yet
-F061,J07.3,"Travel panel: progress, stops, delays, platform, coach position, source",R2,"1,9",Journey,COMP-01,Synthetic source and age shown,not started,none yet
-F062,J07.3,"Stop alarm with preview, fallback and honest limits",R2,9,Journey,COMP-02,Permission denied path works,not started,none yet
-F063,J07.4,"Companion link: coarse stage, preview, expiry, revoke, history",R2,"7,9",Journey,COMP-03,Old link dead after reissue,partly done,server done; screen is phase 9
+F058,J07.2,"Private group room, notes, polls, reminders",R2,9,Requests,SAFE-03,Invite only,done in phase 9b,"rooms.test.ts, together.test.ts; the reminder is on the Journey screen"
+F059,J07.2,Lost-property report to simulated support,R2,"9,10",Help,COMP-06,Not visible to passengers,done in phase 9b,"Help, then the moderator only"
+F060,J07.2,General-coach note is unverified and never inventory,R2,9,Requests,COMP-04,Creates no edge,done in phase 9b,"rooms.test.ts: ends by itself, creates no berth or match"
+F061,J07.3,"Travel panel: progress, stops, delays, platform, coach position, source",R2,"1,9",Journey,COMP-01,Synthetic source and age shown,done in phase 9b,"rooms.test.ts, together.test.ts; platform and coach order shown as unknown"
+F062,J07.3,"Stop alarm with preview, fallback and honest limits",R2,9,Journey,COMP-02,Permission denied path works,done in phase 9b,together.test.ts: refused notifications still work on the page; limits stated
+F063,J07.4,"Companion link: coarse stage, preview, expiry, revoke, history",R2,"7,9",Journey,COMP-03,Old link dead after reissue,done in phase 9b,"rooms.test.ts, together.test.ts"
 F064,J07.5,"Help: exit, coercion report, official routes, status labels",R1,"9,10",Help,SAFE-02,"Saved, received, resolved are distinct",done in phase 10a,"saved, received, resolved and appealed, end to end"
 F065,J07.5,No distress broadcast and no simulated alert reaching emergency services,R1,"9,10",Help,SAFE-04,No such route exists; copy reviewed,done in phase 9a,Help screen; no such route exists
-F066,J07.5,Guide from versioned directory and FAQs with unknown fallback,R2,9,Help,COMP-05,Cannot change a plan,not started,none yet
+F066,J07.5,Guide from versioned directory and FAQs with unknown fallback,R2,9,Help,COMP-05,Cannot change a plan,done in phase 9b,logic.test.ts: fixed answers with source; says when it does not know
 F067,J07.6,English and Hindi complete,R1,9,All,D16,Safety and consent text human reviewed,partly done,complete in both languages; the Hindi needs a human review
-F068,J07.6,"Tamil, Telugu, Kannada, Malayalam, Gujarati, Marathi",R2,9,All,D16,Reviewed; six languages named in spec,not started,none yet
+F068,J07.6,"Tamil, Telugu, Kannada, Malayalam, Gujarati, Marathi",R2,9,All,D16,Reviewed; six languages named in spec,waiting for reviewers,not added on purpose: see D-56
 F069,J07.6,Decision language never changes mid-confirmation,R1,9,Requests,D16,Locked during confirm,done in phase 9a,shared-phone.test.ts
-F070,E2,Private outcome feedback; no public passenger scores,R2,"7,9",Requests,SAFE-05,No score in any response,not started,none yet
+F070,E2,Private outcome feedback; no public passenger scores,R2,"7,9",Requests,SAFE-05,No score in any response,done in phase 9b,rooms.test.ts: private; totals of five or more
 F071,E2,Decide women-only option after safety and legal review,Unresolved,0,Requests,OPEN-04,Decision recorded before R2,open question,none yet
 F072,E5,Decide whether to add an optional thank-you message,Unresolved,0,Requests,OPEN-06,Decision recorded before R2,open question,none yet
 F073,B4.1,Recheck OMitra and Train Noticeboard,Unresolved,11,n/a,OPEN-05,"Found, or recorded as unavailable",open question,none yet
@@ -128,7 +128,7 @@ F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Dem
 F127,A7,Expected labelled apart from actual,R1,12,Demo,DEMO-02,Both columns visible,not started,none yet
 F128,A7,"Side-by-side D02, D03, D04, D08",R2,12,Demo,DEMO-03,All four play,not started,none yet
 F129,D01,Direct pair commits together,R1,"2,7",Requests,D01,Exactly two assignments change,done in phase 7,apps/api tests
-F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",partly done,loop found; decline is phase 7
+F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",done in phase 9b,together.test.ts: D02 end to end; any no stops it
 F131,D03,Global choice beats pair-first,R2,4,Requests,D03,2 versus 4,done in phase 4,best.test.ts; npm run case -- D03
 F132,D04,Unequal interval rejected; lab return protects C,Lab,5,Journey,D04,R1 rejects,done in phase 5,lab.test.ts; npm run case -- D04
 F133,D05,"Touching legs legal, overlap refused",R1,"1,5",n/a,D05,Fails before optimisation,done in phase 5,"interval, timeline, journey tests"
@@ -142,7 +142,7 @@ F140,D12,Physical handover fails after commit,R1,"7,10",Requests,D12,"DISPUTED, 
 F141,D13,Delayed duplicate watch alert,R1,"7,9",Inbox,D13,"One item, no revival",done in phase 9a,find.test.ts
 F142,D14,Unsupported or malformed input,R1,"1,9",Journey,D14,No invented eligibility,done in phase 9a,cases.test.ts; rules.test.ts shows the refusal
 F143,D15,No match versus incomplete search,R1,"4,9",Find,D15,Two different screens,done in phase 9a,find.test.ts: two different screens
-F144,D16,"Two languages, keyboard, screen reader, large text",R1,9,All,D16,Same meaning in both,partly done,"swap.test.ts: Hindi, keyboard only, largest text; not tried by a person who uses a screen reader"
+F144,D16,"Two languages, keyboard, screen reader, large text",R1,9,All,D16,Same meaning in both,partly done,both clients in both languages by keyboard and checker; not tried by a person who uses a screen reader
 F145,A8,Phase 0 research package,All,0,n/a,DOC-01,This package,phase 0 approved,Phase 0 package
 F146,A8,"Benchmarks at 8 to 720 riders, 30 seeds, five graph shapes",R2,11,n/a,BEN-01,Failed seeds shown,not started,none yet
 F147,A8,"Provisional budgets: 1 s for 72, 5 s for 720",R2,"4,11",n/a,BEN-02,Missed budgets reported,partly done,benchmarks/phase4-time.csv; full workloads are phase 11
@@ -178,7 +178,7 @@ F176,B8,"Decline, withdraw, expire, duplicate and concurrent handling",R1,7,Requ
 F177,B9,Rate limits and abuse controls,R1,7,n/a,SEC-02,Limits tested,partly done,"limits in memory, one server only"
 F178,B9.1,Queued acceptance is never committed consent,R1,8,Requests,D08,Pending label,done in phase 8,device.test.ts; words.ts
 F179,B9.2,Protection for eleven listed abuse cases,R1,"7,11",Help,SEC-01,One test per threat,partly done,most covered in access tests; full list is phase 11
-F180,B10,Ten app modes,R2,9,All,PAR-01,Mapped in SCREEN_FLOWS,not started,none yet
+F180,B10,Ten app modes,R2,9,All,PAR-01,Mapped in SCREEN_FLOWS,done in phase 9b,SCREEN_FLOWS.md; PHONE.md lists every task on both
 F181,B10,"Large text, dark/light, low bandwidth, screen-reader labels",R1,9,All,ACC-01,Audited both themes,done in phase 9a,"look.test.ts: axe in light, dark and high contrast"
 F182,B10,Must not look like IRCTC or RailOne,R1,9,All,COPY-01,Visual review,partly done,"own colours, layout and name; the user should confirm by eye"
 F183,B11,"Mock chart, timeline, vacancies, results, consent, conflicts, repair, audit",R1,10,Staff,OPS-02,Repair view arrives in R2,done in phase 10a,"staff.test.ts: chart, free berths, results, consent, conflicts, record; repair is 10b"
@@ -212,8 +212,8 @@ F210,B22,LEARN.md covers twelve ideas in plain English,All,0,n/a,DOC-09,Present 
 F211,B22,CV.md holds only measured results,R2,12,n/a,DOC-10,Each number links to a run,not started,none yet
 F212,B23,Twenty-five non-negotiable rules,All,0-12,n/a,GATE-01,Rule checklist at every gate,not started,none yet
 F213,INN-1,Type-exchange bound: fast exact ceiling for berth-type wishes,R2,4,n/a,INN-B1,Matches brute force; used as bound,done in phase 4,"ceiling.ts, as an assignment ceiling"
-F214,INN-2,Ask card for riders with no partner on the app,R2,9,Find,INN-01,Works with one user,not started,none yet
-F215,INN-3,Flexible-helper mode,R2,"6,9",Find,INN-02,Helper effect measured,partly done,helper option; screen is phase 9
+F214,INN-2,Ask card for riders with no partner on the app,R2,9,Find,INN-01,Works with one user,done in phase 9b,together.test.ts; logic.test.ts
+F215,INN-3,Flexible-helper mode,R2,"6,9",Find,INN-02,Helper effect measured,partly done,offered on both; effect measured in phase 11
 F216,INN-4,Database overlap guard as second line of defence,R1,7,n/a,INN-B2,Bad write refused with engine bypassed,done in phase 7,apps/api tests
 F217,INN-5,Decision certificate anyone can replay,R2,"4,12",Demo,INN-B3,Separate checker agrees,partly done,certificate.test.ts; public demo is phase 12
 F218,INN-6,Adoption curve: riders served by opt-in rate,R2,11,n/a,INN-B4,Curve with failed seeds,not started,none yet

@@ -11,7 +11,7 @@ Every screen carries the active journey, the age of the connection and the label
 | Help | Report, block, official routes, delete my data | J07 |
 | Staff (separate app) | Queues, plan review, station slider, incidents, audit | J08 |
 
-Built in 9a: everything above except the family group, companion and staff screens. See [WEBSITE.md](WEBSITE.md).
+Everything above is built. See [WEBSITE.md](WEBSITE.md), [STAFF.md](STAFF.md), and [PHONE.md](PHONE.md) for the same tasks on a phone.
 
 ## The ten app modes in spec section 10
 

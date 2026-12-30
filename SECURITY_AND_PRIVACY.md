@@ -1,6 +1,6 @@
 # Security and privacy
 
-What is built after Phase 10a. The wider picture is in the [threat model](THREAT_MODEL.md) and [data lifecycle](DATA_LIFECYCLE.md).
+What is built after Phase 9b. The wider picture is in the [threat model](THREAT_MODEL.md) and [data lifecycle](DATA_LIFECYCLE.md).
 
 | Risk | What the server does |
 |---|---|
@@ -10,6 +10,10 @@ What is built after Phase 10a. The wider picture is in the [threat model](THREAT
 | Reaching staff tools | Role checked on every route; others see "not available" |
 | Staff seeing too much | Riders are "Rider A" and "Rider B". Moderators see the report, not the reporter. Opening a full plan needs a reason and is recorded |
 | Staff doing too much | Approval runs the full rules check. Staff cannot answer for a rider, move anyone, or edit notes or the record |
+| Unwanted contact in chat | Closed until everyone in the plan opens it; anyone can close it, report a message or block. Links, contact details, money and booking numbers are refused by pattern |
+| Chat or votes taken as consent | Nothing reads them. Only the Accept button with its exact version counts |
+| A harmful ticket file | Read on the device only, 64 KB at most, and refused if it holds anything a demo ticket never has |
+| A lost phone | The key is in protected storage, backups are off, and the screen is covered in the background |
 | Learning about others | Riders see only their own berths and a head count. Ended plans never say who ended them. Blocks look like nobody being there |
 | Old or repeated consent | Bound to version, digest, train revision, deadline and person. Each key works once |
 | Double booking | Run lock, separate checker, then a database rule |

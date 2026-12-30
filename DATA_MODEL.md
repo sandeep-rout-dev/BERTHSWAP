@@ -49,3 +49,11 @@ When a coach is renamed without a verified mapping, removed, or given a new layo
 - `desk`: who is handling a plan or a case, and whether an ended one was put away.
 - `desk_notes`: staff notes. Write-once.
 - `cases`: may also be `APPEALED`, with the rider's words. The number riders and staff see comes from the case's own ID.
+
+## Added for travelling together
+
+- `room_members`, `messages`: how far each person lets chat go, and what was written. Deleted when the trip ends.
+- `polls`, `votes`: opinions inside a group. Nothing else reads them.
+- `feedback`: one private answer per person and plan. Staff see totals of five or more.
+- `runs.travel`: when the practice train started, and its speed.
+- `shares.opened_at`: when a companion link was opened, the last 19 times.

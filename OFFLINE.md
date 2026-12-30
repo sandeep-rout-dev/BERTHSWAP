@@ -1,6 +1,6 @@
 # Working without a connection
 
-The device part is [packages/client](packages/client/src/device.ts). The website uses it now, and the mobile app will. Try it with `npm run walkthrough:offline`.
+The device part is [packages/client](packages/client/src/device.ts). The website and the phone app both use it. Try it with `npm run walkthrough:offline`.
 
 ## What the device keeps
 

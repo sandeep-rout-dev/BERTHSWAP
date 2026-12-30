@@ -10,6 +10,7 @@ For the demo on one computer. Hosting is Phase 12.
 | Stop | Ctrl+C. If a window was closed or crashed, `npm run db:stop` closes the database left running |
 | Start again from nothing | Stop the server and the database, then delete the folder `berthswap-pg18-dev` in the system's temporary folder. It holds only made-up data |
 | Use another PostgreSQL | Set `DATABASE_URL`. It needs version 13 or newer and the `btree_gist` extension |
+| Phone app | See [PHONE.md](PHONE.md). Its build copy is the folder `bs-phone` in the system's temporary folder, and can be deleted at any time |
 | Another port | Set `PORT` |
 
 **Where the database is.** The program comes from `node_modules`. Nothing is installed on the computer. Its files are in the system's temporary folder, because OneDrive would lock them inside the project.

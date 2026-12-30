@@ -2,7 +2,7 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 10a (practice staff workspace) complete, waiting for approval. With it, the first usable demonstration (R1) is built.
+**Status:** Phase 9b (phone app, circles, groups and chat) complete, waiting for approval. The first usable demonstration (R1) is built.
 
 ```
 npm install
@@ -18,6 +18,7 @@ npm run explain           # what one rider would see
 npm run audit             # who was helped, by what they asked for
 npm run case -- D05       # one written case, expected beside actual
 npm run check             # types, tests and saved cases
+npm run check:mobile      # the phone app: types, build and tests
 npm run reset             # write the saved cases again
 npm run bench             # about 40 seconds; run it with nothing else busy
 npm run bench:loops       # about 80 seconds; the same applies
@@ -34,8 +35,9 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE10A.md](docs/gates/PHASE10A.md), [R1 check](docs/gates/R1_CHECK.md) |
+| Latest gate report | [PHASE9B.md](docs/gates/PHASE9B.md), [R1 check](docs/gates/R1_CHECK.md) |
 | Website and staff | [WEBSITE.md](WEBSITE.md), [STAFF.md](STAFF.md) |
+| Phone app | [PHONE.md](PHONE.md) |
 | Limits | [LIMITATIONS.md](LIMITATIONS.md) |
 | Server | [API_REFERENCE.md](API_REFERENCE.md), [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
 | Offline use | [OFFLINE.md](OFFLINE.md) |

@@ -64,13 +64,19 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-49 | Moderators no longer receive the reporter's label | They do not need it to answer |
 | D-50 | A copy of a case leaves out the rider's own words | Names in free text cannot be found reliably, and a wrong guess would expose someone |
 | D-51 | Staff pages are in English only | They are practice tools; riders' pages come first |
+| D-52 | The phone app has its own install and is built from a temporary copy | 500 extra packages would slow everyone down, and OneDrive's file marks stop the phone tools |
+| D-53 | Shared words and rules live in one package | The website and the phone can never say different things about consent |
+| D-54 | Chat opens to the lowest level everyone allows | One person's wish not to talk always wins |
+| D-55 | Messages are never translated by machine | A wrong translation about a swap could mislead. Ready-made messages are translated by hand |
+| D-56 | No further languages until a person can review them | Consent and safety wording must be right |
+| D-57 | The train moves on a practice clock that the control room starts | The made-up dates are not today's, and a demo should not take a day |
 
 ## Open
 
 | ID | Question | Needed by | Default if unanswered |
 |---|---|---|---|
 | O-1 | Can you photograph berth plates in a 3A LHB coach? | Phase 1 | Keep the "not official" label |
-| O-2 | Do you prefer Flutter? | Phase 9b | React Native |
+| O-2 | Do you prefer Flutter? | Settled | React Native, as recommended |
 | O-3 | PostgreSQL install or Docker? | Settled | Neither: see D-36 |
 | O-4 | Is a women-only option wanted, given the sensitive data it needs? | Before R2 | Not built; block, no-chat and quiet mode only |
 | O-6 | Who can review the Hindi wording, above all consent and safety? | R1 | Stays marked as a draft |
