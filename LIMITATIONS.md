@@ -12,6 +12,8 @@ BerthSwap is a demonstration. Do not use it to decide where to sit on a real tra
 ## What is not known
 
 - No passenger was interviewed. Whether people would use it is unknown.
+- With one rider in twenty taking part, more than half of made-up trains help nobody.
+- Real people may refuse more often for bigger circles. The outcome test assumes they do not.
 - Every wish and train is invented. Shares of riders helped show how the method behaves, not what would happen on a real train.
 - The coach drawing agrees with third-party sources only. Which way a coach faces, and which berths have a window, are unknown.
 
@@ -31,4 +33,4 @@ BerthSwap is a demonstration. Do not use it to decide where to sit on a real tra
 - A journey closes by the demo's clock, two days after it is made, not when the train arrives.
 - The phone app has not been tried on a real phone. More languages are not built.
 - The chat filter works by pattern and can be fooled. The reminder before a stop works only while the site or app is open.
-- With a full coach of families, finding the best answer can take up to 2.4 seconds and the result may be "best found", not proved.
+- A full coach where everyone would take almost anything took over a second in 6 of 100 runs. With a full coach of families, finding the best answer can take up to 2.4 seconds and the result may be "best found", not proved.

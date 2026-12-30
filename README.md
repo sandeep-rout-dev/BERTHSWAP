@@ -2,7 +2,9 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 10b (coach optimizer, explanations and repairs for staff) complete, waiting for approval. The first usable demonstration (R1) is built.
+**Status:** Phase 11 (benchmarks, attacks and experiments) complete, waiting for approval.
+
+**Main finding, on made-up trains:** choosing swaps for the whole coach helps more people than pairing them up, but only if broken plans are repaired. Without repair, bigger circles fall apart too often and simple pairs do better. See the [results](docs/RESULTS.md). The first usable demonstration (R1) is built.
 
 ```
 npm install
@@ -20,6 +22,9 @@ npm run case -- D05       # one written case, expected beside actual
 npm run check             # types, tests and saved cases
 npm run check:mobile      # the phone app: types, build and tests
 npm run reset             # write the saved cases again
+npm run bench:final       # the final comparison, about 3 minutes
+npm run bench:bets        # the research bets, about 1 minute
+npm run bench:time        # speed and memory, about 7 minutes, with nothing else busy
 npm run bench             # about 40 seconds; run it with nothing else busy
 npm run bench:loops       # about 80 seconds; the same applies
 npm run bench:best        # about 50 seconds; the same applies
@@ -35,7 +40,7 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE10B.md](docs/gates/PHASE10B.md), [R1 check](docs/gates/R1_CHECK.md) |
+| Latest gate report | [PHASE11.md](docs/gates/PHASE11.md), [R1 check](docs/gates/R1_CHECK.md) |
 | Website and staff | [WEBSITE.md](WEBSITE.md), [STAFF.md](STAFF.md) |
 | Phone app | [PHONE.md](PHONE.md) |
 | Limits | [LIMITATIONS.md](LIMITATIONS.md) |
@@ -50,7 +55,8 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 | Ideas explained simply | [LEARN.md](LEARN.md) |
 | Competitors | [COMPETITOR_FEATURE_MATRIX.csv](research/COMPETITOR_FEATURE_MATRIX.csv) |
 | Rules | [RAILWAY_RULES_REGISTER.csv](research/RAILWAY_RULES_REGISTER.csv) |
-| Algorithm as built | [ALGORITHM_DESIGN.md](ALGORITHM_DESIGN.md), [benchmarks](benchmarks/README.md) |
+| Algorithm as built | [ALGORITHM_DESIGN.md](ALGORITHM_DESIGN.md) |
+| Results | [RESULTS.md](docs/RESULTS.md), [how they were measured](BENCHMARK_METHODOLOGY.md) |
 | Algorithm research | [ALGORITHM_RESEARCH.md](research/ALGORITHM_RESEARCH.md) |
 | Technology | [TECH_STACK_DECISIONS.md](research/TECH_STACK_DECISIONS.md) |
 | Users and risks | [USER_RESEARCH_AND_RISK_REGISTER.md](research/USER_RESEARCH_AND_RISK_REGISTER.md) |

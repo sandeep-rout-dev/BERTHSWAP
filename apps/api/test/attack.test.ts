@@ -59,6 +59,10 @@ describe('Every route against hostile input (FUZZ-01)', () => {
     }
     for (const u of [`/demo/otp-inbox?scenario=${d.scenario}&contact=%00`, '/shared/a%00b', '/matches?journey=%00', '/journeys/a%00b/timeline', '/plans/%00', '/rooms/%00', '/events?after=%00']) expect([400, 404], u).toContain((await asha.get(u)).status);
   });
+  test('another demo’s train cannot be named, not even to act on one’s own by mistake', async () => {
+    const one = await pair(), two = await pair(), id = two.d.runId, o = one.d.staff.operator; for (const [path, body] of [['mode', { mode: 'FROZEN', seenRunRevision: 1, reason: 'x' }], ['match', {}], ['travel', { speed: 60 }], ['changes', { type: 'DELAY', fromCall: 1, minutes: 5 }], ['memberships/revoke', { journeyId: 'alloc-1', reason: 'x' }]] as const) expect((await o.send('POST', `/runs/${id}/${path}`, body)).status, path).toBe(404);
+    expect((await one.asha.get(`/runs/${id}/layout`)).status).toBe(404); for (const d of [one.d, two.d]) expect((await d.staff.operator.get('/staff/desk')).body.run).toMatchObject({ mode: 'OPEN', revision: 1 });
+  });
   test('broken requests get a clear refusal', async () => {
     const { asha } = await pair(), raw = (o: object) => h.app.inject({ method: 'POST', url: '/v1/requests', headers: { authorization: `Bearer ${asha.token}`, 'idempotency-key': randomUUID(), 'content-type': 'application/json' }, ...o });
     for (const payload of ['{', '', '[', 'null', '"x"', '{"a":1}{"b":2}', '['.repeat(20_000)]) expect((await raw({ payload })).statusCode, payload.slice(0, 9)).toBe(400);

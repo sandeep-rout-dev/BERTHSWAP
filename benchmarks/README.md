@@ -1,5 +1,7 @@
 # Benchmarks
 
+**Final results, on trains never used while building:** `final-*.csv` and `bets-*.csv`. They are explained in [RESULTS.md](../docs/RESULTS.md) and [BENCHMARK_METHODOLOGY.md](../BENCHMARK_METHODOLOGY.md). Everything below was made during the earlier phases.
+
 `npm run bench` writes [phase2.csv](phase2.csv): four methods, 36 settings, 30 seeds each. Run it with nothing else busy.
 
 `npm run bench:loops` writes [phase3.csv](phase3.csv): loops found, 48 settings, 30 seeds each. `reach` columns count riders who appear in at least one loop, which is not how many can be served together. Its `ms` covers only the loop search. Twenty loops per seed go to the checker.

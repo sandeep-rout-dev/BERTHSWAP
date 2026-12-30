@@ -73,6 +73,10 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-58 | An optimizer answer is refused if anything behind it changed | Better to work it out again than to ask people about something that no longer holds |
 | D-59 | A repair looks at the riders connected to the broken plan, and no further | Riders with no path of possible exchanges between them cannot affect one another, which Phase 4 tested |
 | D-60 | Blocks are never mentioned to staff in an explanation | A swap that a block prevents is simply not listed |
+| D-61 | Looking again after a refusal is part of the product, not an extra | Without it, circles of three and four do worse than pairs once one in five refuses |
+| D-62 | No waiting to gather requests, no stored backups, no rare-option rule | Each was measured and did not earn its place |
+| D-63 | The rule that nobody ends up worse off stays | Dropping it would help almost nobody more |
+| D-64 | Text the database cannot hold is refused for every route in one place | A crash was found this way; one check cannot be forgotten on a new route |
 
 ## Open
 

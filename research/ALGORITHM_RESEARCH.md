@@ -143,3 +143,20 @@ Shared assumptions: synthetic data, saved seeds, held-out seeds for reporting, z
 | INN-1 Type-flow ceiling | Loose count bound | Adjacency wishes make it loose | It closes the search sooner |
 | INN-3 Flexible helpers | No helpers | Helpers feel pressured | More served with no rise in repeat requests |
 | INN-6 Adoption curve | One opt-in rate | Skewed demand flattens it | Always published |
+
+## 8. What came of the experiments (Phase 11)
+
+Numbers are in [RESULTS.md](../docs/RESULTS.md).
+
+| | Outcome |
+|---|---|
+| X1 Loops with journey legs | Built and proved in Phase 5. Ignoring legs double-books 5 to 9 berths a train on average |
+| X2 Update after a decline | Built in Phase 10b: only the connected riders are searched again. Separate groups give the same answer as the whole, tested in Phase 4 |
+| X3 Which fairness order | Partly. The order "most people first, then gain, then fewest moves" was kept. Shares by group are reported. Max-min and weighted orders were not built |
+| X4 Learning from past choices | Not attempted. It needs real history, which this project must not invent |
+| X5, G6 Plans that survive changes | Measured. Choosing among equally good answers cannot improve survival here, because every trip is its own separate problem |
+| X6, X7 No double commit, no half-moved group | Passed in every run |
+| X8, G8 Reasons | Agrees with trying every set on 60 coaches |
+| X9 Less data at entry | [Design](JOURNEY_PROOF_DESIGN.md) only |
+| X10 Who is favoured | Reported, including the bad part: people who want lower berths are helped least |
+| G2 Rare options, G3 backups, G10 waiting | Dropped, with reasons |
