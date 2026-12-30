@@ -1,0 +1,7 @@
+wishes,others_who_left,seeds,backups_stored,backups_stale,helped_by_backup,helped_by_working_it_out_again,ms_to_prepare_backups,ms_to_work_out_again
+BALANCED,0,30,0.60,0.00,1.57,1.57,1.4,0.3
+BALANCED,4,30,0.60,0.60,0.00,0.13,1.5,0.2
+BALANCED,12,30,0.50,0.50,0.00,0.00,1.1,0.1
+MOSTLY_LOWER,0,30,0.63,0.00,1.83,1.83,2.9,0.8
+MOSTLY_LOWER,4,30,0.67,0.53,0.30,1.03,2.9,0.4
+MOSTLY_LOWER,12,30,0.80,0.80,0.00,0.00,3.7,0.1

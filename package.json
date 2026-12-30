@@ -37,7 +37,10 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web",
     "fixtures:check": "node packages/lab/src/cli.ts check",
     "check": "npm run typecheck && npm test && npm run fixtures:check",
-    "check:mobile": "vitest run --project phone"
+    "check:mobile": "vitest run --project phone",
+    "bench:final": "node packages/lab/src/bench-final.ts",
+    "bench:bets": "node packages/lab/src/bench-bets.ts",
+    "bench:time": "node packages/lab/src/bench-final-time.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
