@@ -1,7 +1,7 @@
 import type { Store } from './store.ts';
 import type { Label } from './words.ts';
 
-export interface Request { readonly method: 'GET' | 'POST'; readonly path: string; readonly token: string | null; readonly headers: Readonly<Record<string, string>>; readonly body?: unknown }
+export interface Request { readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE'; readonly path: string; readonly token: string | null; readonly headers: Readonly<Record<string, string>>; readonly body?: unknown }
 export interface Reply { readonly status: number; readonly body: unknown; /** The server's clock, in milliseconds. */ readonly serverTime?: number }
 /** Rejects when no answer came back. That never tells us whether the request arrived. */
 export type Send = (r: Request) => Promise<Reply>;
@@ -11,6 +11,10 @@ export type IntentState = 'NOT_SENT' | 'SENDING' | 'UNKNOWN' | 'ACKNOWLEDGED' | 
 /** Something the rider chose, tied to the exact plan they were looking at. `id` is also the idempotency key. */
 interface Intent { readonly id: string; readonly planId: string; readonly version: number; readonly digest: string; readonly runRevision: number; readonly action: Action; readonly order: number; readonly state: IntentState; readonly reason?: string }
 interface PlanCopy { readonly id: string; readonly version: number; readonly state: string; readonly reason?: string; readonly digest?: string; readonly runRevision?: number; readonly myDecision?: string | null; readonly expiresAt?: string; readonly changedFields?: readonly string[]; readonly [more: string]: unknown }
+/** A call for help. Kept here until demo support has it. */
+interface HelpNote { readonly id: string; readonly kind: string; readonly text: string; readonly planId?: string; readonly order: number; readonly state: 'SAVED' | 'REFUSED' }
+export interface Handover { readonly phrase: string; readonly code: string; readonly myReport: string; readonly by: string | null }
+export type Acted = { readonly ok: true; readonly body: unknown } | { readonly ok: false; readonly why: string; readonly body?: unknown };
 interface JourneyCopy { readonly journeyId: string; readonly ticket?: unknown; readonly agreed?: unknown; readonly [more: string]: unknown }
 interface Cache { readonly journeys: readonly JourneyCopy[]; readonly plans: readonly PlanCopy[]; readonly inbox: readonly unknown[]; readonly requests: readonly unknown[]; readonly cursor: number }
 interface Clock { readonly syncedAt: number; readonly offset: number }
@@ -22,6 +26,7 @@ export interface View {
   readonly journeys: readonly JourneyCopy[];
   readonly plans: readonly (PlanCopy & { readonly minutesLeft: number | null; readonly canAccept: boolean })[];
   readonly inbox: readonly unknown[]; readonly requests: readonly unknown[];
+  readonly help: readonly { readonly id: string; readonly kind: string; readonly text: string; readonly state: HelpNote['state'] }[];
   readonly pending: readonly { readonly planId: string; readonly version: number; readonly action: Action; readonly state: IntentState; readonly reason?: string; readonly label: Label }[];
 }
 export type Outcome = { readonly ok: true } | { readonly ok: false; readonly why: string };
@@ -53,6 +58,8 @@ export class Device {
   private failures = 0;
   private running: Promise<void> | null = null;
   private readonly inFlight = new Set<string>();
+  /** Keys of actions whose answer was lost, so that trying again can never do it twice. */
+  private readonly unanswered = new Map<string, string>();
 
   constructor({ store, send, now, newId }: { store: Store; send: Send; now: () => number; newId: () => string }) { this.store = store; this.send = send; this.now = now; this.newId = newId; }
 
@@ -65,7 +72,7 @@ export class Device {
     if (token) await this.send({ method: 'POST', path: '/auth/sign-out', token, headers: {}, body: {} }).catch(() => {});
   }
   private token = async () => ((await this.store.get('session')) as string | undefined) ?? null;
-  private async wipe(): Promise<void> { for (const k of await this.store.keys()) await this.store.delete(k); this.online = false; this.failures = 0; }
+  private async wipe(): Promise<void> { for (const k of await this.store.keys()) await this.store.delete(k); this.online = false; this.failures = 0; this.unanswered.clear(); }
 
   // --- What to show ---
   async view(): Promise<View> {
@@ -77,6 +84,7 @@ export class Device {
       signedIn: (await this.token()) !== null, online: this.online, ageMinutes: clock ? Math.max(0, Math.floor((this.now() - clock.syncedAt) / 60_000)) : null,
       nextTryMs: this.failures ? Math.min(60_000, 1000 * 2 ** this.failures) : CALM_MS, journeys: cache.journeys, inbox: cache.inbox, requests: cache.requests,
       plans: cache.plans.map((p) => { const minutesLeft = p.expiresAt ? Math.max(0, Math.floor((Date.parse(p.expiresAt) - server) / 60_000)) : null; return { ...p, minutesLeft, canAccept: this.acceptable(p, server) }; }),
+      help: (await this.notes()).map(({ id, kind, text, state }) => ({ id, kind, text, state })),
       pending: intents.map((i) => ({ planId: i.planId, version: i.version, action: i.action, state: i.state, ...(i.reason !== undefined && { reason: i.reason }), label: label(i) })),
     };
   }
@@ -121,6 +129,48 @@ export class Device {
     return r.status === 200 ? { ok: true } : { ok: false, why: codeOf(r) };
   }
 
+  // --- Everything that needs a connection ---
+  /** Reads one thing now. Null when it could not be read. */
+  async read(path: string): Promise<unknown> {
+    const token = await this.token();
+    if (!token) return null;
+    try { const r = await this.send({ method: 'GET', path, token, headers: {} }); return r.status === 200 ? r.body : null; } catch { this.online = false; return null; }
+  }
+  /** The words riders use to find each other. Only ever read fresh, and never kept. */
+  async handover(planId: string): Promise<Handover | null> { return ((await this.read(`/plans/${planId}`)) as { handover?: Handover } | null)?.handover ?? null; }
+  /** Does something that cannot wait for later. If the answer is lost, the same action again uses the same key. */
+  async act(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<Acted> {
+    const token = await this.token(), what = `${method} ${path} ${JSON.stringify(body)}`, key = this.unanswered.get(what) ?? this.newId();
+    if (!token) return { ok: false, why: 'UNAUTHENTICATED' };
+    this.unanswered.set(what, key);
+    let r: Reply;
+    try { r = await this.send({ method, path, token, headers: { 'idempotency-key': key }, ...(body !== undefined && { body }) }); } catch { this.online = false; return { ok: false, why: 'NEEDS_CONNECTION' }; }
+    if (r.status < 500) this.unanswered.delete(what);
+    await this.running;
+    await this.sync(true);
+    return r.status < 300 ? { ok: true, body: r.body } : { ok: false, why: codeOf(r), body: r.body };
+  }
+
+  // --- Asking for help ---
+  /** Saved first, then sent. It stays on the device until demo support has it. */
+  async help({ kind, text, planId }: { kind: string; text: string; planId?: string }): Promise<void> {
+    const note: HelpNote = { id: this.newId(), kind, text, ...(planId !== undefined && { planId }), order: this.now(), state: 'SAVED' };
+    await this.store.set(`help:${note.id}`, note);
+    await this.running;
+    await this.sync();
+  }
+  dismissHelp = (id: string): Promise<void> => this.store.delete(`help:${id}`);
+  private async notes(): Promise<HelpNote[]> { const all: HelpNote[] = []; for (const k of (await this.store.keys()).filter((x) => x.startsWith('help:'))) { const n = (await this.store.get(k)) as HelpNote | undefined; if (n) all.push(n); } return all.sort((a, b) => a.order - b.order); }
+  private async sendHelp(token: string): Promise<void> {
+    for (const { id, kind, text, planId, state } of await this.notes()) {
+      if (state !== 'SAVED' || await this.token() !== token) continue;
+      const r = await this.send({ method: 'POST', path: '/reports', token, headers: { 'idempotency-key': id }, body: { kind, text, ...(planId !== undefined && { planId }) } });
+      const key = `help:${id}`;
+      if (r.status < 300) await this.store.delete(key);
+      else if (r.status !== 401 && r.status < 500 && !TRY_LATER.includes(codeOf(r))) { const n = await this.store.get(key) as HelpNote | undefined; if (n) await this.store.set(key, { ...n, state: 'REFUSED' } satisfies HelpNote); }
+    }
+  }
+
   // --- Talking to the server ---
   /** Looks first, then settles saved choices. Calls made while one is running share it. */
   sync(full = false): Promise<void> {
@@ -134,6 +184,7 @@ export class Device {
       const waiting = (await this.intents()).some((i) => UNSETTLED.includes(i.state));
       await this.refresh(token, full || waiting);
       if (waiting && await this.settle(token)) await this.refresh(token, true);
+      await this.sendHelp(token);
       this.online = true;
       this.failures = 0;
     } catch (e) {
@@ -162,7 +213,7 @@ export class Device {
       for (const j of journeys) withSeats.push({ ...j, ...(await get<object>(`/journeys/${j.journeyId}/timeline`)) });
       const { plans } = await get<{ plans: { id: string }[] }>('/plans');
       const copies: PlanCopy[] = [];
-      for (const p of plans.slice(-10)) copies.push(await get<PlanCopy>(`/plans/${p.id}`));
+      for (const p of plans.slice(-10)) copies.push(withoutPhrase(await get<PlanCopy>(`/plans/${p.id}`)));
       next = { journeys: withSeats, plans: copies, inbox: (await get<{ items: unknown[] }>('/inbox')).items, requests: (await get<{ requests: unknown[] }>('/requests')).requests, cursor: news.cursor };
     }
     // Someone may have signed out while we were reading. Their data must not come back.
@@ -212,6 +263,8 @@ export class Device {
   }
 }
 
+/** The phrase works only between the people in one handover, so it is not left lying on a phone. */
+const withoutPhrase = (p: PlanCopy): PlanCopy => { const h = p['handover'] as Handover | undefined; return h ? { ...p, handover: { myReport: h.myReport, by: h.by } } : p; };
 const codeOf = (r: Reply): string => { const b = r.body as { code?: unknown } | null; return typeof b?.code === 'string' ? b.code : 'UNKNOWN'; };
 
 /** The heart of safe replay: what a saved choice is worth against the plan as it is now. */

@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { PARTY_GOALS, callDate, compareCoaches, describeBerth, findLayout, parseChart, resourceId, runId as runKey } from '@berthswap/domain';
 import { buildGraph, choicesFor, proposeLoop } from '@berthswap/engine';
 import { applyChange, type TrainChange } from '@berthswap/simulator';
+import { askBerth, askPost, boardPage, searchBoard, type Search } from './board.ts';
 import { audit, emit, isUuid, later, loadChart, mustBeMember, once, secret, sha, shortCode, transaction, withRun, type FaultPoint, type Role, type Run, type Session, type Tx, type World } from './core.ts';
 import { createDemo, looksSynthetic, readCode, sendCode, verifyCode } from './demo.ts';
 import { Refusal, refuse, type Reply } from './errors.ts';
@@ -17,9 +18,10 @@ const int = (minimum: number, maximum: number) => ({ type: 'integer', minimum, m
 const LEVEL = oneOf('REQUIRED', 'PREFERRED', 'IRRELEVANT');
 const JOURNEY = { type: 'string', pattern: '^[a-z0-9-]{1,64}$' }, UUID = { type: 'string', pattern: '^[0-9a-f-]{36}$' }, DIGEST = { type: 'string', pattern: '^[0-9a-zA-Z]{64}$' };
 const CONTACT = { type: 'string', pattern: '^demo-[a-z0-9-]{1,40}$' };
+const KINDS = ['LOWER', 'MIDDLE', 'UPPER', 'SIDE_LOWER', 'SIDE_UPPER'] as const;
 const WISH = { ...obj({
   berths: { type: 'array', items: int(1, 999), minItems: 1, maxItems: 20, uniqueItems: true },
-  berth: obj({ kinds: { type: 'array', items: oneOf('LOWER', 'MIDDLE', 'UPPER', 'SIDE_LOWER', 'SIDE_UPPER'), maxItems: 5, uniqueItems: true }, level: LEVEL }),
+  berth: obj({ kinds: { type: 'array', items: oneOf(...KINDS), maxItems: 5, uniqueItems: true }, level: LEVEL }),
   near: obj({ berth: int(1, 999), bays: int(0, 30), level: LEVEL }), location: obj({ wish: oneOf('QUIET', 'NEAR_DOOR', 'NEAR_TOILET', 'FACING_FORWARD', 'WINDOW', 'AISLE'), level: LEVEL }),
   helper: { type: 'boolean' }, forParty: { type: 'boolean' },
 }, []), minProperties: 1 };
@@ -106,12 +108,12 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     if (!r) throw new Refusal('NOT_AVAILABLE');
     return work(tx, { id: r.id, revision: r.revision, mode: r.mode, policy: r.policy, endsAt: r.ends_at });
   }) });
-  const journeyOf = async (tx: Tx, s: Session): Promise<string> => { const { rows: [m] } = await tx.query('select allocation_id from memberships where run_id=$1 and holder=$2 order by allocation_id limit 1', [s.runId, s.holder]); if (!m) throw new Refusal('NOT_AVAILABLE'); await mustBeMember(tx, s, m.allocation_id); return m.allocation_id; };
+  const journeyOf = async (tx: Tx, s: Session, chosen?: string): Promise<string> => { if (chosen !== undefined) { await mustBeMember(tx, s, chosen); return chosen; } const { rows: [m] } = await tx.query('select allocation_id from memberships where run_id=$1 and holder=$2 order by allocation_id limit 1', [s.runId, s.holder]); if (!m) throw new Refusal('NOT_AVAILABLE'); await mustBeMember(tx, s, m.allocation_id); return m.allocation_id; };
 
   route('GET', '/me/journeys', null, async (req) => { const s = await as(req, 'passenger'); return read(s, async (tx, run) => {
-    const { rows } = await tx.query('select m.allocation_id, m.approaches, lower(a.legs) as board, upper(a.legs) as alight from memberships m join allocations a on a.run_id=m.run_id and a.id=m.allocation_id where m.run_id=$1 and m.holder=$2 and m.revoked_at is null', [run.id, s.holder]);
+    const { rows } = await tx.query('select m.allocation_id, m.approaches, m.alerts, lower(a.legs) as board, upper(a.legs) as alight from memberships m join allocations a on a.run_id=m.run_id and a.id=m.allocation_id where m.run_id=$1 and m.holder=$2 and m.revoked_at is null', [run.id, s.holder]);
     const chart = await loadChart(tx, run.id, run.revision);
-    return { simulated: true, journeys: rows.map((r) => ({ journeyId: r.allocation_id, runId: run.id, train: chart.run.serviceNumber, originDate: chart.run.originDate, from: chart.route[r.board]!.stationName, to: chart.route[r.alight]!.stationName, approaches: r.approaches })) };
+    return { simulated: true, journeys: rows.map((r) => ({ journeyId: r.allocation_id, runId: run.id, train: chart.run.serviceNumber, originDate: chart.run.originDate, from: chart.route[r.board]!.stationName, to: chart.route[r.alight]!.stationName, approaches: r.approaches, alerts: r.alerts, endsAt: run.endsAt.toISOString() })) };
   }); });
   route('GET', '/runs/:id/layout', null, async (req) => { const s = await signedIn(req); sameRun(s, req); return read(s, async (tx, run) => {
     const chart = await loadChart(tx, run.id, run.revision);
@@ -132,7 +134,7 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     return { simulated: true, revision: run.revision, ticket: { ...place(a.coachId, a.berthNumber), from: stop(a.board), to: stop(a.alight) }, agreed: seat ? [{ ...place(coachId!, Number(number)), from: stop(a.board).name, to: stop(a.alight).name, own }] : [], eligibility: e, updatedAt: w.now().toISOString(), stops: chart.route.calls.map((_, i) => stop(i)) };
   }); });
   route('GET', '/matches', null, async (req) => { const s = await as(req, 'passenger'); limit(`matches:${s.runId}:${s.actor}`, 60, 1); return read(s, async (tx, run) => {
-    const c = choicesFor((await matchInput(tx, w, run)).input, await journeyOf(tx, s), { maxSteps: 60_000 });
+    const c = choicesFor((await matchInput(tx, w, run)).input, await journeyOf(tx, s, (req.query as Record<string, string>)['journey']), { maxSteps: 60_000 });
     return { ...c, options: c.options.filter((o) => o.people <= run.policy.maxLoop).map(({ expiresAt: _e, ...o }) => o), simulated: true };
   }); });
   route('GET', '/plans', null, async (req) => { const s = await as(req, 'passenger'); return read(s, async (tx, run) => ({ plans: (await tx.query('select p.id, max(p.version) as version, min(p.created_at) as at from plans p join plan_members m on m.plan_id=p.id and m.version=p.version where p.run_id=$1 and m.holder=$2 group by p.id order by at, p.id', [run.id, s.holder])).rows.map((r) => ({ id: r.id, version: r.version })) })); });
@@ -190,6 +192,26 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     const id = randomUUID();
     await tx.query('insert into watches (id, run_id, allocation_id, holder, wish, expires_at) values ($1,$2,$3,$4,$5,$6)', [id, run.id, b.journeyId, s.holder, b.wish, run.endsAt]);
     return { status: 201, body: { id, expiresAt: run.endsAt.toISOString() } };
+  });
+  route('GET', '/watches', null, async (req) => { const s = await as(req, 'passenger'); return read(s, async (tx, run) => ({ watches: (await tx.query('select id, allocation_id, wish, matched_at, expires_at from watches where run_id=$1 and holder=$2 order by expires_at, id', [run.id, s.holder])).rows.map((r) => ({ id: r.id, journeyId: r.allocation_id, wish: r.wish, state: r.matched_at ? 'FOUND' : r.expires_at <= now() ? 'ENDED' : 'WATCHING', expiresAt: r.expires_at.toISOString() })) })); });
+  change('DELETE', '/watches/:id', null, ['passenger'], async (tx, run, s, req) => {
+    const id = params(req)['id']!, r = isUuid(id) ? await tx.query('delete from watches where id=$1 and run_id=$2 and holder=$3', [id, run.id, s.holder]) : { rowCount: 0 };
+    if (!r.rowCount) throw new Refusal('NOT_AVAILABLE');
+    return { status: 200, body: { stopped: true } };
+  });
+
+  // --- The board, and choosing one possible swap ---
+  const asking = (s: Session) => limit(`ask:${s.runId}:${s.actor}`, 20, 10);
+  change('POST', '/board/search', obj({ journeyId: JOURNEY, kind: oneOf(...KINDS), part: oneOf('FRONT', 'MIDDLE', 'REAR'), sameJourney: { type: 'boolean' }, sort: oneOf('FIT', 'RECENT') }, ['journeyId', 'sort']), ['passenger'], async (tx, run, s, req) => ({ status: 201, body: await searchBoard(tx, w, run, s, bodyOf<Search>(req)) }), (s) => limit(`board:${s.runId}:${s.actor}`, 30, 1));
+  route('GET', '/board/:id', null, async (req) => { const s = await as(req, 'passenger'), n = Number((req.query as Record<string, string>)['page'] ?? 0); if (!Number.isSafeInteger(n) || n < 0) throw new Refusal('BAD_REQUEST'); return read(s, (tx, run) => boardPage(tx, w, run, s, params(req)['id']!, n)); });
+  change('POST', '/board/ask', obj({ journeyId: JOURNEY, snapshot: UUID, post: UUID }), ['passenger'], async (tx, run, s, req) => ({ status: 201, body: await askPost(tx, w, run, s, bodyOf(req)) }), asking);
+  change('POST', '/matches/ask', obj({ journeyId: JOURNEY, berth: int(1, 999) }), ['passenger'], async (tx, run, s, req) => ({ status: 201, body: await askBerth(tx, w, run, s, bodyOf(req)) }), asking);
+
+  change('POST', '/me/alerts', obj({ journeyId: JOURNEY, mode: oneOf('ALL', 'DIGEST', 'OFF'), quiet: { anyOf: [{ type: 'null' }, obj({ from: int(0, 1439), to: int(0, 1439) })] } }), ['passenger'], async (tx, run, s, req) => {
+    const { journeyId, ...alerts } = bodyOf<{ journeyId: string; mode: string; quiet: object | null }>(req);
+    await mustBeMember(tx, s, journeyId);
+    await tx.query('update memberships set alerts=$3 where run_id=$1 and allocation_id=$2', [run.id, journeyId, alerts]);
+    return { status: 200, body: alerts };
   });
   change('POST', '/me/preferences', obj({ journeyId: JOURNEY, approaches: oneOf('OPEN', 'NONE') }), ['passenger'], async (tx, run, s, req) => {
     const b = bodyOf<{ journeyId: string; approaches: string }>(req);
@@ -272,6 +294,7 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
   // --- Inbox, safety, sharing, leaving ---
   const MESSAGES: Record<string, string> = { PLAN_OFFER: 'There is a new suggestion for your journey. Open it to see the details.', PLAN_ENDED: 'A suggestion has ended. Nothing changed.', READY_CHECK: 'Everyone has agreed. Open the plan and say if you are ready.', AGREED: 'The change is agreed in this demo. Open the plan to see it.', HELP_OPEN: 'Someone needs help with a change. Help is open for everyone in it.', WATCH_MATCH: 'Something you are watching for is now possible.' };
   route('GET', '/inbox', null, async (req) => { const s = await as(req, 'passenger'); return read(s, async (tx, run) => ({ items: (await tx.query('select id, type, ref, read, at from inbox where run_id=$1 and holder=$2 and not deleted order by at desc, id limit 100', [run.id, s.holder])).rows.map((r) => ({ ...r, text: MESSAGES[r.type] })) })); });
+  change('POST', '/inbox/clear', { type: 'object', additionalProperties: false }, ['passenger'], async (tx, run, s) => { const r = await tx.query('update inbox set read=true, deleted=true where run_id=$1 and holder=$2 and not deleted', [run.id, s.holder]); return { status: 200, body: { cleared: r.rowCount, note: 'This clears messages only, never a decision.' } }; });
   change('PATCH', '/inbox/:id', obj({ action: oneOf('READ', 'DELETE') }), ['passenger'], async (tx, run, s, req) => {
     const id = params(req)['id']!, del = bodyOf<{ action: string }>(req).action === 'DELETE';
     const r = isUuid(id) ? await tx.query('update inbox set read=true, deleted=deleted or $4 where id=$1 and run_id=$2 and holder=$3', [id, run.id, s.holder, del]) : { rowCount: 0 };
@@ -321,7 +344,7 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     await endPlansOf(tx, w, run, mine, 'rider left');
     await tx.query('update memberships set revoked_at=$3 where run_id=$1 and holder=$2', [run.id, s.holder, w.now()]);
     await tx.query('delete from party_members where run_id=$1 and allocation_id = any($2)', [run.id, mine]);
-    for (const t of ['requests', 'watches', 'inbox', 'shares', 'sessions']) await tx.query(`delete from ${t} where run_id=$1 and holder=$2`, [run.id, s.holder]);
+    for (const t of ['requests', 'watches', 'inbox', 'shares', 'board_searches', 'sessions']) await tx.query(`delete from ${t} where run_id=$1 and holder=$2`, [run.id, s.holder]);
     await tx.query('delete from sessions where run_id=$1 and actor=$2', [run.id, s.actor]);
     await tx.query('delete from idempotency where run_id=$1 and principal=$2', [run.id, s.actor]);
     await tx.query('delete from invites where run_id=$1 and allocation_id = any($2)', [run.id, mine]);
@@ -381,6 +404,7 @@ export function buildApp({ db, now }: { db: pg.Pool; now: () => Date }): App {
     await db.query('delete from sessions where expires_at <= $1', [t]);
     await db.query('delete from otps where expires_at <= $1', [t]);
     await db.query('delete from invites where expires_at <= $1', [t]);
+    await db.query('delete from board_searches where expires_at <= $1', [t]);
     await db.query('delete from runs where last_active_at <= $1', [later(t, -24 * 60)]);
     for (const { id } of (await db.query("select id from runs where mode <> 'FROZEN'")).rows) {
       await transaction(db, async (tx) => {
