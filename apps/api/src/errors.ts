@@ -18,6 +18,7 @@ export const ERRORS = {
   CANNOT_CHECK: { status: 422, retry: 'NO', next: 'FIX_INPUT', en: 'We cannot check that wish on this coach, so we will not guess.', hi: 'इस कोच पर यह पसंद जाँची नहीं जा सकती, इसलिए हम अनुमान नहीं लगाएँगे।' },
   EXCLUDED_ALL: { status: 422, retry: 'NO', next: 'FIX_INPUT', en: 'These choices leave no berth. Change one, or keep yours.', hi: 'इन विकल्पों से कोई बर्थ नहीं बचती। कोई एक बदलें या अपनी बर्थ रखें।' },
   ALREADY_SUITS: { status: 422, retry: 'NO', next: 'KEEP_OR_SEARCH', en: 'Your present berth already fits these wishes.', hi: 'आपकी मौजूदा बर्थ पहले से इन पसंदों के अनुसार है।' },
+  TEXT_NOT_ALLOWED: { status: 422, retry: 'NO', next: 'FIX_INPUT', en: 'Links, contact details, booking numbers and money are not allowed in chat. Nothing was sent.', hi: 'चैट में लिंक, संपर्क जानकारी, बुकिंग नंबर और पैसे की बात की अनुमति नहीं है। कुछ नहीं भेजा गया।' },
   NOT_ELIGIBLE: { status: 422, retry: 'NO', next: 'KEEP_OR_SEARCH', en: 'This booking cannot take part in swaps.', hi: 'यह बुकिंग अदला-बदली में भाग नहीं ले सकती।' },
   UNAUTHENTICATED: { status: 401, retry: 'NO', next: 'SIGN_IN', en: 'Please sign in again.', hi: 'कृपया फिर से साइन इन करें।' },
   INTERNAL: { status: 500, retry: 'LATER', next: 'REFRESH', en: 'Something went wrong. Nothing was changed.', hi: 'कुछ गड़बड़ हुई। कुछ नहीं बदला।' },

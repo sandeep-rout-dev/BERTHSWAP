@@ -9,6 +9,8 @@ import { audit, emit, isUuid, later, loadChart, mustBeMember, once, secret, sha,
 import { createDemo, looksSynthetic, readCode, sendCode, verifyCode } from './demo.ts';
 import { Refusal, refuse, type Reply } from './errors.ts';
 import { compileWish, createPlan, isEligible, matchInput, matchRound, seatedChart, type Wish } from './matching.ts';
+import { PRESETS, join, partiesOf, readRoom, reportMessage, say, startPoll, vote } from './rooms.ts';
+import { stageOf, startTrain, travelView } from './travel.ts';
 import { SITE_HEADERS, type Site } from './site.ts';
 import { addNote, caseNumber, coachView, comparePlan, deskOf, dryRun, exportCase, handle, history, results } from './staff.ts';
 import { decide, endPlan, endPlansOf, loadPlan, membersOf, planView, report, review, setReady, sweepRun } from './plans.ts';
@@ -340,29 +342,54 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
     await emit(tx, w, run.id, ['staff'], 'CASE', id);
     return { status: 200, body: { id, state: 'APPEALED' } };
   });
+  /** One link at a time: a new one ends the one before. */
   change('POST', '/sharing', obj({ journeyId: JOURNEY }), ['passenger'], async (tx, run, s, req) => {
     const { journeyId } = bodyOf<{ journeyId: string }>(req), id = randomUUID(), token = secret();
     await mustBeMember(tx, s, journeyId);
+    await tx.query('update shares set revoked_at=$4 where run_id=$1 and holder=$2 and allocation_id=$3 and revoked_at is null', [run.id, s.holder, journeyId, w.now()]);
     await tx.query('insert into shares (id, run_id, holder, allocation_id, token_hash, expires_at) values ($1,$2,$3,$4,$5,$6)', [id, run.id, s.holder, journeyId, sha(token), run.endsAt]);
     const rest = { id, expiresAt: run.endsAt.toISOString(), shows: 'Only whether the trip has not started, is under way, or has ended.' };
     return { status: 201, body: { ...rest, token }, remember: { ...rest, token: null, note: 'This link was shown once. Make a new one if you lost it.' } };
   });
+  route('GET', '/sharing', null, async (req) => { const s = await as(req, 'passenger'); return read(s, async (tx, run) => {
+    const journey = await journeyOf(tx, s), { rows: [x] } = await tx.query('select id, expires_at, opened_at from shares where run_id=$1 and holder=$2 and allocation_id=$3 and revoked_at is null and expires_at > $4', [run.id, s.holder, journey, now()]);
+    return { preview: { simulated: true, stage: await stageOf(tx, w, run, journey) }, link: x ? { id: x.id, expiresAt: x.expires_at, openedAt: x.opened_at } : null };
+  }); });
   change('POST', '/sharing/revoke', obj({ id: UUID }), ['passenger'], async (tx, run, s, req) => { const { rows: [r] } = isUuid(bodyOf<{ id: string }>(req).id) ? await tx.query('update shares set revoked_at=coalesce(revoked_at,$4) where id=$1 and run_id=$2 and holder=$3 returning views', [bodyOf<{ id: string }>(req).id, run.id, s.holder, w.now()]) : { rows: [] }; if (!r) throw new Refusal('NOT_AVAILABLE'); return { status: 200, body: { revoked: true, views: r.views } }; });
   route('GET', '/shared/:token', null, async (req) => {
     limit(`shared:${req.ip}`, 120, 1);
-    const { rows: [s] } = await db.query('update shares set views=views+1 where token_hash=$1 and revoked_at is null and expires_at > $2 returning *', [sha(params(req)['token']!), now()]);
-    if (!s) return refuse('NOT_AVAILABLE');
-    const { rows: [r] } = await db.query('select c.chart from runs r join run_charts c on c.run_id=r.id and c.revision=r.revision where r.id=$1', [s.run_id]);
-    const a = r.chart.allocations.find((x: { id: string }) => x.id === s.allocation_id), at = (i: number, k: 'arrival' | 'departure') => Date.parse(`${r.chart.run.originDate}T00:00:00+05:30`) + (r.chart.route[i][k].day * 1440 + r.chart.route[i][k].minute) * 60_000;
-    const t = now().getTime();
-    return { status: 200, body: { simulated: true, stage: t < at(a.board, 'departure') ? 'NOT_STARTED' : t < at(a.alight, 'arrival') ? 'UNDER_WAY' : 'ENDED', expiresAt: s.expires_at } };
+    return transaction(db, async (tx) => {
+      const { rows: [x] } = await tx.query('update shares set views=views+1, opened_at=(opened_at || $2::timestamptz)[greatest(1, cardinality(opened_at) - 18):] where token_hash=$1 and revoked_at is null and expires_at > $2 returning *', [sha(params(req)['token']!), now()]);
+      if (!x) return refuse('NOT_AVAILABLE');
+      const { rows: [r] } = await tx.query('select * from runs where id=$1', [x.run_id]);
+      return { status: 200, body: { simulated: true, stage: await stageOf(tx, w, { id: r.id, revision: r.revision, mode: r.mode, policy: r.policy, endsAt: r.ends_at }, x.allocation_id), expiresAt: x.expires_at } };
+    });
+  });
+
+  // --- Chat, groups and the moving train ---
+  const talking = (s: Session) => limit(`say:${s.runId}:${s.actor}`, 10, 1);
+  route('GET', '/rooms/:id', null, async (req) => { const s = await as(req, 'passenger'); return read(s, (tx, run) => readRoom(tx, w, run, s, params(req)['id']!)); });
+  change('POST', '/rooms/:id/join', obj({ level: oneOf('OFF', 'PRESETS', 'TEXT'), muted: { type: 'boolean' } }, ['level']), ['passenger'], async (tx, run, s, req) => { await join(tx, w, run, s, params(req)['id']!, bodyOf(req)); return { status: 200, body: { saved: true } }; });
+  change('POST', '/rooms/:id/messages', obj({ preset: oneOf(...PRESETS), text: text(200), note: text(80) }, []), ['passenger'], async (tx, run, s, req) => ({ status: 201, body: await say(tx, w, run, s, params(req)['id']!, bodyOf(req)) }), talking);
+  change('POST', '/rooms/:id/report', obj({ message: UUID }), ['passenger'], async (tx, run, s, req) => ({ status: 201, body: await reportMessage(tx, w, run, s, params(req)['id']!, bodyOf<{ message: string }>(req).message) }), (s) => limit(`report:${s.runId}:${s.actor}`, 10, 60));
+  route('GET', '/parties', null, async (req) => { const s = await as(req, 'passenger'); return read(s, (tx, run) => partiesOf(tx, run, s)); });
+  change('POST', '/parties/:id/polls', obj({ question: text(100), options: { type: 'array', items: text(60), minItems: 2, maxItems: 4 } }), ['passenger'], async (tx, run, s, req) => ({ status: 201, body: await startPoll(tx, w, run, s, params(req)['id']!, bodyOf(req)) }), talking);
+  change('POST', '/polls/:id/vote', obj({ option: int(0, 3) }), ['passenger'], async (tx, run, s, req) => { await vote(tx, w, run, s, params(req)['id']!, bodyOf<{ option: number }>(req).option); return { status: 200, body: { saved: true, note: 'A vote is an opinion. It agrees to nothing.' } }; });
+  route('GET', '/journeys/:id/travel', null, async (req) => { const s = await as(req, 'passenger'); return read(s, async (tx, run) => { const id = params(req)['id']!; await mustBeMember(tx, s, id); return travelView(tx, w, run, id); }); });
+  /** Private. Riders are never scored, and nobody in the plan sees it. */
+  change('POST', '/plans/:id/feedback', obj({ answer: oneOf('GOOD', 'MIXED', 'BAD') }), ['passenger'], async (tx, run, s, req) => {
+    const p = await loadPlan(tx, run.id, params(req)['id']!);
+    if (!['COMPLETED', 'DISPUTED'].includes(p.state) || !(await membersOf(tx, p)).some((m) => m.holder === s.holder)) throw new Refusal('NOT_AVAILABLE');
+    await tx.query('insert into feedback values ($1,$2,$3,$4) on conflict (plan_id, holder) do update set answer=excluded.answer', [p.id, run.id, s.holder, bodyOf<{ answer: string }>(req).answer]);
+    return { status: 201, body: { saved: true } };
   });
   route('DELETE', '/me', null, async (req) => { const s = await as(req, 'passenger'); return withRun(w, s.runId, async (tx, run) => {
     const mine = (await tx.query('select allocation_id from memberships where run_id=$1 and holder=$2', [run.id, s.holder])).rows.map((r) => r.allocation_id as string);
     await endPlansOf(tx, w, run, mine, 'rider left');
     await tx.query('update memberships set revoked_at=$3 where run_id=$1 and holder=$2', [run.id, s.holder, w.now()]);
     await tx.query('delete from party_members where run_id=$1 and allocation_id = any($2)', [run.id, mine]);
-    for (const t of ['requests', 'watches', 'inbox', 'shares', 'board_searches', 'sessions']) await tx.query(`delete from ${t} where run_id=$1 and holder=$2`, [run.id, s.holder]);
+    for (const t of ['requests', 'watches', 'inbox', 'shares', 'board_searches', 'room_members', 'messages', 'feedback', 'sessions']) await tx.query(`delete from ${t} where run_id=$1 and holder=$2`, [run.id, s.holder]);
+    await tx.query('delete from votes where holder=$2 and poll_id in (select id from polls where run_id=$1)', [run.id, s.holder]);
     await tx.query('delete from sessions where run_id=$1 and actor=$2', [run.id, s.actor]);
     await tx.query('delete from idempotency where run_id=$1 and principal=$2', [run.id, s.actor]);
     await tx.query('delete from invites where run_id=$1 and allocation_id = any($2)', [run.id, mine]);
@@ -399,6 +426,7 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
     await emit(tx, w, run.id, people.map((p) => p.holder), 'TRAIN_CHANGED', null);
     return { status: 200, body: { runRevision: next.revision } };
   });
+  operator('/runs/:id/travel', obj({ speed: int(1, 600) }), async (tx, run, s, req) => { const { speed } = bodyOf<{ speed: number }>(req); await startTrain(tx, w, run, speed); await audit(tx, w, run.id, s.actor, 'START_TRAIN', { speed }); return { status: 200, body: { started: true } }; });
   operator('/runs/:id/memberships/revoke', obj({ journeyId: JOURNEY, reason: text(200) }), async (tx, run, s, req) => {
     const b = bodyOf<{ journeyId: string; reason: string }>(req);
     if (!(await tx.query('update memberships set revoked_at=$3 where run_id=$1 and allocation_id=$2', [run.id, b.journeyId, w.now()])).rowCount) throw new Refusal('NOT_AVAILABLE');
@@ -432,6 +460,7 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
     await db.query('delete from otps where expires_at <= $1', [t]);
     await db.query('delete from invites where expires_at <= $1', [t]);
     await db.query('delete from board_searches where expires_at <= $1', [t]);
+    for (const x of ['messages', 'polls', 'room_members']) await db.query(`delete from ${x} where run_id in (select id from runs where ends_at <= $1)`, [t]);
     await db.query('delete from runs where last_active_at <= $1', [later(t, -24 * 60)]);
     for (const { id } of (await db.query("select id from runs where mode <> 'FROZEN'")).rows) {
       await transaction(db, async (tx) => {

@@ -123,8 +123,8 @@ export async function coachView(tx: Tx, run: Run) {
 export async function results(tx: Tx, w: World, run: Run) {
   const { input } = await matchInput(tx, w, run, { skipBusy: true }), r = matchBest(input, { maxLength: run.policy.maxLoop });
   if (!r.ok) throw new Refusal('NOT_AVAILABLE');
-  const o = auditOutcome(input, r.value.swaps);
-  return { simulated: true, asking: o.overall.asked, helped: o.overall.helped, swaps: r.value.swaps.map((x) => ({ people: x.moves.length, better: x.moves.filter((m) => m.gain > 0).length })), proven: r.value.primaryProven, byWish: o.byWish };
+  const o = auditOutcome(input, r.value.swaps), { rows: said } = await tx.query('select answer, count(*)::int as n from feedback where run_id=$1 group by answer', [run.id]), total = said.reduce((t, x) => t + x.n, 0);
+  return { simulated: true, asking: o.overall.asked, helped: o.overall.helped, swaps: r.value.swaps.map((x) => ({ people: x.moves.length, better: x.moves.filter((m) => m.gain > 0).length })), proven: r.value.primaryProven, byWish: o.byWish, /** Totals only, and only when five or more have answered. */ feedback: total < 5 ? null : Object.fromEntries(said.map((x) => [x.answer, x.n])) };
 }
 
 /** Removes anything that looks like a way to find someone. Names in free text cannot be spotted safely, so a rider's own words are left out altogether. */
