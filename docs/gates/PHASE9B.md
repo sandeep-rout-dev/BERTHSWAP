@@ -8,7 +8,7 @@
    - Swaps of three and four people, shown as a picture and as a list. Two swaps tied together for a group.
    - Groups by invitation, with polls, notes and a private chat. Chat about a plan opens only when everyone allows it.
    - A moving practice train with a reminder, a companion link that shows one word about the trip, a small guide, a polite card for people without the app, and import of a demo ticket file.
-3. **Tests.** All pass: @N@ in the main check and 8 for the phone app. They cover:
+3. **Tests.** All pass: 1,054 in the main check and 8 for the phone app. They cover:
    - **D01** between the phone app and the website, and **D02** and **D06** from sign-in to finished;
    - chat rules against 20 messages that must be refused and 10 that must not;
    - 13 kinds of bad ticket file, and random damage;
