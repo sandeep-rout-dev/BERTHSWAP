@@ -1,36 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import { device } from './connection.ts';
 import { Coach, type BerthInfo } from './Coach.tsx';
-import { Choice, Empty, LIVE_STATES, Title, kindKey, moment, useApp, type RequestRow, type Swap } from './ui.tsx';
-import { KINDS, PLACES, describeWish, type Kind, type Place, type Wish } from './text.ts';
+import { AskCard, Group } from './Together.tsx';
+import { Choice, Empty, Title, moment, useApp, type RequestRow } from './ui.tsx';
+import { KINDS, LIVE_STATES, PLACES, compareRows, describeWish, freshForm, kindKey, toForm, toWish, type Form, type Kind, type Place, type Swap, type Wish } from '@berthswap/passenger';
 
-type Level = 'REQUIRED' | 'PREFERRED' | 'IRRELEVANT';
-export interface Form { mode: 'quick' | 'smart'; kinds: Kind[]; level: Level; near: string; bays: string; nearLevel: Level; place: Place | ''; placeLevel: Level; helper: boolean; exact: number[]; editing: { id: string; revision: number } | null; problem: string }
 export interface Filters { kind: Kind | ''; part: '' | 'FRONT' | 'MIDDLE' | 'REAR'; same: boolean; sort: 'FIT' | 'RECENT' }
 /** Kept while the rider moves around, and forgotten when they sign out. */
 export interface Memory { form: Form; filters: Filters; board: Board | null; option: number }
-export const freshMemory = (): Memory => ({ form: { mode: 'quick', kinds: [], level: 'REQUIRED', near: '', bays: '1', nearLevel: 'PREFERRED', place: '', placeLevel: 'PREFERRED', helper: false, exact: [], editing: null, problem: '' }, filters: { kind: '', part: '', same: false, sort: 'FIT' }, board: null, option: 0 });
+export const freshMemory = (): Memory => ({ form: freshForm(), filters: { kind: '', part: '', same: false, sort: 'FIT' }, board: null, option: 0 });
 interface Post { post: string; kind: Kind; part: 'FRONT' | 'MIDDLE' | 'REAR'; sameJourney: boolean; age: 'NEW' | 'EARLIER'; fits: boolean }
 interface Board { snapshot: string; total: number | null; few: boolean; more: boolean; posts: Post[]; page: number }
 interface Props { memory: Memory; keep(m: Partial<Memory>): void; berths: readonly BerthInfo[] | null; tab: string }
 
-export function toWish(f: Form): Wish {
-  if (f.exact.length) return { berths: f.exact };
-  const smart = f.mode === 'smart', near = Number(f.near), bays = Number(f.bays);
-  return {
-    ...(f.kinds.length && { berth: { kinds: f.kinds, level: smart ? f.level : 'REQUIRED' as const } }),
-    ...(smart && Number.isInteger(near) && near > 0 && { near: { berth: near, bays: Number.isInteger(bays) && bays >= 0 ? bays : 1, level: f.nearLevel } }),
-    ...(smart && f.place && { location: { wish: f.place, level: f.placeLevel } }), ...(smart && f.helper && { helper: true }),
-  };
-}
-const toForm = (w: Wish, editing: Form['editing']): Form => ({ ...freshMemory().form, mode: w.near || w.location || w.helper || (w.berth && w.berth.level !== 'REQUIRED') ? 'smart' : 'quick', kinds: [...(w.berth?.kinds ?? [])], level: w.berth?.level ?? 'REQUIRED', near: w.near ? String(w.near.berth) : '', bays: String(w.near?.bays ?? 1), nearLevel: w.near?.level ?? 'PREFERRED', place: w.location?.wish ?? '', placeLevel: w.location?.level ?? 'PREFERRED', helper: w.helper ?? false, exact: [...(w.berths ?? [])], editing });
-
 export function Find(p: Props) {
-  const { say, trip, closed } = useApp(), tabs = [['', 'tabAsk'], ['options', 'tabOptions'], ['board', 'tabBoard'], ['invite', 'tabInvite'], ['watches', 'tabWatch']] as const;
+  const { say, trip, closed } = useApp(), tabs = [['', 'tabAsk'], ['options', 'tabOptions'], ['board', 'tabBoard'], ['invite', 'tabInvite'], ['watches', 'tabWatch'], ['group', 'tabGroup']] as const;
   if (!trip) return <><Title>{say('find')}</Title><p role="status">{say('loading')}</p></>;
   const body = closed ? <Empty title={say('emptyClosedTitle')}><p>{say('journeyClosed')}</p><a className="button" href="#/">{say('journey')}</a></Empty>
     : !trip.eligibility.eligible ? <p className="hint">{say(trip.eligibility.state)}</p>
-    : p.tab === 'options' ? <Options {...p} /> : p.tab === 'board' ? <BoardTab {...p} /> : p.tab === 'invite' ? <Invite /> : p.tab === 'watches' ? <Watches /> : <Ask {...p} />;
+    : p.tab === 'options' ? <Options {...p} /> : p.tab === 'board' ? <BoardTab {...p} /> : p.tab === 'invite' ? <Invite /> : p.tab === 'watches' ? <Watches /> : p.tab === 'group' ? <Group /> : <Ask {...p} />;
   return <><Title>{say('find')}</Title><nav className="tabs" aria-label={say('find')}>{tabs.map(([t, key]) => <a key={t} href={`#/find${t && `/${t}`}`} aria-current={p.tab === t ? 'page' : undefined}>{say(key)}</a>)}</nav>{body}</>;
 }
 
@@ -41,7 +29,7 @@ function Ask({ memory: { form: f }, keep, berths }: Props) {
   const levels = (['REQUIRED', 'PREFERRED', 'IRRELEVANT'] as const).map((l) => [l, say(l)] as const);
   const save = async (publish: boolean) => {
     const r = f.editing ? await act('PATCH', `/requests/${f.editing.id}`, { revision: f.editing.revision, action: 'EDIT', wish }, ['EXCLUDED_ALL']) : await act('POST', '/requests', { journeyId: trip!.journeyId, wish, publish }, ['EXCLUDED_ALL']);
-    if (r.ok) { keep({ form: freshMemory().form, option: 0 }); tell(say('done')); } else if (r.why === 'EXCLUDED_ALL') keep({ form: { ...f, problem: r.why } });
+    if (r.ok) { keep({ form: freshForm(), option: 0 }); tell(say('done')); } else if (r.why === 'EXCLUDED_ALL') keep({ form: { ...f, problem: r.why } });
   };
   const step = async (r: RequestRow, action: string) => { if ((await act('PATCH', `/requests/${r.id}`, { revision: r.revision, action })).ok) tell(say('done')); };
   const steps = { DRAFT: [['PUBLISH', 'doPublish'], ['WITHDRAW', 'doWithdraw']], ACTIVE: [['PAUSE', 'doPause'], ['WITHDRAW', 'doWithdraw']], PAUSED: [['RESUME', 'doResume'], ['WITHDRAW', 'doWithdraw']] } as const;
@@ -60,7 +48,7 @@ function Ask({ memory: { form: f }, keep, berths }: Props) {
       {berths && <details><summary>{say('exactTitle')}</summary>{f.exact.length > 0 && <p className="row">{say('exactNow', { list: f.exact.join(', ') })}<button type="button" onClick={() => set({ exact: [] })}>{say('exactClear')}</button></p>}<div onClick={(e) => { if ((e.target as HTMLElement).closest('button')) e.preventDefault(); }}><Coach berths={berths} marks={{ ticket: trip!.ticket.berth, agreed: seat.berth, picked: f.exact }} say={say} name={say('coachMap')} onPick={(n) => { if (n !== seat.berth) set({ kinds: [], exact: f.exact.includes(n) ? f.exact.filter((x) => x !== n) : [...f.exact, n].sort((a, b) => a - b).slice(0, 20) }); }} /></div></details>}
       <section className="stack" aria-live="polite"><h2>{say('previewTitle')}</h2>{lines.length ? <Lines wish={wish} /> : <p>{say('previewNothing')}</p>}<p className="small">{say('privateNote')}</p></section>
       {f.problem && <Empty title={say('emptyExcludedTitle')}><p role="alert">{say('emptyExcluded')}</p><button type="button" onClick={() => { set({}); document.querySelector<HTMLElement>('#ask-form input')?.focus(); }}>{say('reviewSettings')}</button></Empty>}
-      <div className="row">{f.editing ? <><button className="main" disabled={!lines.length}>{say('saveChanges')}</button><button type="button" onClick={() => keep({ form: freshMemory().form })}>{say('close')}</button></> : <><button className="main" disabled={!lines.length}>{say('publish')}</button><button type="button" disabled={!lines.length} onClick={() => void save(false)}>{say('saveDraft')}</button></>}</div>
+      <div className="row">{f.editing ? <><button className="main" disabled={!lines.length}>{say('saveChanges')}</button><button type="button" onClick={() => keep({ form: freshForm() })}>{say('close')}</button></> : <><button className="main" disabled={!lines.length}>{say('publish')}</button><button type="button" disabled={!lines.length} onClick={() => void save(false)}>{say('saveDraft')}</button></>}</div>
     </form>}
     {old.length > 0 && <details><summary>{say('oldRequests')} ({old.length})</summary><div className="stack">{old.map((r) => <section key={r.id} className="box"><h3>{say(r.state)}</h3><Lines wish={r.wish} /><div className="row"><button onClick={() => void act('POST', '/requests', { journeyId: trip!.journeyId, wish: r.wish, publish: false }).then((x) => { if (x.ok) tell(say('done')); })}>{say('doCopy')}</button>{r.state !== 'ARCHIVED' && <button onClick={() => void step(r, 'ARCHIVE')}>{say('doArchive')}</button>}</div></section>)}</div></details>}
   </>;
@@ -78,7 +66,7 @@ function Options({ berths, memory, keep }: Props) {
   if (c === 'loading') return <p role="status">{say('loading')}</p>;
   if (!c) return <Empty title={say('emptyStaleTitle')}><p>{say('emptyStale')}</p>{again}</Empty>;
   if (!active || c.reason === 'NOT_ASKING') return <Empty title={say('noRequest')}><a className="button main" href="#/find">{say('askFirst')}</a></Empty>;
-  if (!c.options.length) return c.search === 'NOT_FINISHED' ? <Empty title={say('emptyLimitTitle')}><p>{say('emptyLimit')}</p><div className="row">{again}{watch}</div>{keepNote}</Empty> : <Empty title={say('emptyNobodyTitle')}><p>{say('emptyNobody')}</p><div className="row">{watch}{again}</div>{keepNote}</Empty>;
+  if (!c.options.length) return c.search === 'NOT_FINISHED' ? <Empty title={say('emptyLimitTitle')}><p>{say('emptyLimit')}</p><div className="row">{again}{watch}</div>{keepNote}</Empty> : <Empty title={say('emptyNobodyTitle')}><p>{say('emptyNobody')}</p><div className="row">{watch}{again}</div>{keepNote}<AskCard /></Empty>;
   const i = Math.min(memory.option, c.options.length - 1), o = c.options[i]!;
   return <>{open && <p className="hint row">{say('alreadyAsked')} <a href={`#/requests/${open.id}`}>{say('openIt')}</a></p>}<p>{say(c.search === 'FINISHED' ? 'searchFinished' : 'limitSome')}</p>{keepNote}
     <div className="three">
@@ -89,14 +77,8 @@ function Options({ berths, memory, keep }: Props) {
 }
 /** Keeping the berth is always the first column. */
 export function Compare({ s, review, minutes, changed = [] }: { s: Swap; review?: boolean; minutes?: number | null; changed?: readonly string[] }) {
-  const { say } = useApp(), berth = (x: Swap['from']) => `${say('berthN', { n: x.berth })}, ${say(kindKey(x.kind))}, ${say('coachN', { c: x.coach })}`, stretch = say('fromTo', { a: s.startsAt, b: s.endsAt });
-  const rows: [string, string, string, string[]][] = [
-    [say('rowBerth'), berth(s.from), berth(s.to), ['from', 'to']], [say('rowFor'), stretch, stretch, ['startsAt', 'endsAt']], [say('rowMoves'), '0', String(s.changes), ['changes']],
-    [say('rowWalk'), say('nothing'), s.baysToWalk ? say('baysAway', { n: s.baysToWalk }) : say('sameBay'), ['baysToWalk']], [say('rowPeople'), say('onlyYou'), say('rowPeopleValue', { n: s.people - 1 }), ['people']],
-    [say('rowFit'), say('noChange'), s.gain > 0 ? say('fitBetter') : s.bringsPartyCloser ? say('fitParty') : say('fitSame'), []],
-    ...(review !== undefined ? [[say('rowReview'), say('nothing'), say(review ? 'reviewYes' : 'reviewNo'), []] as [string, string, string, string[]]] : []), ...(minutes != null ? [[say('rowEnds'), say('nothing'), say('minutesLeft', { n: minutes }), []] as [string, string, string, string[]]] : []),
-  ];
-  return <table data-testid="compare"><thead><tr><td></td><th scope="col">{say('keepColumn')}</th><th scope="col">{say('swapColumn')}</th></tr></thead><tbody>{rows.map(([name, a, b, fields]) => { const mark = fields.some((f) => changed.includes(f)); return <tr key={name} data-changed={mark || undefined}><th scope="row">{name}{mark && ` (${say('changedMark')})`}</th><td>{a}</td><td>{b}</td></tr>; })}</tbody></table>;
+  const { say } = useApp();
+  return <table data-testid="compare"><thead><tr><td></td><th scope="col">{say('keepColumn')}</th><th scope="col">{say('swapColumn')}</th></tr></thead><tbody>{compareRows(s, say, { ...(review !== undefined && { review }), ...(minutes !== undefined && { minutes }), changed }).map((r) => <tr key={r.name} data-changed={r.changed || undefined}><th scope="row">{r.name}{r.changed && ` (${say('changedMark')})`}</th><td>{r.keep}</td><td>{r.swap}</td></tr>)}</tbody></table>;
 }
 
 function BoardTab({ memory: { filters: q, board: b }, keep }: Props) {

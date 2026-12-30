@@ -7,7 +7,8 @@
     "@berthswap/client": "0.1.0",
     "@berthswap/domain": "0.1.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "@berthswap/passenger": "0.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

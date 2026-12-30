@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { LAYOUTS } from '@berthswap/domain';
-import { BOARDINGS, STATIONS, findBoardings, type Boarding } from './catalogue.ts';
+import { BOARDINGS, STATIONS, findBoardings, type Boarding } from '@berthswap/passenger';
 import { BerthCheck, Coach } from './Coach.tsx';
 import { ask, device } from './connection.ts';
+import { Import } from './Travel.tsx';
 import { Title, day, useApp } from './ui.tsx';
 
 const THREE = [{ who: 'Asha', a: 1, b: 2 }, { who: 'Dev', a: 2, b: 3 }, { who: 'Meera', a: 3, b: 1 }] as const;
@@ -57,6 +58,7 @@ export function Join({ link, onIn }: { link: string; onIn(shared: boolean): void
         <label><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />{say('sharedPhone')}</label>
         <div className="row"><button className="main" disabled={busy}>{say('openJourney')}</button><button type="button" disabled={busy} onClick={() => void work(() => sendCode(who))}>{say('otpAgain')}</button></div></form>}
     {error && <p className="error" role="alert">{error}</p>}
+    {!who && <Import onRead={(link) => { setText(link); setError(''); }} />}
   </>;
 }
 

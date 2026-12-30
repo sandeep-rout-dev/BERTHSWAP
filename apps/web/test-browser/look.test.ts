@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { button, en, faults, go, join, sideways, world } from './browser.ts';
 
 const w = world();
-const PLACES = ['/', '/find', '/find/options', '/find/board', '/find/invite', '/find/watches', '/requests', '/inbox', '/help', '/print'];
+const PLACES = ['/', '/find', '/find/options', '/find/board', '/find/invite', '/find/watches', '/find/group', '/requests', '/inbox', '/help', '/print'];
 const visit = async (p: Page, path: string) => { await p.evaluate((x) => { location.hash = x; }, path); await p.waitForTimeout(150); await p.getByRole('heading', { level: 1 }).waitFor(); };
 
 test.each([['light', 'normal', 'en', 360], ['dark', 'largest', 'hi', 360], ['contrast', 'large', 'en', 768], ['dark', 'normal', 'en', 1280]] as const)('every screen passes the accessibility checker and fits: %s, %s, %s, %i px', async (theme, size, lang, width) => {

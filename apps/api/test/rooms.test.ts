@@ -36,6 +36,12 @@ describe('Chat about a plan (F055)', () => {
   test('messages go when the trip ends', async () => { const { d, asha, dev, p } = await pair(); for (const r of [asha, dev]) await open(r, p.id, 'TEXT'); await say(asha, p.id, { preset: 'HELLO' }); await h.db.query('update runs set ends_at=$2 where id=$1', [d.runId, new Date(h.now)]); await h.app.sweep(); expect((await h.db.query('select 1 from messages where run_id=$1', [d.runId])).rowCount).toBe(0); });
 });
 
+test('a new message leaves one alert for the others, none for the writer or for anyone who muted it', async () => {
+  const { asha, dev, p } = await pair(), alerts = async (r: Rider) => (await r.get('/inbox')).body.items.filter((x: any) => x.type === 'CHAT').length; for (const r of [asha, dev]) await open(r, p.id, 'TEXT');
+  for (let i = 0; i < 3; i++) await say(asha, p.id, { preset: 'HELLO' }); expect([await alerts(asha), await alerts(dev)]).toEqual([0, 1]); expect(JSON.stringify((await dev.get('/inbox')).body)).not.toContain('HELLO');
+  await asha.send('POST', `/rooms/${p.id}/join`, { level: 'TEXT', muted: true }); await say(dev, p.id, { preset: 'THANKS' }); expect(await alerts(asha)).toBe(0);
+});
+
 describe('What may not be written (F056)', () => {
   test.each(['call me 98765 43210', 'nine: 9 8 7 6 5 4 3 2 1 0', '९८७६५४३२१०', 'mail a.b@c.co', 'see www.example.com', 'http://x.y', 'pay you 200 rs', 'I will give ₹500', '500 rupees', 'पैसे दूँगा', '200 रुपये', 'whatsapp me', 'my insta is x', 'upi asha@okbank', 'telegram', 'add me on Snapchat', 'my PNR is ready', 'bit.ly/abc', 'a dot com', 'I can sell my berth'])('refused: %s', (t) => expect(notAllowed(t)).toBe(true));
   test.each(['Berth 12 is near the door', 'I get off at Station C at 10:45', 'My mother is 70', 'नमस्ते, क्या आप तैयार हैं?', 'Coach B1, bay 3', 'Please wait 5 minutes', 'Thank you!', 'I paid attention', 'Is it 24 or 27?', 'Happy to help'])('allowed: %s', (t) => expect(notAllowed(t)).toBe(false));

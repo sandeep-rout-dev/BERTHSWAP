@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import type { Reply } from '@berthswap/client';
 import d01 from '../../../fixtures/D01.json' with { type: 'json' };
 import d02 from '../../../fixtures/D02.json' with { type: 'json' };
+import d06 from '../../../fixtures/D06.json' with { type: 'json' };
 import d15 from '../../../fixtures/D15.json' with { type: 'json' };
 import { ask, send } from './connection.ts';
 import { applyLook, loadLook } from './look.ts';
-import { KINDS } from './text.ts';
+import { KINDS, writeTicket } from '@berthswap/passenger';
 import './styles.css';
 
 /** The practice control room: makes demo trains, hands out rider links and plays the parts nobody else is playing. English only, like the staff tools. */
@@ -15,11 +16,12 @@ interface Demo { sample: string; scenario: string; runId: string; staff: Record<
 interface Review { id: string; version: number; digest: string; state: string }
 const SAMPLES = [
   ['D01', 'Two riders swap', 'Asha has the lower berth and wants the middle one. Dev has the middle one and wants the lower one.', { case: 'D01' }],
-  ['D02', 'Three riders in a circle', 'No two of them can swap directly, but all three can together.', { case: 'D02', policy: { maxLoop: 3 } }],
+  ['D02', 'Three riders in a circle', 'No two of them can swap directly, but all three can together.', { case: 'D02', policy: { maxLoop: 4 } }],
+  ['D06', 'A group and two tied swaps', 'A and B can start a group. A wants berth 3, B wants 4, C wants 1 and D wants 2. Both swaps happen together, or neither does.', { case: 'D06', policy: { maxLoop: 4 } }],
   ['D15', 'Nobody compatible', 'Shows what a rider sees when there is no swap for them.', { case: 'D15' }],
-  ['BUSY', 'A busy coach', 'Forty made-up riders in one 72-berth coach, for the board and for choices.', { seed: 'control-room', riders: 40, policy: { maxLoop: 3 } }],
+  ['BUSY', 'A busy coach', 'Forty made-up riders in one 72-berth coach, for the board and for choices.', { seed: 'control-room', riders: 40, policy: { maxLoop: 4 } }],
 ] as const;
-const CASES = [d01, d02, d15];
+const CASES = [d01, d02, d06, d15];
 const STAFF = [['reviewer', 'checks plans and handles changes that go wrong.'], ['moderator', 'answers reports without seeing who sent them.'], ['operator', 'pauses the train, changes it and looks at the best choice.'], ['auditor', 'reads the record and can change nothing.']] as const;
 const KEEP = 'berthswap-control';
 const load = (): Demo | null => { try { return JSON.parse(sessionStorage.getItem(KEEP) ?? 'null') as Demo | null; } catch { return null; } };
@@ -52,8 +54,14 @@ async function play(token: string): Promise<void> {
   }
 }
 
+/** Makes a demo ticket on this device, for trying the import. It holds the reference but never the personal code. */
+async function ticket(d: Demo, r: Rider): Promise<void> {
+  const c = CASES.find((x) => x.id === d.sample)?.charts[0]?.chart, a = c?.allocations.find((x) => x.bookingReference === r.reference), file = writeTicket({ scenario: d.scenario, train: c?.run.serviceNumber ?? 'D9001', date: c?.run.originDate ?? '2027-01-10', from: a && c ? c.route[a.board]!.stationName : 'Amberpur', to: a && c ? c.route[a.alight]!.stationName : 'Fernpalli', riders: [{ reference: r.reference, berth: a?.berthNumber ? `F1-${a.berthNumber}` : 'none' }] });
+  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([file as Uint8Array<ArrayBuffer>], { type: 'application/pdf' })); link.download = `demo-ticket-${r.label}.pdf`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
 function Control() {
-  const [demo, setDemo] = useState<Demo | null>(load), [error, setError] = useState(''), [busy, setBusy] = useState(false), [played, setPlayed] = useState<readonly string[]>([]), [auto, setAuto] = useState(false), [copied, setCopied] = useState('');
+  const [demo, setDemo] = useState<Demo | null>(load), [error, setError] = useState(''), [busy, setBusy] = useState(false), [played, setPlayed] = useState<readonly string[]>([]), [auto, setAuto] = useState(false), [copied, setCopied] = useState(''), [moving, setMoving] = useState(false);
   const tokens = useRef(new Map<string, string>()), autoNow = useRef(auto);
   autoNow.current = auto;
   const make = async (sample: string, input: object) => {
@@ -62,7 +70,7 @@ function Control() {
       const r = await ask('POST', '/demo/sessions', input);
       if (r.status !== 201) throw new Error('refused');
       const d = { ...(r.body as Omit<Demo, 'sample'>), sample };
-      sessionStorage.setItem(KEEP, JSON.stringify(d)); tokens.current.clear(); setPlayed([]); setDemo(d);
+      sessionStorage.setItem(KEEP, JSON.stringify(d)); tokens.current.clear(); setPlayed([]); setMoving(false); setDemo(d);
     } catch { setError('The demo could not be made. Check that the server is running, then try again.'); }
     setBusy(false);
   };
@@ -88,9 +96,10 @@ function Control() {
   return <><header><strong>Simulation: not a railway service</strong></header><main>
     <h1>Practice control room</h1><p>Make a made-up train, then open it as one of its riders. For two people, send a second rider’s link to another browser or a private window. One browser window is one rider.</p>
     <section className="stack"><h2>1. Choose a sample</h2><div className="pair">{SAMPLES.map(([id, title, about, input]) => <div key={id} className="box"><h3>{title}</h3><p>{about}</p><div><button className={demo ? '' : 'main'} disabled={busy} onClick={() => void make(id, input)}>{demo?.sample === id ? 'Start this again' : 'Start'}</button></div></div>)}</div>{error && <p className="error" role="alert">{error}</p>}</section>
-    {demo && <><section className="stack"><h2>2. Open a rider: {sample?.[1]}</h2><ul className="plain">{shown.map((r) => <li key={r.label} className="box" data-testid="rider"><h3>Rider {name(r)}</h3><div className="row">{!played.includes(r.label) && <a className="button main" href={link(demo, r)} target="_blank" rel="noopener">Open as {name(r)}</a>}<button onClick={() => void navigator.clipboard.writeText(link(demo, r)).then(() => setCopied(r.label), () => setError('Copying is not allowed here. Open the link and copy it from there.'))}>{copied === r.label ? 'Copied' : 'Copy link'}</button></div><label><input type="checkbox" checked={played.includes(r.label)} onChange={(e) => setPlayed(e.target.checked ? [...played, r.label] : played.filter((x) => x !== r.label))} />Let the computer play {name(r)}</label></li>)}</ul>
+    {demo && <><section className="stack"><h2>2. Open a rider: {sample?.[1]}</h2><ul className="plain">{shown.map((r) => <li key={r.label} className="box" data-testid="rider"><h3>Rider {name(r)}</h3><div className="row">{!played.includes(r.label) && <a className="button main" href={link(demo, r)} target="_blank" rel="noopener">Open as {name(r)}</a>}<button onClick={() => void navigator.clipboard.writeText(link(demo, r)).then(() => setCopied(r.label), () => setError('Copying is not allowed here. Open the link and copy it from there.'))}>{copied === r.label ? 'Copied' : 'Copy link'}</button><button onClick={() => void ticket(demo, r)}>Demo ticket file</button></div><p className="small">Personal code: {r.code}</p><label><input type="checkbox" checked={played.includes(r.label)} onChange={(e) => setPlayed(e.target.checked ? [...played, r.label] : played.filter((x) => x !== r.label))} />Let the computer play {name(r)}</label></li>)}</ul>
       {demo.riders.length > shown.length && <div><button disabled={played.length > 6} onClick={() => setPlayed([...new Set([...played, ...demo.riders.slice(6, 26).map((r) => r.label)])])}>Let the computer play twenty more riders</button></div>}</section>
       <section className="stack"><h2>3. Practice staff</h2><p>In this demo a reviewer checks each plan after everyone has agreed. That is a rule of the demo, not of the railway. Open a role in its own tab, or let the computer approve.</p><label><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />Approve plans for me</label>
+        <div className="row"><button onClick={() => void change(demo.staff['operator']!, 'POST', `/runs/${demo.runId}/travel`, { speed: 60 }).then((r) => setMoving(r.status === 200))}>Start the train</button><span role="status">{moving ? 'The train is moving: one second is one minute.' : ''}</span></div>
         <div className="row">{STAFF.map(([role]) => <a key={role} className="button" href={`/staff#/enter/${demo.staff[role]}`} target="_blank" rel="noopener">Open as practice {role}</a>)}</div><ul>{STAFF.map(([role, about]) => <li key={role}><b>{role.charAt(0).toUpperCase() + role.slice(1)}:</b> {about}</li>)}</ul></section></>}
     <p><a href="/">Back to the website</a></p></main></>;
 }

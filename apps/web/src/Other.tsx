@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { device } from './connection.ts';
+import { Guide } from './Travel.tsx';
 import { Choice, Confirm, Empty, Title, moment, useApp } from './ui.tsx';
-import type { Key } from './text.ts';
-import { isQuiet, minuteNow } from './quiet.ts';
+import type { Key } from '@berthswap/passenger';
+import { isQuiet, minuteNow } from '@berthswap/passenger';
 
 const hhmm = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`, minutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 
 export function Inbox() {
-  const { say, lang, inbox, trip, act, tell } = useApp(), a = trip?.alerts ?? { mode: 'ALL' as const, quiet: null }, [mode, setMode] = useState(a.mode), [quiet, setQuiet] = useState(a.quiet !== null), [from, setFrom] = useState(hhmm(a.quiet?.from ?? 1320)), [to, setTo] = useState(hhmm(a.quiet?.to ?? 420));
-  const unread = inbox.filter((m) => !m.read).length, target = (m: { type: Key; ref: string | null }) => (m.type === 'WATCH_MATCH' ? '#/find/options' : `#/requests/${m.ref ?? ''}`);
+  const { say, lang, inbox, trip, act, tell, plans } = useApp(), a = trip?.alerts ?? { mode: 'ALL' as const, quiet: null }, [mode, setMode] = useState(a.mode), [quiet, setQuiet] = useState(a.quiet !== null), [from, setFrom] = useState(hhmm(a.quiet?.from ?? 1320)), [to, setTo] = useState(hhmm(a.quiet?.to ?? 420));
+  const unread = inbox.filter((m) => !m.read).length, target = (m: { type: Key; ref: string | null }) => (m.type === 'WATCH_MATCH' ? '#/find/options' : m.type === 'CHAT' && !plans.some((p) => p.id === m.ref) ? '#/find/group' : `#/requests/${m.ref ?? ''}`);
   return <><Title>{say('inbox')}</Title>
     {isQuiet(a.quiet, minuteNow()) && <p className="hint">{say('quietNow')}</p>}
     {a.mode === 'DIGEST' && unread > 0 && <p><b>{say('digestLine', { n: unread })}</b></p>}
@@ -36,6 +37,7 @@ export function Help() {
       <div className="row"><button className="bad" onClick={() => void signOut()}>{say('leaveNow')}</button><span className="small">{say('leaveNote')}</span></div>
       <form className="box" onSubmit={(e) => { e.preventDefault(); void device.help({ kind, text: text.trim() }).then(refresh).then(load); setText(''); }}><h2>{say('reportTitle')}</h2><Choice<typeof kind> legend={say('reportKind')} name="reason" value={kind} all={REASONS.map((k) => [k, say(k)] as const)} onChange={setKind} /><div className="field"><label htmlFor="what">{say('reportText')}</label><textarea id="what" maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></div><p className="small">{say('reportPrivate')}</p><div><button className="main" disabled={!text.trim()}>{say('sendReport')}</button></div></form>
       <section className="stack"><h2>{say('myReports')}</h2>{!n && !cases.length && <p>{say('noReports')}</p>}<ul className="plain">{view.help.map((h) => <li key={h.id} className="box" data-testid="report"><b>{say(h.state)}</b><p>{h.text}</p>{h.state === 'REFUSED' && <div><button onClick={() => void device.dismissHelp(h.id).then(refresh)}>{say('remove')}</button></div>}</li>)}{cases.map((c) => <li key={c.id} className="box" data-testid="report"><b>{say('caseNo', { c: c.number })}: {say(c.state)}</b><p>{c.kind === 'HANDOVER' ? say('disputedTitle') : c.text}</p>{c.note && <p>{say('answerNote', { t: c.note })}</p>}{c.canAppeal && <Appeal id={c.id} done={load} />}</li>)}</ul></section></>}
+    <Guide />
     <section className="stack"><h2>{say('officialTitle')}</h2><p>{say('officialNote')}</p><ul>{OFFICIAL.map(([key, url]) => <li key={key}><a href={url} target="_blank" rel="noopener noreferrer">{say(key)}</a></li>)}</ul></section>
     {view.signedIn && <section className="stack"><h2>{say('deleteTitle')}</h2><p>{say('deleteBody')} {say('deleteKept')}</p>{problem && <p className="error" role="alert">{problem}</p>}<div><button className="bad" onClick={() => setSure(true)}>{say('deleteTitle')}</button></div></section>}
     {sure && <Confirm title={say('deleteTitle')} yes={say('yesDelete')} no={say('notNow')} onClose={() => setSure(false)} onYes={() => { setSure(false); void device.act('DELETE', '/me').then((r) => { if (r.ok) { tell(''); void signOut(); } else setProblem(say('needsConnection')); }); }}><p>{say('deleteBody')}</p></Confirm>}</>;

@@ -7,11 +7,13 @@ import { Find, freshMemory, type Memory } from './Find.tsx';
 import { Journey, Print } from './Journey.tsx';
 import { applyLook, loadLook, type Look } from './look.ts';
 import { Help, Inbox } from './Other.tsx';
-import { isQuiet, minuteNow } from './quiet.ts';
+import { isQuiet, minuteNow } from '@berthswap/passenger';
 import { Requests } from './Requests.tsx';
+import { Shared } from './Travel.tsx';
 import { Explore, Join, Welcome } from './Start.tsx';
-import { sayIn, type Key } from './text.ts';
-import { AppContext, Choice, LIVE_STATES, clock, day, type App, type Message, type Plan, type RequestRow, type Trip } from './ui.tsx';
+import { sayIn, type Key } from '@berthswap/passenger';
+import { AppContext, Choice, clock, day, type App, type Message, type Plan, type RequestRow, type Trip } from './ui.tsx';
+import { LIVE_STATES } from '@berthswap/passenger';
 import './styles.css';
 
 const SHARED = 'berthswap-shared', QUIET_MS = 5 * 60_000;
@@ -82,9 +84,9 @@ function Site() {
   const plans = view.plans as unknown as Plan[], needsMe = plans.filter((p) => (p.state === 'READY_CHECK' && !p.ready) || (p.canAccept && !view.pending.some((x) => x.planId === p.id))).length;
   const app: App = { say, lang: look.lang, view, trip, plans, requests: view.requests as RequestRow[], inbox, closed: trip !== null && Date.parse(trip.endsAt) <= view.serverNow, go: (p) => { location.hash = p; }, refresh, tell: setNote, act, lock: setLocked, signOut };
   const keep = (m: Partial<Memory>) => setMemory((old) => ({ ...old, ...m }));
-  const joining = area === 'join', inside = view.signedIn && !joining;
+  const joining = area === 'join', inside = view.signedIn && !joining && area !== 'shared';
   const screen = joining ? <Join key={path} link={path.length > 6 ? path : ''} onIn={(s) => { if (s) shared.start(); else shared.stop(); setLeft(false); setMemory(freshMemory()); location.replace('#/'); setTries(tries + 1); }} />
-    : area === 'help' ? <Help /> : !view.signedIn ? (area === 'explore' ? <Explore /> : <Welcome left={left} />)
+    : area === 'shared' ? <Shared key={sub} token={sub} /> : area === 'help' ? <Help /> : !view.signedIn ? (area === 'explore' ? <Explore /> : <Welcome left={left} />)
     : area === 'find' ? <Find memory={memory} keep={keep} berths={berths} tab={sub} /> : area === 'requests' ? <Requests id={sub} /> : area === 'inbox' ? <Inbox key={JSON.stringify(trip?.alerts)} /> : area === 'print' ? <Print /> : <Journey berths={berths} />;
   const tabs: [string, Key, number][] = [['', 'journey', 0], ['find', 'find', 0], ['requests', 'requests', needsMe], ['inbox', 'inbox', quietNow ? 0 : unread], ['help', 'help', 0]];
   const set = (x: Partial<Look>) => setLook({ ...look, ...x });

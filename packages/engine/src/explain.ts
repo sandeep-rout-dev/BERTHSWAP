@@ -7,7 +7,7 @@ const kindWords: Record<BerthKind, string> = { LOWER: 'lower', MIDDLE: 'middle',
 export interface Place { readonly coach: string; readonly berth: number; readonly kind: string; readonly bay: number }
 /** One rider's own view of a proposal. Other people appear only as a number. */
 export interface RiderView {
-  readonly from: Place; readonly to: Place; readonly people: number; readonly changes: number; readonly gain: number;
+  readonly from: Place; readonly to: Place; readonly people: number; /** People in the rider's own circle. Fewer than `people` when swaps are tied together for a group. */ readonly circle: number; readonly changes: number; readonly gain: number;
   readonly startsAt: string; readonly endsAt: string; readonly baysToWalk: number; readonly bringsPartyCloser: boolean; readonly expiresAt: number;
   readonly text: readonly string[];
 }
@@ -42,7 +42,7 @@ export function riderView(input: MatchInput, swaps: readonly Swap[], allocationI
     'A practice reviewer also checks it. That is a rule of this demo, not a railway requirement.',
     'Your ticket does not change. You can keep your berth without giving a reason.',
   ];
-  return { from, to, people, changes: m.handovers, gain: m.gain, startsAt: stop(m.board), endsAt: stop(m.alight), baysToWalk: walk, bringsPartyCloser: closer, expiresAt: Math.min(...swaps.map((s) => s.expiresAt)), text };
+  return { from, to, people, circle: swaps.find((s) => s.moves.includes(m))!.moves.length, changes: m.handovers, gain: m.gain, startsAt: stop(m.board), endsAt: stop(m.alight), baysToWalk: walk, bringsPartyCloser: closer, expiresAt: Math.min(...swaps.map((s) => s.expiresAt)), text };
 }
 
 export interface Choices {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describeBerth, findLayout, partyShape } from '@berthswap/domain';
-import { emit, isUuid, later, type Run, type Session, type Tx, type World } from './core.ts';
+import { emit, isUuid, later, tell, type Run, type Session, type Tx, type World } from './core.ts';
 import { Refusal } from './errors.ts';
 import { seatedChart } from './matching.ts';
 import { caseNumber } from './staff.ts';
@@ -71,6 +71,9 @@ export async function say(tx: Tx, w: World, run: Run, s: Session, id: string, b:
   const mid = randomUUID();
   await tx.query('insert into messages (id, run_id, room, holder, at, preset, text, note, ends_at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [mid, run.id, id, s.holder, w.now(), b.preset ?? null, b.text === undefined ? null : allowed(b.text), b.note === undefined ? null : allowed(b.note), b.note === undefined ? null : later(w.now(), NOTE_MINUTES)]);
   await wake(tx, w, run, room, id);
+  // One alert per person for ten minutes, however much is written. It never repeats what was said.
+  const muted = new Set((await tx.query('select holder from room_members where room=$1 and muted', [id])).rows.map((r) => r.holder as string));
+  for (const h of room.holders) if (h !== s.holder && !muted.has(h)) await tell(tx, w, run.id, h, 'CHAT', id, `chat:${id}:${Math.floor(w.now().getTime() / 600_000)}`);
   return { id: mid };
 }
 /** Sends one message, exactly as written, to demo support. */

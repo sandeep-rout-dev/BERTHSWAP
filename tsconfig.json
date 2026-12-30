@@ -4,7 +4,7 @@
     "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true,
     "noUnusedLocals": true, "noUnusedParameters": true, "noImplicitReturns": true,
     "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "allowImportingTsExtensions": true,
-    "noEmit": true, "skipLibCheck": true, "types": ["node"]
+    "noEmit": true, "resolveJsonModule": true, "skipLibCheck": true, "types": ["node"]
   },
   "include": ["packages/*/src", "packages/*/test", "apps/*/src", "apps/*/test"],
   "exclude": ["apps/web"]

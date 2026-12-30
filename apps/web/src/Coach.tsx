@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
-import { KINDS, type Kind, type Say } from './text.ts';
+import { KINDS, type Kind, type Say } from '@berthswap/passenger';
 
 export interface BerthInfo { number: number; kind: Kind; bay: number }
 export interface Marks { ticket?: number | null; agreed?: number | null; picked?: readonly number[] }

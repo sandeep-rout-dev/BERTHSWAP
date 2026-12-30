@@ -3,8 +3,10 @@ import { WORDS, type Handover } from '@berthswap/client';
 import { device } from './connection.ts';
 import { Compare } from './Find.tsx';
 import { Seats } from './Journey.tsx';
-import { Confirm, Empty, LIVE_STATES, OPEN_STATES, Title, kindKey, useApp, type Plan } from './ui.tsx';
-import type { Key } from './text.ts';
+import { Chat, Circle, Feedback } from './Together.tsx';
+import { Confirm, Empty, Title, useApp, type Plan } from './ui.tsx';
+import { LIVE_STATES, OPEN_STATES, kindKey, TALK_STATES } from '@berthswap/passenger';
+import type { Key } from '@berthswap/passenger';
 
 export function Requests({ id }: { id: string }) {
   const { say, plans, trip, act, tell } = useApp(), all = [...plans].reverse(), live = all.filter((p) => LIVE_STATES.includes(p.state) || p.state === 'DISPUTED'), shown = id ? all.find((p) => p.id === id) : live[0] ?? all[0], stopped = trip?.approaches === 'NONE';
@@ -32,7 +34,7 @@ function PlanCard({ p }: { p: Plan }) {
       {status}{problem && <p className="error" role="alert">{problem}</p>}
       {p.state === 'ENDED' && <><p>{say(p.reason === 'TIME_ENDED' ? 'endedTime' : 'endedBody')}</p><div><a className="button" href="#/find/options">{say('tabOptions')}</a></div></>}
       {v && p.changedFields?.length > 0 && !p.myDecision && open && <p className="hint" role="alert">{say('changedTitle')}</p>}
-      {v && LIVE_STATES.includes(p.state) && p.state !== 'HANDOVER_PENDING' && <section className="stack"><h3>{say('compare')}</h3><Compare s={v} review={p.review} minutes={p.minutesLeft} changed={p.changedFields} /></section>}
+      {v && LIVE_STATES.includes(p.state) && p.state !== 'HANDOVER_PENDING' && <section className="stack"><h3>{say('compare')}</h3><Compare s={v} review={p.review} minutes={p.minutesLeft} changed={p.changedFields} /><Circle s={v} /></section>}
       {open && !waiting && p.myDecision !== 'ACCEPTED' && <><div className="row"><button className="main" disabled={!p.canAccept} onClick={() => setAsking('accept')}>{say('accept')}</button><button onClick={() => decide('decline')}>{say('keep')}</button><button onClick={() => go('/')}>{say('later')}</button></div><p>{say('noPenalty')}</p>{!p.canAccept && <p className="hint">{say('endedTime')}</p>}</>}
       {waiting && pending.action === 'accept' && <div><button onClick={() => decide('withdraw')}>{say('cancelMine')}</button></div>}
       {!waiting && p.myDecision === 'ACCEPTED' && open && <><p role="status">{say('waitOthers')}</p><div><button onClick={() => decide('withdraw')}>{say('cancelMine')}</button></div></>}
@@ -41,7 +43,9 @@ function PlanCard({ p }: { p: Plan }) {
       {p.state === 'HANDOVER_PENDING' && <Card p={p} />}
       {p.state === 'DISPUTED' && <><p><b>{say('disputedBody')}</b></p><Seats /><Reports p={p} /><div><a className="button main" href="#/help">{say('help')}</a></div></>}
       {p.state === 'COMPLETED' && <p>{say('ticketSame')}</p>}
+      {(p.state === 'COMPLETED' || p.state === 'DISPUTED') && <Feedback id={p.id} />}
     </div>
+    {TALK_STATES.includes(p.state) && <Chat id={p.id} />}
     {block && <p>{block}</p>}
     {asking === 'accept' && <Confirm title={say('sureAccept')} yes={say('yesAccept')} no={say('notNow')} onYes={() => decide('accept')} onClose={() => setAsking(null)}><p>{say('sureAcceptBody', { a: v.from.berth, ak: say(kindKey(v.from.kind)), b: v.to.berth, bk: say(kindKey(v.to.kind)), s: v.startsAt, e: v.endsAt })}</p></Confirm>}
     {asking === 'block' && <Confirm title={say('blockThem')} yes={say('yesBlock')} no={say('notNow')} onYes={() => { setAsking(null); void act('POST', '/blocks', { planId: p.id }).then((r) => { if (r.ok) tell(say('done')); }); }} onClose={() => setAsking(null)}><p>{say('blockSure')}</p></Confirm>}

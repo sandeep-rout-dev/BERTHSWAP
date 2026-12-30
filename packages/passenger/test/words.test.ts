@@ -17,7 +17,7 @@ describe('The wording', () => {
     }
   });
   test('messages about a plan never tell anybody to move', () => { for (const k of ['PLAN_OFFER', 'PLAN_ENDED', 'READY_CHECK', 'AGREED', 'HELP_OPEN', 'WATCH_MATCH'] as const) expect(TEXT[k][0]).not.toMatch(/\b(move|berth \d|go to)\b/i); });
-  test('nobody is asked to show a ticket', () => { for (const [key, [en]] of all) if (/show a ticket/i.test(en)) expect(en, key).toMatch(/nobody has to show a ticket/i); expect(WORDS.SAVED_NOT_SENT.hi).toMatch(/[\u0900-\u097f]/); });
+  test('nobody is asked to show a ticket', () => { for (const [key, [en]] of all) if (/show (a|your) ticket/i.test(en)) expect(en, key).toMatch(/nobody has to show a ticket/i); expect(WORDS.SAVED_NOT_SENT.hi).toMatch(/[\u0900-\u097f]/); });
   test('uses plain sentences', () => { for (const [key, [en]] of all) for (const s of en.split(/[.?!:]\s/)) expect(s.split(' ').length, `${key}: ${s}`).toBeLessThanOrEqual(26); });
 });
 

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core';
 import { afterAll, beforeAll, expect, vi } from 'vitest';
 import { harness, type H } from '../../api/test/harness.ts';
-import { sayIn, type Lang } from '../src/text.ts';
+import { sayIn, type Lang } from '@berthswap/passenger';
 
 export interface World { h: H; url: string; browser: Browser; problems: string[]; open(options?: BrowserContextOptions & { path?: string; look?: object }): Promise<Page>; demo(input: object): Promise<DemoInfo> }
 export interface DemoInfo { scenario: string; staff: Record<string, string>; riders: { label: string; reference: string; code: string }[]; link(label: string): string }

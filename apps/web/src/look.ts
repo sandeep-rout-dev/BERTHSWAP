@@ -1,4 +1,4 @@
-import type { Lang } from './text.ts';
+import type { Lang } from '@berthswap/passenger';
 
 /** How the site looks on this device. It says nothing about who uses it, so it stays after signing out. */
 export interface Look { lang: Lang; theme: 'auto' | 'light' | 'dark' | 'contrast'; size: 'normal' | 'large' | 'largest' }
