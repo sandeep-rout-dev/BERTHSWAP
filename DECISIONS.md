@@ -59,6 +59,11 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-44 | Fewer than three board results are never listed | A narrow filter could otherwise point at one person. They still take part in automatic matching |
 | D-45 | A practice control room stands in for staff until 10a | One person can finish the demo alone. It is a separate page, so the passenger pages hold no staff tools |
 | D-46 | Hindi is complete but marked as a draft | Safety and consent wording needs a person to review it before R1 |
+| D-47 | Staff pages share the website's folder and address, but are a separate page with separate code | A second app would repeat the build and the connection code. A test checks that passenger pages hold no staff code |
+| D-48 | An approval runs the full rules check | Before, only the commit did, so a reviewer could approve something that would then fail |
+| D-49 | Moderators no longer receive the reporter's label | They do not need it to answer |
+| D-50 | A copy of a case leaves out the rider's own words | Names in free text cannot be found reliably, and a wrong guess would expose someone |
+| D-51 | Staff pages are in English only | They are practice tools; riders' pages come first |
 
 ## Open
 

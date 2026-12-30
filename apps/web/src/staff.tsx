@@ -20,7 +20,12 @@ const PROBLEMS: Record<string, string> = { TRAIN_CHANGED: 'The train has changed
 const REPORTS: Record<string, string> = { MOVED: 'Says they moved', NOT_MOVED: 'Says they have not moved', NEEDS_HELP: 'Asked for help', UNKNOWN: 'No word: unknown' };
 const ABOUT: Record<string, string> = { HANDOVER: 'A change that went wrong', COERCION: 'Pressed to agree', HARASSMENT: 'Bothered by someone', SAFETY: 'Does not feel safe', LOST_PROPERTY: 'Lost something', OTHER: 'Something else' };
 const REJECT = ['The plan no longer fits the train', 'Too little time before the next stop', 'Someone may have been pressed to agree', 'Another plan serves these riders better'];
-const words = (s: string) => { const t = s.toLowerCase().replaceAll('_', ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+const PLAIN: Record<string, string> = {
+  PROPOSED: 'Suggested, no answers yet', PARTIALLY_ACCEPTED: 'Some have accepted', ALL_PASSENGERS_ACCEPTED: 'Everyone accepted', STAFF_REVIEW_PENDING: 'Waiting for review', READY_CHECK: 'Approved, waiting for everyone to be ready', HANDOVER_PENDING: 'Agreed, people are moving', DISPUTED: 'Someone needs help', STALE: 'Stopped, no longer valid', EXPIRED: 'Ran out of time', WITHDRAWN: 'Stopped by a rider', DECLINED: 'Stopped by a rider',
+  PROPOSE: 'Suggested to the riders', ACCEPT: 'Accepted', ACCEPT_LAST: 'Accepted, the last one', NEEDS_REVIEW: 'Sent for review', NO_REVIEW: 'No review needed', REVIEW_APPROVE: 'Approved', REVIEW_REJECT: 'Rejected', OPEN_READINESS: 'Asked if everyone is ready', READY: 'Ready', COMMIT: 'Berths changed together', BEGIN_HANDOVER: 'People may move', ALL_MOVED: 'Everyone moved', PROBLEM: 'Trouble, help opened', REPORT: 'Reported on the move', DECLINE: 'Kept their berth', WITHDRAW: 'Took back their yes', EXPIRE: 'Time ran out', GO_STALE: 'Stopped, no longer valid',
+  OPENED_FULL_PLAN: 'Opened the full plan', DESK_TAKE: 'Took it on', DESK_RELEASE: 'Handed it back', DESK_DONE: 'Put it away', RESOLVE_CASE: 'Closed the case', EXPORT_CASE: 'Made a copy without identities', APPEAL: 'Appealed', RECEIVED: 'Open', APPEALED: 'Appealed, open again',
+};
+const words = (s: string) => { if (PLAIN[s]) return PLAIN[s]; const t = s.toLowerCase().replaceAll('_', ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const route = () => location.hash.replace(/^#\/?/, '').split('/');
 

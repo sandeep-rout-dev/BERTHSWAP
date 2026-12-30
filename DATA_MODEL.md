@@ -43,3 +43,9 @@ When a coach is renamed without a verified mapping, removed, or given a new layo
 
 - `board_searches`: one rider's search result, kept five minutes so that pages do not shift. It names bookings, so only the coarse part leaves the server.
 - `memberships.alerts`: how a rider wants alerts for this trip, with quiet hours.
+
+## Added with the staff workspace
+
+- `desk`: who is handling a plan or a case, and whether an ended one was put away.
+- `desk_notes`: staff notes. Write-once.
+- `cases`: may also be `APPEALED`, with the rider's words. The number riders and staff see comes from the case's own ID.

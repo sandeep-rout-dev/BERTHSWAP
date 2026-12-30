@@ -7,7 +7,7 @@ Run `npm start`, then open the address it prints. It works on this computer only
 1. Open **Try a sample journey**. This is the practice control room.
 2. Start "Two riders swap" and open Asha.
 3. Either tick "Let the computer play Dev", or open Dev's link in a private window or another browser. One browser profile is one rider.
-4. Tick "Approve plans for me", or approve each plan yourself. The real reviewer tool is Phase 10a.
+4. Tick "Approve plans for me", or open the practice reviewer and approve it yourself. See [STAFF.md](STAFF.md).
 
 The computer's rider says yes to everything. That makes the demo work alone. It is not a guess about real people.
 
@@ -29,6 +29,7 @@ The server offers the built site from memory, so no address can reach another fi
 - The simulation label is on every screen.
 - The ticket and the agreed berth are always two separate cards.
 - "Accept" always asks once more, naming the exact berths. If the plan changes meanwhile, the question closes.
+- A closed report shows its case number, and the rider can appeal once.
 - A choice saved without a connection says "nothing is agreed yet".
 - Nobody is named. The board shows a berth type and a third of the coach, and never fewer than three requests.
 - A rider's wishes are read back by the same code before sending and after saving.

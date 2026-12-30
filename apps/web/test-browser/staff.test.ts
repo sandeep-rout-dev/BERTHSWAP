@@ -23,7 +23,7 @@ describe('The reviewer', () => {
     await openPlan(s); const cells = () => s.getByTestId('compare').innerText(); expect(await cells()).toContain('Rider A'); expect(await s.getByTestId('stretch').innerText()).toBe('Station A to Station B');
     await s.getByLabel('Part of the trip').focus(); await s.keyboard.press('ArrowRight'); expect(await s.getByTestId('stretch').innerText()).toBe('Station B to Station C');
     expect(await button(s, 'Approve this version').isDisabled()).toBe(true); await s.getByLabel('Reason, kept in the record').fill('Fits everyone'); await button(s, 'Approve this version').click();
-    await s.getByText('Ready check').first().waitFor(); expect((await plan(rs[0]!)).state).toBe('READY_CHECK'); await s.getByTestId('history').getByText('Fits everyone').waitFor(); expect(await s.locator('body').innerText()).not.toMatch(/asha|rider-dev|DEMO-0/i);
+    await s.getByText('Approved, waiting for everyone to be ready').first().waitFor(); expect((await plan(rs[0]!)).state).toBe('READY_CHECK'); await s.getByTestId('history').getByText('Fits everyone').waitFor(); expect(await s.locator('body').innerText()).not.toMatch(/asha|rider-dev|DEMO-0/i);
     for (const r of rs) await ready(r, p); await s.getByText('This plan has moved on.').waitFor();
   });
   test('cannot approve what the rules refuse, and sees why', async () => {

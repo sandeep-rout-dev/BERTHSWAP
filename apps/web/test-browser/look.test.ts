@@ -38,6 +38,11 @@ describe('Everyday use', () => {
   test('it can be installed, but nothing asks for that', async () => {
     const p = await w.open(); await p.evaluate(() => navigator.serviceWorker.ready); const s = await p.context().newCDPSession(p); const { installabilityErrors } = await s.send('Page.getInstallabilityErrors'); expect(installabilityErrors.filter((e) => e.errorId !== 'in-incognito')).toEqual([]);
   });
+  test('a button that is switched off can still be read', async () => {
+    const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') }); await join(p); await go(p, en('find'));
+    const [text, back, page] = await button(p, en('publish')).evaluate((e) => { const c = getComputedStyle(e); return [c.color, c.backgroundColor, getComputedStyle(e.closest('.box')!).backgroundColor]; }), light = (x: string) => { const [r, g, b] = x.match(/[\d.]+/g)!.map(Number).map((v) => { const n = v / 255; return n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * r! + .7152 * g! + .0722 * b!; };
+    expect(back).toBe('rgba(0, 0, 0, 0)'); const [a, b] = [light(text!), light(page!)]; expect((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toBeGreaterThan(4.5);
+  });
   test('official links carry nothing about the rider', async () => { const p = await w.open({ path: '/#/help' }); await p.getByText(en('officialTitle')).waitFor(); const links = await p.locator('a[target=_blank]').evaluateAll((a) => a.map((x) => [(x as HTMLAnchorElement).href, (x as HTMLAnchorElement).rel])); expect(links).toHaveLength(3); for (const [href, rel] of links) { expect(new URL(href!).search + new URL(href!).hash).toBe(''); expect(rel).toContain('noreferrer'); } });
   test('a wrong link or code is explained, and a real-looking booking number is refused', async () => {
     const p = await w.open({ path: '/#/join' }); await p.getByLabel(en('demoCode')).fill('1234567890'); await button(p, en('continue')).click(); await p.getByText(en('demoCodeBad')).waitFor();

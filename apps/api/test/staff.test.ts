@@ -34,6 +34,8 @@ describe('Queues (F076)', () => {
     expect(await desk(d.staff.reviewer)).toEqual([]);
     await all([asha, dev], p); h.now += 3 * 60_000;
     expect(await desk(d.staff.reviewer)).toMatchObject([{ ref: p.id, kind: 'REVIEW', minutes: 3, minutesLeft: 27, owner: null, notes: 0 }]);
+    // Work that is still open cannot be put away.
+    expect((await d.staff.reviewer.send('POST', `/staff/desk/${p.id}`, { action: 'DONE' })).status).toBe(404); expect(await desk(d.staff.reviewer)).toHaveLength(1);
     await approve(d, p); expect((await desk(d.staff.reviewer)).filter((x) => x.kind === 'REVIEW')).toEqual([]);
   });
   test('offers about to end, silence after a swap, trouble and a changed train each have their own kind', async () => {
@@ -48,6 +50,10 @@ describe('Queues (F076)', () => {
     await two.d.staff.operator.send('POST', `/runs/${two.d.runId}/changes`, { type: 'RENAME_COACH', coach: 'coach-1', to: 'F2' });
     expect(await desk(two.d.staff.reviewer)).toMatchObject([{ ref: p.id, kind: 'TRAIN_CHANGED' }]);
     await two.d.staff.reviewer.send('POST', `/staff/desk/${p.id}`, { action: 'DONE' }); expect(await desk(two.d.staff.reviewer)).toEqual([]);
+  });
+  test('a plan that a rider ended by changing their request is nobody’s work', async () => {
+    const { d, asha, dev } = await pair(); await loopPlan(d, [asha, dev], [1, 2]); const [q] = (await asha.get('/requests')).body.requests;
+    await asha.send('PATCH', `/requests/${q.id}`, { revision: q.revision, action: 'WITHDRAW' }); expect((await planOf(dev)).state).toBe('ENDED'); expect(await desk(d.staff.reviewer)).toEqual([]);
   });
   test('an item can be taken, passed on and annotated; notes stay as written, and nobody takes it from someone else', async () => {
     const { d, asha, dev } = await pair(); const p = await loopPlan(d, [asha, dev], [1, 2]); await all([asha, dev], p); await approve(d, p); for (const x of [asha, dev]) await ready(x, p); await dev.send('POST', `/plans/${p.id}/handover-reports`, { report: 'NEEDS_HELP' });

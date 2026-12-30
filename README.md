@@ -2,11 +2,11 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 9a (passenger website) complete, waiting for approval. The staff website is next.
+**Status:** Phase 10a (practice staff workspace) complete, waiting for approval. With it, the first usable demonstration (R1) is built.
 
 ```
 npm install
-npm start                 # the website, on this computer only
+npm start                 # the website, the control room and the staff workspace, on this computer only
 npm run walkthrough       # two riders swap berths through the real server
 npm run walkthrough:offline  # a rider accepts in a tunnel while the plan changes
 npm run server            # the demo server, on this computer only
@@ -34,8 +34,9 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE9A.md](docs/gates/PHASE9A.md) |
-| Website | [WEBSITE.md](WEBSITE.md) |
+| Latest gate report | [PHASE10A.md](docs/gates/PHASE10A.md), [R1 check](docs/gates/R1_CHECK.md) |
+| Website and staff | [WEBSITE.md](WEBSITE.md), [STAFF.md](STAFF.md) |
+| Limits | [LIMITATIONS.md](LIMITATIONS.md) |
 | Server | [API_REFERENCE.md](API_REFERENCE.md), [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
 | Offline use | [OFFLINE.md](OFFLINE.md) |
 | Order of work | [BACKLOG.md](BACKLOG.md) |

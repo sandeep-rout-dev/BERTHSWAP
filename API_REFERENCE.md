@@ -34,7 +34,7 @@ Every answer has `X-Server-Time`, so a device with a wrong clock can still show 
 | `POST /me/preferences`, `POST /me/alerts` | Stop all approaches for the trip; how to be alerted, with quiet hours |
 | `POST /matches/ask` | Ask for the possible swap that gives one berth |
 | `POST /board/search`, `GET /board/{id}?page=`, `POST /board/ask` | Coarse list of requests in the same coach; pages of one search stay the same for five minutes |
-| `POST /blocks`, `POST /reports`, `GET /cases` | Contact limits and help |
+| `POST /blocks`, `POST /reports`, `GET /cases`, `POST /cases/{id}/appeal` | Contact limits and help |
 | `POST /sharing`, `POST /sharing/revoke`, `GET /shared/{token}` | Trip stage only |
 | `DELETE /me` | Removes the rider's data and says what is kept |
 
@@ -42,9 +42,12 @@ Every answer has `X-Server-Time`, so a device with a wrong clock can still show 
 
 | Role | Routes |
 |---|---|
-| Operator | `POST /runs/{id}/match`, `/mode`, `/changes`, `/memberships/revoke` |
-| Reviewer | `GET /reviews`, `POST /reviews/{plan}/decision`, `POST /staff/plans/{id}/view` (needs a reason, which is recorded) |
-| Moderator | `GET /cases`, `POST /cases/{id}/resolve` |
+| Operator | `POST /runs/{id}/match`, `/mode`, `/changes`, `/memberships/revoke`, `GET /staff/results` |
+| All | `GET /staff/desk`: the train and this role's queue |
+| Reviewer | `GET /reviews`, `POST /reviews/{plan}/decision`, `POST /staff/plans/{id}/view` (needs a reason, which is recorded; compares berths stop by stop), `POST /staff/plans/{id}/dry` (tries a combination, saves nothing) |
+| Reviewer, moderator | `POST /staff/desk/{id}` (`TAKE`, `RELEASE`, `DONE`), `/notes`, `GET /staff/desk/{id}/history` |
+| Reviewer, operator | `GET /staff/coach` |
+| Moderator | `GET /cases`, `POST /cases/{id}/resolve`, `POST /staff/cases/{id}/export` |
 | Auditor | `GET /audit` |
 
 To anyone else these routes look as if they do not exist.

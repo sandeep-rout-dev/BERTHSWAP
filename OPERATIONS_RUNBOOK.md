@@ -18,8 +18,8 @@ For the demo on one computer. Hosting is Phase 12.
 
 **If something goes wrong during a demo**
 
-1. The operator sets the run to `FROZEN`. Riders can still read their tickets; nothing can change.
-2. Look at `GET /audit` as the auditor.
-3. Set it back to `OPEN` with the current train revision.
+1. As the practice operator, choose **Freeze this train**. Riders can still read their tickets; nothing can change.
+2. Open the practice auditor and read the record.
+3. As the operator, confirm the present train and choose **Start matching again**.
 
 A plan in `DISPUTED` is never reversed by the system. A moderator closes its case with a note.
