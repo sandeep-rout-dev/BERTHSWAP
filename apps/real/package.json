@@ -1,0 +1,16 @@
+{
+  "name": "@berthswap/real",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@berthswap/api": "0.1.0",
+    "@berthswap/checker": "0.1.0",
+    "@berthswap/domain": "0.1.0",
+    "@berthswap/engine": "0.1.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

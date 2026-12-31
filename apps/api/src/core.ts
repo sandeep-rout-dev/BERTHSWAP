@@ -26,8 +26,7 @@ export const shortCode = (prefix: string) => prefix + Array.from(randomBytes(10)
 export const later = (d: Date, minutes: number) => new Date(d.getTime() + minutes * 60_000);
 export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
 
-export async function migrate(db: pg.Pool): Promise<void> {
-  const folder = new URL('../migrations/', import.meta.url);
+export async function migrate(db: pg.Pool, folder = new URL('../migrations/', import.meta.url)): Promise<void> {
   const c = await db.connect();
   try {
     await c.query('select pg_advisory_lock(7007)');
