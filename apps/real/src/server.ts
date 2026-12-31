@@ -19,7 +19,7 @@ db.on('error', () => process.stderr.write('The database closed a connection.\n')
 await migrate(db, new URL('../migrations/', import.meta.url));
 const show: Mail = async (to, subject, text) => { console.log(`\n--- E-mail to ${to} (not really sent) ---\n${subject}\n${text}\n---`); };
 const app = buildReal({ db, now: () => new Date(), key: h ? h.key : readFileSync(keyFile, 'utf8').trim(), site: await loadSite(fileURLToPath(new URL('../web/dist/', import.meta.url))), mail: h ? brevo({ apiKey: h.brevoKey, from: h.from }) : show, ...(h && { hosted: { proxies: h.proxies }, invited: true, address: h.address, contact: h.contact }) });
-const address = await app.listen({ host: h ? '0.0.0.0' : '127.0.0.1', port: h ? h.port : Number(process.env['PORT'] ?? 4320) });
+const address = await app.listen({ host: h ? process.env['HOST'] ?? '0.0.0.0' : '127.0.0.1', port: h ? h.port : Number(process.env['PORT'] ?? 4320) });
 console.log(h ? 'BerthSwap private trial. New people need an invitation. Not a railway service.' : `BerthSwap, real trips: ${address}\nNot a railway service. Only this computer can open it. E-mails appear here.\nPress Ctrl+C to stop.`);
 let sweeping = false, stopping = false;
 const timer = setInterval(() => { if (sweeping) return; sweeping = true; app.sweep().catch(() => process.stderr.write('Housekeeping failed; it will be tried again.\n')).finally(() => { sweeping = false; }); }, 15_000);
