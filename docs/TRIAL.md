@@ -15,6 +15,14 @@ Looked up on 31 December 2026, from search results. **Check the current price be
 
 Also looked at: Railway, about $5 a month plus use. Resend, which without a domain can only write to your own address.
 
+## First, find the people
+
+Do this before opening accounts or paying. The free database lasts only 30 days from the moment it is made, and without people there is nothing to try.
+
+1. Choose one train and one date that several people you know will take, for example home at a holiday. They must have the **same train, date, stations and class**, or the app cannot match them.
+2. Ask at least 10 of them. All must be 18 or older. Use the message below.
+3. Go on when 10 have said yes. Set the site up about a week before the journey, not earlier.
+
 ## Setting it up
 
 1. Read the [privacy notes](../apps/real/web/src/Legal.tsx) as they appear on the site. Change what is not true for you. Show them to a lawyer if you can. A trial with people you know is a smaller risk than strangers, but the law still applies.
