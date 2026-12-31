@@ -87,6 +87,7 @@ describe('How it went (F070)', () => {
     const { d, asha, dev, p } = await pair(); const tell = (r: Rider, answer: string) => r.send('POST', `/plans/${p.id}/feedback`, { answer }); expect((await tell(asha, 'GOOD')).status).toBe(404);
     for (const r of [asha, dev]) await decide(r, p, 'accept'); await approve(d, p); for (const r of [asha, dev]) await ready(r, p); for (const r of [asha, dev]) await r.send('POST', `/plans/${p.id}/handover-reports`, { report: 'MOVED' });
     expect((await tell(asha, 'BAD')).status).toBe(201); await tell(asha, 'GOOD'); expect((await h.db.query('select answer from feedback where run_id=$1', [d.runId])).rows).toEqual([{ answer: 'GOOD' }]);
-    expect(JSON.stringify([await planOf(dev), (await dev.get('/inbox')).body])).not.toMatch(/GOOD|BAD|feedback|rating/i); expect((await d.staff.operator.get('/staff/results')).body.feedback).toBeNull();
+    // The answers are looked for in quotes, because a random ID can contain "bad".
+    expect(JSON.stringify([await planOf(dev), (await dev.get('/inbox')).body])).not.toMatch(/"(GOOD|MIXED|BAD)"|feedback|rating/); expect((await d.staff.operator.get('/staff/results')).body.feedback).toBeNull();
   });
 });
