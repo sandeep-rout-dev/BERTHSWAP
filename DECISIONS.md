@@ -82,6 +82,12 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-67 | No thank-you card | A swap should leave nobody feeling they owe something. Private feedback exists |
 | D-68 | A public address is a separate mode, `HOSTED=yes` | Stricter limits would get in the way on one's own computer, and looser ones would be unsafe in public |
 | D-69 | Nothing is published without the owner's clear yes | Publishing cannot be fully undone |
+| D-70 | Real trips are a separate app with its own database | The owner asked on 31 December 2026 for real passengers. This replaces "made-up data only" for that app alone. The demo keeps the rule |
+| D-71 | The PNR is asked for, and only a fingerprint is kept | The owner asked for it. It cannot be checked without the railway, and IRCTC warns against sharing it, so it is never stored or shown |
+| D-72 | Only the same train, date, stations and class can swap | Without the railway's chart we cannot see who booked a berth from a later station |
+| D-73 | People type train and station codes from their ticket | No up-to-date official timetable with a clear licence was found |
+| D-74 | No chat, no names, no contact details | Fewer ways to be harassed, and less to protect |
+| D-75 | The real app refuses a public address | A trial needs e-mail, someone answering reports, and a legal check first |
 
 ## Open
 

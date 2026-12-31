@@ -37,6 +37,10 @@ What is built after Phase 9b. The wider picture is in the [threat model](THREAT_
 | A rider's requests, watches, messages, links and sessions | At once, on `DELETE /me` |
 | Reports, and the record that a made-up rider agreed or declined | Until the demo ends; the rider is told |
 
+## Real trips
+
+The separate app in `apps/real` keeps fingerprints of the e-mail address and PNR, made with a key that is not in the database. Sign-in uses a cookie that page scripts cannot read. Trips are removed four days after travel. The secret key is in `apps/real/local.key`, which is never put in version control. Its local database uses a known password and listens only to this computer, so it must not be used for a trial.
+
 ## Not done yet
 
 - No encryption in transit of its own. On this computer the server listens only to this computer. When hosted, the host must add HTTPS; browsers are then told to use nothing else. See [HOSTING.md](docs/HOSTING.md).

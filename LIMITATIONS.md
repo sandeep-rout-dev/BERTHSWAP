@@ -1,5 +1,7 @@
 # Limits, in one place
 
+This page is about the demo. For the separate app for real passengers, see [REAL_TRIPS.md](docs/REAL_TRIPS.md).
+
 BerthSwap is a demonstration. Do not use it to decide where to sit on a real train.
 
 ## What it is not
