@@ -2,7 +2,7 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** all twelve phases built; the last is waiting for approval. Nothing is online.
+**Status:** all phases, 0 to 12, are built and approved. The demo is not online.
 
 **Main finding, on made-up trains:** choosing swaps for the whole coach helps more people than pairing them up, but only if broken plans are repaired. Without repair, bigger circles fall apart too often and simple pairs do better. See the [results](docs/RESULTS.md).
 

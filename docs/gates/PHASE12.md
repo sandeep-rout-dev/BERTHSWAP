@@ -32,4 +32,4 @@
 
 8. **Release vetoes.** None open: no berth held twice, no old consent used, nothing official-looking, no access without permission, no half change, no invented number, no known critical problem.
 9. **Known limits.** Hosting was only rehearsed on one computer. The phone app was never run on a phone. Hindi, law, security and accessibility were not reviewed by a person. No passenger was asked. See [LIMITATIONS.md](../../LIMITATIONS.md) and the 20 tracker rows marked "partly done", "waiting for reviewers" or "not started". One more, a pilot with a railway, is outside this project.
-10. **Next.** This was the last phase. Open for the owner: whether to publish, and what. **Approval:** waiting for the user.
+10. **Next.** This was the last phase. Open for the owner: whether to publish, and what. **Approval:** given by the user on 31 December 2026. It covers the phase, not publishing.

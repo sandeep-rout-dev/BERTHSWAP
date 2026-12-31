@@ -199,7 +199,7 @@ F197,B16,Six ablations; report where engine does not help,R2,11,n/a,BEN-04,Negat
 F198,B17,Ten research directions with experiment cards,Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,partly done,"nine of ten answered; X4 not attempted, X3 partly"
 F199,B18,"Auth, least privilege, short tokens, limits, validation, encryption, secrets",R1,"7,11",n/a,SEC-01,Threat table tests,partly done,"hosted.test.ts: HTTPS-only header and hosted limits; encryption itself is added by a host, and nothing is hosted"
 F200,B19,"High contrast, keyboard, simple language, no colour-only status, reduced motion",R1,"9,11",All,ACC-01,Automated plus manual audit,partly done,"audit.test.ts: touch size, forced colours, reduced motion; nobody who depends on them has tried it"
-F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,done in phase 12,gate reports for phases 1 to 12; the last waits for approval
+F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,done in phase 12,gate reports for phases 1 to 12, all approved
 F202,B21.min,Minimum credible MVP list,R1,1-10,n/a,DOD-01,Twelve items evidenced,done in phase 10a,docs/gates/R1_CHECK.md
 F203,B21.adv,Advanced release list,R2,3-11,n/a,DOD-01,Nine items evidenced,done in phase 10b,"all listed items work: loops of 3 and 4, whole coach, timelines, later bookings, groups, repair, offline and outside solver"
 F204,B21.str,Whole-train optimisation,Lab,"4,11",n/a,BEN-05,Ten coaches solved,done in phase 11,final-methods.csv at 720 riders; across coaches in final-ablations.csv
