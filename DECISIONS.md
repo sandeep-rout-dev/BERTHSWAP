@@ -87,7 +87,11 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-72 | Only the same train, date, stations and class can swap | Without the railway's chart we cannot see who booked a berth from a later station |
 | D-73 | People type train and station codes from their ticket | No up-to-date official timetable with a clear licence was found |
 | D-74 | No chat, no names, no contact details | Fewer ways to be harassed, and less to protect |
-| D-75 | The real app refuses a public address | A trial needs e-mail, someone answering reports, and a legal check first |
+| D-75 | The real app refuses a public address. *Replaced by D-76* | A trial needs e-mail, someone answering reports, and a legal check first |
+| D-76 | At a public address it is a private trial only, by invitation | Someone can answer 20 people's reports by hand, not a thousand |
+| D-77 | E-mails are off until someone turns them on | A mediator must be able to reach people, but keeping an address is their choice |
+| D-78 | Running the service is done in the terminal, not on a web page | A page for staff could be attacked |
+| D-79 | Brevo for e-mail and Render for hosting, if the owner agrees | The cheapest that work without a domain and stay awake. Nothing has been bought |
 
 ## Open
 

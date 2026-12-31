@@ -1,6 +1,7 @@
 export interface Trip { id: string; train: string; day: string; board: string; alight: string; class: string; coach: string; berth: number; kind: string; mode: string; wantKinds: string[]; wantCoach: string | null; wantNear: number | null; agreed: boolean }
 export interface Plan { id: string; trip: string; state: 'ASKING' | 'AGREED' | 'ENDED'; reason: string | null; byApp: boolean; iAsked: boolean; expiresAt: string; people: number; yes: number; myAnswer: string | null; myOutcome: string | null; get: { coach: string | null; kind: string | null; berth: number | null } }
-export interface Me { today: string; trips: Trip[]; plans: Plan[]; reports: { number: number; about: string; answer: string | null; at: string }[] }
+export interface About { invited: boolean; contact: string }
+export interface Me { today: string; alerts: boolean; trips: Trip[]; plans: Plan[]; reports: { number: number; about: string; answer: string | null; at: string }[] }
 export interface Person { ref: string; coach: string; kind: string; asked: boolean }
 
 export class Refused extends Error { readonly code: string; constructor(code: string, message: string) { super(message); this.code = code; } }

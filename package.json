@@ -45,7 +45,8 @@
     "build:showcase": "vite build -c apps/web/vite.config.ts --mode showcase",
     "build:real": "vite build -c apps/real/web/vite.config.ts",
     "real": "npm run build:real && node apps/real/src/server.ts",
-    "real:reports": "node apps/real/src/reports.ts"
+    "real:admin": "node apps/real/src/admin.ts",
+    "real:server": "node apps/real/src/server.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

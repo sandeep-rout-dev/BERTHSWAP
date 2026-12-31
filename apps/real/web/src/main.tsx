@@ -1,22 +1,27 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../../web/src/styles.css';
-import { CLASSES, KINDS, Refused, api, date, kind, time, usual, type Me, type Person, type Plan, type Trip } from './api.ts';
+import { CLASSES, KINDS, Refused, api, date, kind, time, usual, type About, type Me, type Person, type Plan, type Trip } from './api.ts';
 import { Help, Wake } from './Extras.tsx';
+import { Legal } from './Legal.tsx';
 
 document.documentElement.dataset['theme'] = 'auto';
 type Do = (work: () => Promise<unknown>, said?: string) => Promise<boolean>;
 const Field = ({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) => <div className="field"><label htmlFor={id}>{label}</label>{children}{hint && <span className="small" id={`${id}-hint`}>{hint}</span>}</div>;
 
-function SignIn({ act, done }: { act: Do; done(): void }) {
-  const [email, setEmail] = useState(''), [code, setCode] = useState(''), [sent, setSent] = useState(false), [agree, setAgree] = useState(false);
+function SignIn({ act, done, about }: { act: Do; done(): void; about: About | null }) {
+  const [email, setEmail] = useState(''), [code, setCode] = useState(''), [sent, setSent] = useState(false), [agree, setAgree] = useState(false), [alerts, setAlerts] = useState(false), [invite, setInvite] = useState(''), [reading, setReading] = useState(false);
   const ask = (e: FormEvent) => { e.preventDefault(); void act(() => api('POST', '/code', { email })).then((ok) => ok && setSent(true)); };
-  const enter = (e: FormEvent) => { e.preventDefault(); void act(() => api('POST', '/session', { email, code: code.trim(), agree })).then((ok) => ok && done()); };
+  const enter = (e: FormEvent) => { e.preventDefault(); void act(() => api('POST', '/session', { email, code: code.trim(), agree, alerts, ...(invite.trim() && { invite }) })).then((ok) => ok && done()); };
+  // Shown from here, so that nothing already typed is lost.
+  if (reading) return <Legal contact={about?.contact ?? ''} back={() => setReading(false)} />;
   return <><h1>Want a different berth? Ask, without walking around the train</h1>
     <ol><li>Add your trip from your ticket.</li><li>Say which berth you would like.</li><li>We privately ask the other person if they are interested. If it takes three or four people, we ask them all.</li><li>Nobody moves until everyone says yes.</li></ol>
-    {!sent ? <form className="box" onSubmit={ask}><h2>Sign in</h2><Field id="email" label="Your e-mail address" hint="We send a code. We do not keep the address itself."><input id="email" type="email" autoComplete="email" required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby="email-hint" /></Field><div className="row"><button className="main">Send me a code</button></div></form>
+    {!sent ? <form className="box" onSubmit={ask}><h2>Sign in</h2><Field id="email" label="Your e-mail address" hint="We send a code. We keep the address only if you ask for e-mails."><input id="email" type="email" autoComplete="email" required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby="email-hint" /></Field><div className="row"><button className="main">Send me a code</button></div></form>
       : <form className="box" onSubmit={enter}><h2>Enter the code</h2><Field id="code" label={`The six digits sent to ${email}`}><input id="code" inputMode="numeric" autoComplete="one-time-code" required pattern="\s*\d{6}\s*" value={code} onChange={(e) => setCode(e.target.value)} /></Field>
-        <label><input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} />I am 18 or older. I understand that this is not a railway service, that nothing here changes my ticket, and that the TTE decides on the train.</label><div className="row"><button className="main">Sign in</button><button type="button" onClick={() => setSent(false)}>Use another address</button></div></form>}</>;
+        {about?.invited && <Field id="invite" label="Invitation code" hint="Only the first time. This is a private trial."><input id="invite" autoComplete="off" maxLength={40} value={invite} onChange={(e) => setInvite(e.target.value)} aria-describedby="invite-hint" /></Field>}
+        <label><input type="checkbox" checked={alerts} onChange={(e) => setAlerts(e.target.checked)} />E-mail me when someone asks me or a swap changes. We then keep my address, locked, until I turn this off.</label>
+        <label><input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} />I am 18 or older. I understand that this is not a railway service, that nothing here changes my ticket, and that the TTE decides on the train.</label><p><button type="button" onClick={() => setReading(true)}>Read the privacy notes and terms</button></p><div className="row"><button className="main">Sign in</button><button type="button" onClick={() => setSent(false)}>Use another address</button></div></form>}</>;
 }
 
 interface Wish { mode: string; wantKinds: string[]; wantCoach: string; wantNear: string }
@@ -75,14 +80,15 @@ function TripView({ t, me, act, back, report }: { t: Trip; me: Me; act: Do; back
 }
 
 function App() {
-  const [me, setMe] = useState<Me | null | undefined>(undefined), [at, setAt] = useState<{ place: 'trips' | 'add' | 'trip' | 'help'; id?: string; plan?: string | null }>({ place: 'trips' }), [note, setNote] = useState<{ text: string; bad: boolean } | null>(null), [stale, setStale] = useState(false), busy = useRef(false);
+  const [me, setMe] = useState<Me | null | undefined>(undefined), [at, setAt] = useState<{ place: 'trips' | 'add' | 'trip' | 'help' | 'legal'; id?: string; plan?: string | null }>({ place: 'trips' }), [note, setNote] = useState<{ text: string; bad: boolean } | null>(null), [stale, setStale] = useState(false), [about, setAbout] = useState<About | null>(null), busy = useRef(false);
   const load = useCallback(async () => { try { setMe(await api<Me>('GET', '/me')); setStale(false); } catch (e) { if (e instanceof Refused && (e.code === 'SIGN_IN' || e.code === 'ACCOUNT_CLOSED')) { setMe(null); if (e.code === 'ACCOUNT_CLOSED') setNote({ text: e.message, bad: true }); } else setStale(true); } }, []);
+  useEffect(() => { api<About>('GET', '/about').then(setAbout, () => {}); }, []);
   useEffect(() => { void load(); const x = setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 10_000), seen = () => { if (document.visibilityState === 'visible') void load(); }; document.addEventListener('visibilitychange', seen); return () => { clearInterval(x); document.removeEventListener('visibilitychange', seen); }; }, [load]);
   const act: Do = async (work, said) => { if (busy.current) return false; busy.current = true; setNote(null); try { await work(); if (said) setNote({ text: said, bad: false }); return true; } catch (e) { setNote({ text: e instanceof Error ? e.message : 'Something went wrong.', bad: true }); return false; } finally { busy.current = false; await load(); } };
   const to = (next: typeof at) => { setNote(null); setAt(next); scrollTo(0, 0); }, trip = me?.trips.find((t) => t.id === at.id), waiting = (id: string) => me!.plans.filter((p) => p.trip === id && p.state === 'ASKING' && !p.myAnswer).length;
   return <><header><div className="trip"><b>BerthSwap</b><br /><strong data-testid="label">Not a railway service</strong></div><div className="row">{me && at.place !== 'trips' && <button onClick={() => to({ place: 'trips' })}>My trips</button>}<button onClick={() => to({ place: 'help' })}>Help</button>{me && <button onClick={() => void act(() => api('DELETE', '/session'), 'Signed out.')}>Sign out</button>}</div></header>
     <main><div className="live" role="status">{note && <p className={note.bad ? 'hint error' : 'hint'}>{note.text}</p>}{stale && <p className="hint">No connection. This page may be out of date.</p>}</div>
-      {at.place === 'help' ? <Help me={me ?? null} act={act} plan={at.plan ?? null} back={() => setAt({ place: 'trips' })} /> : me === undefined ? <><h1>BerthSwap</h1><p>Opening…</p></> : me === null ? <SignIn act={act} done={() => to({ place: 'trips' })} /> : at.place === 'add' ? <AddTrip today={me.today} act={act} close={() => setAt({ place: 'trips' })} /> : at.place === 'trip' && trip ? <TripView key={trip.id} t={trip} me={me} act={act} back={() => setAt({ place: 'trips' })} report={(plan) => to({ place: 'help', plan })} />
+      {at.place === 'legal' ? <Legal contact={about?.contact ?? ''} back={() => setAt({ place: 'trips' })} /> : at.place === 'help' ? <Help legal={() => to({ place: 'legal' })} me={me ?? null} act={act} plan={at.plan ?? null} back={() => setAt({ place: 'trips' })} /> : me === undefined ? <><h1>BerthSwap</h1><p>Opening…</p></> : me === null ? <SignIn act={act} about={about} done={() => to({ place: 'trips' })} /> : at.place === 'add' ? <AddTrip today={me.today} act={act} close={() => setAt({ place: 'trips' })} /> : at.place === 'trip' && trip ? <TripView key={trip.id} t={trip} me={me} act={act} back={() => setAt({ place: 'trips' })} report={(plan) => to({ place: 'help', plan })} />
         : <><h1>My trips</h1>{!me.trips.length ? <div className="empty"><h2>No trips yet</h2><p>Add one from your ticket.</p></div> : <ul className="plain">{me.trips.map((t) => <li key={t.id}><button className="pick" onClick={() => to({ place: 'trip', id: t.id })}><b>Train {t.train}, {date(t.day)}</b><span>{t.board} to {t.alight}. {t.coach}, berth {t.berth}</span><span>{t.agreed ? 'Swap agreed' : waiting(t.id) ? <span className="badge">{waiting(t.id)} waiting for your answer</span> : t.mode === 'LOOKING' ? 'Looking for a swap' : t.mode === 'ASK_ME' ? 'Others may ask you' : 'Hidden'}</span></button></li>)}</ul>}<div className="row"><button className="main" onClick={() => to({ place: 'add' })}>Add a trip</button></div></>}
     </main></>;
 }

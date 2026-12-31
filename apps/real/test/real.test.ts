@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { real, trip, type Person } from './harness.ts';
-import { handle } from '../src/reports.ts';
+import { handle } from '../src/admin.ts';
 import { findSwaps, likes, type Place } from '../src/index.ts';
 
 const r = real(); let n = 0;

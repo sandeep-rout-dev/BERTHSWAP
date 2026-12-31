@@ -1,13 +1,13 @@
 # Real trips
 
-A second, separate app in `apps/real`. Real people add a real trip, and the app asks others on the same trip if they would swap. **It is not a railway service, and it is not online.** It refuses to start for a public address.
+A second, separate app in `apps/real`. Real people add a real trip, and the app asks others on the same trip if they would swap. **It is not a railway service, and it is not online.** It is ready for a [private trial](TRIAL.md), which needs the owner's yes. At a public address it starts only when nothing is missing, and only invited people can join.
 
 ```
 npm run real              # opens on this computer only: http://127.0.0.1:4320
-npm run real:reports      # read what people reported
+npm run real:admin        # read reports, make invitations, see the numbers
 ```
 
-Sign-in codes appear in the terminal, because no e-mail is sent yet. To try it as two people, use two browsers or a private window.
+On your computer, e-mails are not really sent. They appear in the terminal. To try it as two people, use two browsers or a private window.
 
 ## How it works
 
@@ -33,7 +33,7 @@ IRCTC has warned passengers about giving a PNR to unofficial platforms. Some peo
 - Only people on exactly the same train, date, stations and class meet, so nobody takes a berth that someone else booked from a later station.
 - One "no" ends it for all, and names nobody. A question unanswered in time ends by itself.
 - The database refuses two agreed swaps for one person, or one berth promised twice.
-- No name, phone number or address is stored. There is no chat.
+- No name or phone number is stored. An e-mail address is kept only for those who ask for e-mails, locked with a key outside the database. There is no chat.
 - Pause, block, report, and delete everything. Trips go four days after travel.
 - Whoever runs the service answers reports, and can close an account.
 
@@ -41,12 +41,11 @@ IRCTC has warned passengers about giving a PNR to unofficial platforms. Some peo
 
 | Needed | Who |
 |---|---|
-| Sending real e-mails, and a safe place for the secret key and the database | Built next, once a service is chosen and paid for |
+| An e-mail service, a host and its secret settings | Built and tested here. The owner opens the accounts and pays: see [TRIAL.md](TRIAL.md) |
 | Someone who reads reports every day | The owner |
 | Privacy notice, terms, and a check of India's data protection law and railway rules | A lawyer |
 | A security review by someone else | A specialist |
 | Hindi and other languages | Built, then read by a person |
-| Alerts when the site is closed | Built after e-mail works |
 
 **Berths are not checked.** Someone can type a false berth. The worst result is that two people do not meet, and each keeps their own berth.
 
