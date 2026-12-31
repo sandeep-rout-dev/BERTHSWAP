@@ -34,7 +34,7 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-19 | Node runs TypeScript directly; no build step yet | Fewer parts. Revisit for the website |
 | D-20 | One clash refuses the whole chart | Safest start. Phase 5 may isolate a coach once independence is proved |
 | D-21 | Protected berths and unverified dependants are separate blocked states, beyond the seven in J01 | They need different advice |
-| D-22 | The repository stays in OneDrive | Moving was offered; the user approved without asking for it |
+| D-22 | The repository stays in OneDrive. *Replaced: by 31 December 2026 it had been moved out* | Moving was offered; the user approved without asking for it |
 | D-23 | A direct invitation that fails says only "not available" | A reason could reveal a block or private wishes |
 | D-24 | Riders with no request are never matched, even if a swap looks harmless | Willingness is never assumed |
 | D-25 | Loop limits apply per group and are shared between riders | A single limit let the first few riders use all the space |
@@ -77,6 +77,11 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-62 | No waiting to gather requests, no stored backups, no rare-option rule | Each was measured and did not earn its place |
 | D-63 | The rule that nobody ends up worse off stays | Dropping it would help almost nobody more |
 | D-64 | Text the database cannot hold is refused for every route in one place | A crash was found this way; one check cannot be forgotten on a new route |
+| D-65 | The showcase runs wholly in the browser, with the real engine | It can be hosted as plain files, stores nothing and cannot be misused. The full demo needs a server someone looks after |
+| D-66 | No women-only option | It needs sensitive data and a legal and safety review. Block, no-chat and quiet mode cover part of the need without either. Settles O-4 |
+| D-67 | No thank-you card | A swap should leave nobody feeling they owe something. Private feedback exists |
+| D-68 | A public address is a separate mode, `HOSTED=yes` | Stricter limits would get in the way on one's own computer, and looser ones would be unsafe in public |
+| D-69 | Nothing is published without the owner's clear yes | Publishing cannot be fully undone |
 
 ## Open
 
@@ -85,6 +90,8 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | O-1 | Can you photograph berth plates in a 3A LHB coach? | Phase 1 | Keep the "not official" label |
 | O-2 | Do you prefer Flutter? | Settled | React Native, as recommended |
 | O-3 | PostgreSQL install or Docker? | Settled | Neither: see D-36 |
-| O-4 | Is a women-only option wanted, given the sensitive data it needs? | Before R2 | Not built; block, no-chat and quiet mode only |
+| O-4 | Is a women-only option wanted, given the sensitive data it needs? | Settled | Not built: see D-66 |
 | O-6 | Who can review the Hindi wording, above all consent and safety? | R1 | Stays marked as a draft |
 | O-5 | Who can review the legal and railway-domain questions? | Before any live use | Synthetic demo only |
+| O-7 | Publish the showcase, the full demo, both or neither? | After Phase 12 | Neither |
+| O-8 | Is the name BerthSwap free to use? | Before publishing | Not checked |

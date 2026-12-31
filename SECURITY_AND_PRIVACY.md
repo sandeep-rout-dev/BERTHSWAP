@@ -39,7 +39,7 @@ What is built after Phase 9b. The wider picture is in the [threat model](THREAT_
 
 ## Not done yet
 
-- No encryption in transit: the server listens only on this computer. HTTPS is needed before hosting (Phase 12).
+- No encryption in transit of its own. On this computer the server listens only to this computer. When hosted, the host must add HTTPS; browsers are then told to use nothing else. See [HOSTING.md](docs/HOSTING.md).
 - Limits are counted in memory, so they restart with the server and do not cover a second one.
 - Anyone who can create a demo gets its staff tokens. That is right for a sandbox and wrong for anything else.
 - Whoever holds an unlocked phone can read what is on it until sign-out.

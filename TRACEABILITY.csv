@@ -1,14 +1,14 @@
 ﻿ID,spec_ref,requirement,release,phase,screen,tests,done_when,status,evidence
 F001,A1,"Browser demo works with no install, account, key or railway link",R1,"9,12",Journey,DEMO-01,Fresh browser completes D01,done in phase 9a,look.test.ts: one fresh browser finishes D01 with the computer as the other rider
 F002,A1,One domain model and one decision service for all clients,R1,7,All,ARCH-01,"Web, staff and mobile call the same service",done in phase 10a,"one service; the website, control room and staff pages all use it"
-F003,A1,"Product name, project ID P5, custom solver and gates preserved",All,0-12,n/a,GATE-01,Checked at every gate,not started,none yet
+F003,A1,"Product name, project ID P5, custom solver and gates preserved",All,0-12,n/a,GATE-01,Checked at every gate,done in phase 12,"ID P5, name, custom engine and a stop at every gate kept from phase 0 to 12; docs/gates"
 F004,A1,Original ticket always visible and unchanged; keeping it is default,R1,"1,9",Journey,"D01,D15",Ticket record has no update path,done in phase 9a,swap.test.ts: ticket card identical before and after; no update path
 F005,A1,No paid visibility or queue position,All,9,n/a,COPY-02,No price or boost field exists,done in phase 9a,words.test.ts; no such field exists
 F006,A1,Separate staff workspace,R1,10,Staff,ROLE-01,Staff routes refuse passenger sessions,done in phase 10a,staff.test.ts in the browser and on the server; passenger pages hold no staff code
 F007,A1,Native mobile client,R2,9,All,PAR-01,Parity checklist passes,partly done,phone.test.ts: every main task against the real server; not tried on a real phone
 F008,A1,"Lab features behind independent flags, never in default journey",Lab,"5,6",n/a,FLAG-01,Default session cannot see lab results,partly done,"flags off by default, lab.test.ts; screens are phase 9"
-F009,A2,Atomic competitor matrix with allowed decisions,All,0,n/a,DOC-01,Every row has one allowed decision,phase 0 approved,Phase 0 package
-F010,A2,Revisit matrix before each release; link rows to proof,All,"11,12",n/a,DOC-02,No released row without proof path,not started,none yet
+F009,A2,Atomic competitor matrix with allowed decisions,All,0,n/a,DOC-01,Every row has one allowed decision,done in phase 0,Phase 0 package
+F010,A2,Revisit matrix before each release; link rows to proof,All,"11,12",n/a,DOC-02,No released row without proof path,done in phase 12,"96 rows, each with one decision and a proof; records.test.ts opens every proof"
 F011,A3,"Five destinations on narrow screens: Journey, Find, Requests, Inbox, Help",R1,9,All,UI-01,Works at 360 px,done in phase 9a,"look.test.ts at 360 px, largest text"
 F012,A3,"Journey, connection age and simulation label always visible",R1,9,All,UI-02,Present on every route,done in phase 9a,look.test.ts checks every screen
 F013,A3,"Desktop list, synchronized coach view and details panel",R1,9,Find,UI-03,Selection stays in step; filters survive return,done in phase 9a,"find.test.ts: list, map and details stay in step; filters survive"
@@ -69,9 +69,9 @@ F067,J07.6,English and Hindi complete,R1,9,All,D16,Safety and consent text human
 F068,J07.6,"Tamil, Telugu, Kannada, Malayalam, Gujarati, Marathi",R2,9,All,D16,Reviewed; six languages named in spec,waiting for reviewers,not added on purpose: see D-56
 F069,J07.6,Decision language never changes mid-confirmation,R1,9,Requests,D16,Locked during confirm,done in phase 9a,shared-phone.test.ts
 F070,E2,Private outcome feedback; no public passenger scores,R2,"7,9",Requests,SAFE-05,No score in any response,done in phase 9b,rooms.test.ts: private; totals of five or more
-F071,E2,Decide women-only option after safety and legal review,Unresolved,0,Requests,OPEN-04,Decision recorded before R2,open question,none yet
-F072,E5,Decide whether to add an optional thank-you message,Unresolved,0,Requests,OPEN-06,Decision recorded before R2,open question,none yet
-F073,B4.1,Recheck OMitra and Train Noticeboard,Unresolved,11,n/a,OPEN-05,"Found, or recorded as unavailable",open question,none yet
+F071,E2,Decide women-only option after safety and legal review,Unresolved,0,Requests,OPEN-04,Decision recorded before R2,done in phase 12,decided: not built (D-66)
+F072,E5,Decide whether to add an optional thank-you message,Unresolved,0,Requests,OPEN-06,Decision recorded before R2,done in phase 12,decided: not built (D-67)
+F073,B4.1,Recheck OMitra and Train Noticeboard,Unresolved,11,n/a,OPEN-05,"Found, or recorded as unavailable",done in phase 12,"found: OMitra, about 2015 to 2018, with a noticeboard; matrix row C093"
 F074,J08,Five roles scoped by run and assignment,R1,"7,10",Staff,ROLE-01,Permission matrix test,done in phase 10a,"access.test.ts, staff.test.ts: every route against every role; one demo is one run"
 F075,J08,Reason for sensitive access; no impersonation,R1,"7,10",Staff,ROLE-02,Audit row required,done in phase 10a,reason needed and recorded; the reviewer cannot answer for a rider
 F076,J08,"Triage queues with age, filters, owner, notes, history",R1,10,Staff,OPS-01,Each queue has a fixture,done in phase 10a,"staff.test.ts: seven kinds with age, deadline, owner, notes, history, filters"
@@ -124,9 +124,9 @@ F122,A6.off,"Offline cache, pending intent, refresh before action",R1,8,All,D08,
 F123,A6.off,Full offline recovery and queued withdrawal first,R2,8,All,"D08,OFF-01",Clock skew handled,done in phase 8,"offline-off, offline-lost and offline-random tests"
 F124,A6.priv,"Data purpose, retention and deletion with fake clock",R1,7,Help,PRIV-04,Invite 10 min; demo 24 h,done in phase 11,attack.test.ts: an unused demo disappears with everything in it
 F125,A6.priv,"No tracking SDK, secrets in bundle, raw refs in logs, shared cache leaks",R1,"7,11",n/a,PRIV-05,Automated scan,done in phase 11,audit.test.ts: built site; attack.test.ts: log and answers
-F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Demo,DEMO-02,One command restores fixtures,partly done,"seed, reset and case commands"
-F127,A7,Expected labelled apart from actual,R1,12,Demo,DEMO-02,Both columns visible,not started,none yet
-F128,A7,"Side-by-side D02, D03, D04, D08",R2,12,Demo,DEMO-03,All four play,not started,none yet
+F126,A7,"Replay control, seed, reset, role links, change timeline",R1,"1,12",Demo,DEMO-02,One command restores fixtures,done in phase 12,"replay.test.ts: Replay this case; fixed seeds, reset and case commands, role links in the control room, step list in the tunnel case, auditor record"
+F127,A7,Expected labelled apart from actual,R1,12,Demo,DEMO-02,Both columns visible,done in phase 12,replay.test.ts: expected and actual in one table
+F128,A7,"Side-by-side D02, D03, D04, D08",R2,12,Demo,DEMO-03,All four play,done in phase 12,"replay.test.ts, showcase.test.ts: D02, D03, D04 and D08"
 F129,D01,Direct pair commits together,R1,"2,7",Requests,D01,Exactly two assignments change,done in phase 7,apps/api tests
 F130,D02,Three-cycle improves three,R2,3,Requests,D02,"Pairwise 0, engine 3",done in phase 9b,together.test.ts: D02 end to end; any no stops it
 F131,D03,Global choice beats pair-first,R2,4,Requests,D03,2 versus 4,done in phase 4,best.test.ts; npm run case -- D03
@@ -143,15 +143,15 @@ F141,D13,Delayed duplicate watch alert,R1,"7,9",Inbox,D13,"One item, no revival"
 F142,D14,Unsupported or malformed input,R1,"1,9",Journey,D14,No invented eligibility,done in phase 9a,cases.test.ts; rules.test.ts shows the refusal
 F143,D15,No match versus incomplete search,R1,"4,9",Find,D15,Two different screens,done in phase 9a,find.test.ts: two different screens
 F144,D16,"Two languages, keyboard, screen reader, large text",R1,9,All,D16,Same meaning in both,partly done,both clients in both languages by keyboard and checker; not tried by a person who uses a screen reader
-F145,A8,Phase 0 research package,All,0,n/a,DOC-01,This package,phase 0 approved,Phase 0 package
+F145,A8,Phase 0 research package,All,0,n/a,DOC-01,This package,done in phase 0,Phase 0 package
 F146,A8,"Benchmarks at 8 to 720 riders, 30 seeds, five graph shapes",R2,11,n/a,BEN-01,Failed seeds shown,done in phase 11,"final-methods.csv: 6 sizes, 5 shapes, 30 seeds; none failed"
 F147,A8,"Provisional budgets: 1 s for 72, 5 s for 720",R2,"4,11",n/a,BEN-02,Missed budgets reported,done in phase 11,"final-time.csv: 9 of 760 runs over budget, reported"
 F148,A8,Per-feature definition of done incl. five UI states,All,"9,10,11",All,DOD-01,Checklist per tracker row,partly done,"every screen has loading, empty, error, stale and success views; no row-by-row checklist"
 F149,A8,Release vetoes enforced,All,11,n/a,VETO-01,Any veto blocks release,done in phase 11,any checker failure fails the command; vetoes listed in PHASE11.md
-F150,A8,"Start command, seed, reset, rollback, diagram, walkthrough script",R1,12,n/a,DEMO-02,Clean machine run,not started,none yet
+F150,A8,"Start command, seed, reset, rollback, diagram, walkthrough script",R1,12,n/a,DEMO-02,Clean machine run,partly done,"npm start, reset, HOSTING.md, diagram, WALKTHROUGH.md, clean-copy run; hosting itself was only rehearsed on one computer"
 F151,B1,Answer: does whole-coach optimisation beat pairwise?,R2,11,n/a,BEN-01,"Measured, including where it does not help",done in phase 11,"docs/RESULTS.md: yes with repair, no without"
 F152,B2,"Exchange, ticket transfer and chart change kept distinct in copy",R1,9,All,COPY-01,Copy review,done in phase 9a,words.test.ts and the first page
-F153,B2,"Ticketing, PNR, running status and grievances handed to official services with no personal data",R1,9,Help,COPY-03,Links carry no parameters; routes rechecked at release,partly done,look.test.ts: plain links; addresses are checked again at release
+F153,B2,"Ticketing, PNR, running status and grievances handed to official services with no personal data",R1,9,Help,COPY-03,Links carry no parameters; routes rechecked at release,done in phase 12,look.test.ts: plain links; the three addresses still appear in public sources of 2026; not opened automatically
 F154,B2,"No payments, tips, bidding, barter or resale",All,"9,11",n/a,COPY-02,Scan and chat corpus,done in phase 11,"rooms.test.ts, words.test.ts, attack.test.ts: no field for money"
 F155,B3,Never infer sensitive traits; explain every recommendation,All,"6,11",n/a,PRIV-03,No such field or model,done in phase 11,attack.test.ts: no such field; every suggestion explains itself
 F156,B4,Rules register with dates and uncertainty,All,"0,11",n/a,DOC-03,Rechecked per release,done in phase 11,sources answered again on 30 December 2026; IRCTC refuses automatic checks
@@ -187,7 +187,7 @@ F185,B11,Demo staff roles labelled as simulated,R1,10,Staff,COPY-01,Label on eve
 F186,B12,Mock PNR service and labelled deterministic simulator,R1,1,n/a,SIM-01,"Same seed, same manifest",done in phase 1,"generate, pnr tests"
 F187,B12,All simulator parameters including RAC and connectivity loss,R2,"1,11",n/a,SIM-02,Each parameter covered,partly done,"RAC, refusals, silence, lost connection and all shapes are used; the timing of events along a trip is not simulated"
 F188,B12,Fourteen scenario types,R2,"1,11",n/a,SIM-03,Named manifest each,done in phase 11,cases.test.ts for all types; outcomes in final-realized.csv
-F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05,DECISIONS.md,phase 0 approved,Phase 0 package
+F189,B13,Stack chosen after Phase 0; no needless infrastructure,All,0,n/a,DOC-05,DECISIONS.md,done in phase 0,Phase 0 package
 F190,B14,"Typed schemas, migrations, audit fields",R1,7,n/a,AUD-01,All nine audit fields stored,done in phase 7,apps/api tests
 F191,B14,"Never expose PNR, phone, name, birth date, access details, credentials",All,"7,11",n/a,PRIV-02,Response scan,done in phase 11,attack.test.ts: a whole journey heard by every role
 F192,B15.1,Unit tests for ten listed areas,R1,1-7,n/a,UT,Suite passes,done in phase 7,all ten areas
@@ -197,9 +197,9 @@ F195,B15.4,Solver as test oracle only,R2,4,n/a,ORA-01,Outside shipping path,done
 F196,B16,"Eight comparisons, metrics and p50/p95/p99",R2,11,n/a,BEN-01,Scripts reproduce tables,done in phase 11,bench:final and bench:time
 F197,B16,Six ablations; report where engine does not help,R2,11,n/a,BEN-04,Negative results published,done in phase 11,final-ablations.csv and final-realized.csv; negative results published
 F198,B17,Ten research directions with experiment cards,Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,partly done,"nine of ten answered; X4 not attempted, X3 partly"
-F199,B18,"Auth, least privilege, short tokens, limits, validation, encryption, secrets",R1,"7,11",n/a,SEC-01,Threat table tests,partly done,"all but encryption in transit, which comes with hosting"
+F199,B18,"Auth, least privilege, short tokens, limits, validation, encryption, secrets",R1,"7,11",n/a,SEC-01,Threat table tests,partly done,"hosted.test.ts: HTTPS-only header and hosted limits; encryption itself is added by a host, and nothing is hosted"
 F200,B19,"High contrast, keyboard, simple language, no colour-only status, reduced motion",R1,"9,11",All,ACC-01,Automated plus manual audit,partly done,"audit.test.ts: touch size, forced colours, reduced motion; nobody who depends on them has tried it"
-F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,not started,none yet
+F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,done in phase 12,gate reports for phases 1 to 12; the last waits for approval
 F202,B21.min,Minimum credible MVP list,R1,1-10,n/a,DOD-01,Twelve items evidenced,done in phase 10a,docs/gates/R1_CHECK.md
 F203,B21.adv,Advanced release list,R2,3-11,n/a,DOD-01,Nine items evidenced,done in phase 10b,"all listed items work: loops of 3 and 4, whole coach, timelines, later bookings, groups, repair, offline and outside solver"
 F204,B21.str,Whole-train optimisation,Lab,"4,11",n/a,BEN-05,Ten coaches solved,done in phase 11,final-methods.csv at 720 riders; across coaches in final-ablations.csv
@@ -208,18 +208,18 @@ F206,B21.str,Privacy-preserving journey verification design,Lab,11,n/a,DOC-07,De
 F207,B21.str,Pilot after formal approvals,Outside,none,n/a,none,Not in this project scope,outside scope,none yet
 F208,B22,"README, ARCHITECTURE, RAILWAY_RULES, ALGORITHM_DESIGN, DATA_MODEL",R1,1-7,n/a,DOC-08,Written with the phase that needs them,done in phase 2,five documents; kept up to date each phase
 F209,B22,"API_REFERENCE, SECURITY_AND_PRIVACY, LIMITATIONS, BENCHMARK_METHODOLOGY, OPERATIONS_RUNBOOK",R1,7-12,n/a,DOC-08,As above,done in phase 11,all five written
-F210,B22,LEARN.md covers twelve ideas in plain English,All,0,n/a,DOC-09,Present now,phase 0 approved,Phase 0 package
-F211,B22,CV.md holds only measured results,R2,12,n/a,DOC-10,Each number links to a run,not started,none yet
-F212,B23,Twenty-five non-negotiable rules,All,0-12,n/a,GATE-01,Rule checklist at every gate,not started,none yet
+F210,B22,LEARN.md covers twelve ideas in plain English,All,0,n/a,DOC-09,Present now,done in phase 0,Phase 0 package
+F211,B22,CV.md holds only measured results,R2,12,n/a,DOC-10,Each number links to a run,done in phase 12,records.test.ts works every number out again
+F212,B23,Twenty-five non-negotiable rules,All,0-12,n/a,GATE-01,Rule checklist at every gate,done in phase 12,checked rule by rule in docs/gates/PHASE12.md
 F213,INN-1,Type-exchange bound: fast exact ceiling for berth-type wishes,R2,4,n/a,INN-B1,Matches brute force; used as bound,done in phase 4,"ceiling.ts, as an assignment ceiling"
 F214,INN-2,Ask card for riders with no partner on the app,R2,9,Find,INN-01,Works with one user,done in phase 9b,together.test.ts; logic.test.ts
 F215,INN-3,Flexible-helper mode,R2,"6,9",Find,INN-02,Helper effect measured,done in phase 11,"final-adoption.csv: a few more served, mostly for lower berths"
 F216,INN-4,Database overlap guard as second line of defence,R1,7,n/a,INN-B2,Bad write refused with engine bypassed,done in phase 7,apps/api tests
-F217,INN-5,Decision certificate anyone can replay,R2,"4,12",Demo,INN-B3,Separate checker agrees,partly done,certificate.test.ts; public demo is phase 12
+F217,INN-5,Decision certificate anyone can replay,R2,"4,12",Demo,INN-B3,Separate checker agrees,done in phase 12,replay.test.ts: a saved decision is checked in the browser and a changed one refused
 F218,INN-6,Adoption curve: riders served by opt-in rate,R2,11,n/a,INN-B4,Curve with failed seeds,done in phase 11,final-adoption.csv
 F219,INN-7,Night-only and day-only preferences,Lab,5,Find,INN-B5,Return moves validated,done in phase 5,lab.test.ts INN-7; night legs from the timetable
 F220,A1,Passenger website installable as a PWA; install never forced,R1,9,All,UI-05,Installs from a browser and works without installing,done in phase 9a,look.test.ts: Chrome reports no install problem
 F221,J05,"Handover needs no background GPS or camera, and never asks a rider to show a ticket to a stranger",R1,9,Journey,SAFE-08,Handover completes with location and camera denied; copy never asks for a ticket,done in phase 9a,site.test.ts: both blocked by the page rules; swap.test.ts finishes without them
 F222,G9,Printable personal summary with expiry and no credential,R1,9,Journey,G9-02,Printout shows its expiry and cannot authorize a change,done in phase 9a,shared-phone.test.ts
-F223,A2,Interface and code designed independently of competitors,All,0-12,n/a,ORIG-01,No competitor code or assets in the repository; checked at each gate,not started,none yet
+F223,A2,Interface and code designed independently of competitors,All,0-12,n/a,ORIG-01,No competitor code or assets in the repository; checked at each gate,done in phase 12,"no code, picture or wording from another product; checked at each gate"
 F224,B14,Service health check,R1,7,n/a,API-20,Reports service and database state without private data,done in phase 7,apps/api tests

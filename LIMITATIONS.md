@@ -15,6 +15,7 @@ BerthSwap is a demonstration. Do not use it to decide where to sit on a real tra
 - With one rider in twenty taking part, more than half of made-up trains help nobody.
 - Real people may refuse more often for bigger circles. The outcome test assumes they do not.
 - Every wish and train is invented. Shares of riders helped show how the method behaves, not what would happen on a real train.
+- Since July 2026, press reports say the railway's new booking site lets people state a berth preference. If that spreads, fewer people will need to swap.
 - The coach drawing agrees with third-party sources only. Which way a coach faces, and which berths have a window, are unknown.
 
 ## What needs a person
@@ -27,7 +28,7 @@ BerthSwap is a demonstration. Do not use it to decide where to sit on a real tra
 
 - One coach type (3A, 72 berths) plus an eight-berth test coach. Swaps stay in one coach, for the rest of the journey. Shared, protected and children's bookings are left out.
 - Tested in Chrome on one Windows computer. Not tried on a real phone or in Safari or Firefox.
-- One server, on one computer. Limits on repeated tries are kept in memory. No encryption between browser and server until it is hosted.
+- One server, on one computer. Limits on repeated tries are kept in memory. It is ready to be hosted, but that was only rehearsed on this computer. Encryption must be added by the host.
 - Anyone who can make a demo receives its staff keys. That suits a sandbox and nothing else.
 - Alerts appear only inside the site.
 - A journey closes by the demo's clock, two days after it is made, not when the train arrives.

@@ -27,3 +27,7 @@
 **Lab:** an experiment card with a result, including failures. A lab result does not appear in the default journey.
 
 **Release vetoes:** overlapping assignment, stale consent, accidental official claim, unauthorized access, silent partial update, fabricated evidence, or an unresolved critical incident.
+
+## Left out for good
+
+Tickets, fares, waiting-list predictions and vacant berths. Payments, tips, bidding and paid visibility. Public ratings, trust scores and badges. A list of passengers, or contact details shown to others. Broadcast calls for help. Blockchain. Flights, buses, cinemas, talks, weather and other things unrelated to a berth. The reasons are in the [competitor matrix](research/COMPETITOR_FEATURE_MATRIX.csv).

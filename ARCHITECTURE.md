@@ -1,6 +1,27 @@
 # Architecture
 
-What exists after Phase 10b. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
+```mermaid
+flowchart TB
+  subgraph People
+    R[Riders: website or phone app]
+    S[Practice staff: separate page]
+    V[Visitors: showcase]
+  end
+  R -->|choices, saved offline if needed| API
+  S -->|approve, freeze, answer reports| API
+  subgraph API[apps/api: one server, one address]
+    C[Consent, review, commit]
+  end
+  API --> E[engine: finds the best swaps]
+  API --> K[checker: second opinion, shares no matching code]
+  API --> DB[(PostgreSQL: refuses two riders in one berth)]
+  E --> D[domain: routes, berths, rules]
+  K --> D
+  V -->|no server at all| E
+  V --> K
+```
+
+What exists after Phase 12. Later parts are described in [technology choices](research/TECH_STACK_DECISIONS.md).
 
 | Package | Job | Depends on |
 |---|---|---|
@@ -10,9 +31,10 @@ What exists after Phase 10b. Later parts are described in [technology choices](r
 | `packages/simulator` | Made-up worlds, requests, mock bookings, written cases | `domain` |
 | `apps/api` | The demo server: sign-in, consent, commit, staff tools, housekeeping | Everything except `lab`, plus Fastify and PostgreSQL |
 | `packages/client` | What a phone or browser remembers, and safe replay of saved decisions | Nothing |
-| `apps/web` | Three separate pages: the passenger website, the practice control room and the practice staff workspace | `client`, `domain`, saved cases, React |
+| `apps/web` | Four separate pages: the passenger website, the practice control room, the practice staff workspace and the showcase | `client`, `domain`, saved cases, React |
 | `packages/passenger` | The passenger's words in both languages, and rules for forms, comparisons, the guide, reminders and the demo ticket file | `domain` |
 | `apps/mobile` | The phone app. It has its own install and is built from a copy in the temporary folder | `client`, `passenger`, React Native, Expo |
+| `packages/showcase` | Four written cases worked out live, and the certificate check, for a browser with no server | `domain`, `engine`, `checker`, `client`, `simulator` |
 | `packages/lab` | Command line and benchmark | All of the above |
 
 **One way in.** Untrusted data enters only through `parseChart`. It drops unknown fields, reports every problem and repairs nothing. A chart that passes is frozen.

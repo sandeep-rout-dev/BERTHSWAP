@@ -2,13 +2,16 @@
 
 A simulated, consent-based berth exchange for train journeys. It is not a railway service and does not change tickets.
 
-**Status:** Phase 11 (benchmarks, attacks and experiments) complete, waiting for approval.
+**Status:** all twelve phases built; the last is waiting for approval. Nothing is online.
 
-**Main finding, on made-up trains:** choosing swaps for the whole coach helps more people than pairing them up, but only if broken plans are repaired. Without repair, bigger circles fall apart too often and simple pairs do better. See the [results](docs/RESULTS.md). The first usable demonstration (R1) is built.
+**Main finding, on made-up trains:** choosing swaps for the whole coach helps more people than pairing them up, but only if broken plans are repaired. Without repair, bigger circles fall apart too often and simple pairs do better. See the [results](docs/RESULTS.md).
+
+**See it in five minutes:** run `npm start` and open `http://127.0.0.1:4310/replay`. The [walkthrough](docs/WALKTHROUGH.md) says what to show and say.
 
 ```
 npm install
 npm start                 # the website, the control room and the staff workspace, on this computer only
+npm run build:showcase    # the showcase alone, as plain files for any host
 npm run walkthrough       # two riders swap berths through the real server
 npm run walkthrough:offline  # a rider accepts in a tunnel while the plan changes
 npm run server            # the demo server, on this computer only
@@ -40,9 +43,10 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE11.md](docs/gates/PHASE11.md), [R1 check](docs/gates/R1_CHECK.md) |
+| Latest gate report | [PHASE12.md](docs/gates/PHASE12.md), [R1 check](docs/gates/R1_CHECK.md) |
 | Website and staff | [WEBSITE.md](WEBSITE.md), [STAFF.md](STAFF.md) |
 | Phone app | [PHONE.md](PHONE.md) |
+| Showing and hosting it | [WALKTHROUGH.md](docs/WALKTHROUGH.md), [HOSTING.md](docs/HOSTING.md), [CV.md](CV.md) |
 | Limits | [LIMITATIONS.md](LIMITATIONS.md) |
 | Server | [API_REFERENCE.md](API_REFERENCE.md), [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
 | Offline use | [OFFLINE.md](OFFLINE.md) |

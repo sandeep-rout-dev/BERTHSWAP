@@ -34,4 +34,6 @@
 
 **Found and fixed:** text holding a zero character made the server fail on several routes. Nothing leaked and nothing was changed, but it could have been used to fill the log. Such text is now refused at the door. The first version of the attack missed this, because it rarely got past the first check.
 
-**Not done:** a review by an outside specialist, tests under heavy load, and encryption in transit, which comes with hosting.
+**Not done:** a review by an outside specialist, tests under heavy load, and encryption in transit, which the host must add.
+
+**Added in Phase 12:** on a public address, one visitor cannot use up everyone's demos or pretend to be many, and a restarted database no longer stops the server (`hosted.test.ts`).
