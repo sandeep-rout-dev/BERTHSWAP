@@ -182,7 +182,8 @@ export function buildReal({ db, now, key, send, site, hosted = false }: Options)
       await lock(tx, p.trip_key); if (!(await tx.query("select 1 from plans where id=$1 and state='ASKING' and expires_at<=$2", [p.id, now()])).rowCount) return;
       await tx.query('insert into refusals select trip, takes from moves where plan=$1 and answer is null on conflict do nothing', [p.id]); await end(tx, p.id, 'NO_ANSWER'); await match(tx, p.trip_key);
     });
-    await db.query('delete from trips where day < $1', [ago(4)]); await db.query('delete from plans p where not exists (select 1 from moves m where m.plan=p.id)');
+    // The swaps go first: an agreed swap may not lose one of its people.
+    await transaction(db, async (tx) => { await tx.query('delete from plans where id in (select m.plan from moves m join trips t on t.id=m.trip where t.day < $1)', [ago(4)]); await tx.query('delete from trips where day < $1', [ago(4)]); }); await db.query('delete from plans p where not exists (select 1 from moves m where m.plan=p.id)');
     await db.query('delete from sessions where expires_at<=$1', [now()]); await db.query('delete from codes where expires_at<=$1', [now()]); await db.query('delete from reports where answered_at < $1', [new Date(now().getTime() - 90 * DAY)]);
     await db.query('delete from accounts a where last_seen < $1 and not closed and not exists (select 1 from trips where account=a.id) and not exists (select 1 from sessions where account=a.id)', [new Date(now().getTime() - 30 * DAY)]);
   });

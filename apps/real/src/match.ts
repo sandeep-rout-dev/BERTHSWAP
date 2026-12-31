@@ -9,8 +9,8 @@ export interface Place { readonly id: string; readonly coach: string; readonly b
 /** Sleeper and 3A coaches have eight berths to a bay. For other classes we do not claim to know. */
 export const BAY: Readonly<Record<string, number>> = { SL: 8, '3A': 8 };
 const bay = (n: number) => Math.ceil(n / 8);
-/** The most people handled together: six coaches full of people who all ask. */
-export const MOST = 432;
+/** The most people compared at once. The search grows quickly with size, and everyone else waits meanwhile. */
+export const MOST = 108;
 
 export const likes = (p: Place, other: Place) => p.id !== other.id && (p.wantKinds.length > 0 || p.wantCoach !== null) && (!p.wantKinds.length || p.wantKinds.includes(other.kind)) && (p.wantCoach === null || p.wantCoach === other.coach) && (p.wantNear === null || bay(p.wantNear) === bay(other.berth));
 
@@ -18,8 +18,21 @@ export const likes = (p: Place, other: Place) => p.id !== other.id && (p.wantKin
  * Finds the best set of circles of two to four people. `no` says who must not take whose place.
  * The engine never sees a train, a berth number or a person: each place gets an invented number first, and the answer is translated back.
  */
-export function findSwaps(all: readonly Place[], no: (taker: string, giver: string) => boolean, apart: (a: string, b: string) => boolean): { trip: string; takes: string }[][] {
-  const people = all.slice(0, MOST), run = { serviceNumber: 'D9001', originDate: '2027-01-01', instance: 1 }, coach = (i: number) => `c${Math.floor(i / 72)}`, seat = (i: number) => (i % 72) + 1;
+export function findSwaps(given: readonly Place[], no: (taker: string, giver: string) => boolean, apart: (a: string, b: string) => boolean): { trip: string; takes: string }[][] {
+  const found: { trip: string; takes: string }[][] = [], all = mixed(given);
+  for (let i = 0; i < all.length; i += MOST) found.push(...solve(all.slice(i, i + MOST), no, apart));
+  // Those left over from different groups may still suit each other.
+  if (all.length > MOST) { const done = new Set(found.flat().map((m) => m.trip)); found.push(...solve(mixed(all.filter((p) => !done.has(p.id))).slice(0, MOST), no, apart)); }
+  return found;
+}
+/** One of each berth type in turn, so that a rare type is not left outside every group. Within a type, the first to come stays first. */
+function mixed(all: readonly Place[]): Place[] {
+  if (all.length <= MOST) return [...all];
+  const piles = new Map<string, Place[]>(); for (const p of all) piles.set(p.kind, [...(piles.get(p.kind) ?? []), p]);
+  return Array.from({ length: Math.max(...[...piles.values()].map((x) => x.length)) }, (_, i) => [...piles.values()].flatMap((x) => x[i] ?? [])).flat();
+}
+function solve(people: readonly Place[], no: (taker: string, giver: string) => boolean, apart: (a: string, b: string) => boolean): { trip: string; takes: string }[][] {
+  const run = { serviceNumber: 'D9001', originDate: '2027-01-01', instance: 1 }, coach = (i: number) => `c${Math.floor(i / 72)}`, seat = (i: number) => (i % 72) + 1;
   const wishes = people.map((p) => people.flatMap((o, j) => (likes(p, o) && !no(p.id, o.id) ? [j] : [])));
   if (!wishes.some((w) => w.length)) return [];
   const chart = parseChart({
