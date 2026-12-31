@@ -74,6 +74,10 @@ describe('The moving train and the companion link (F061, F063)', () => {
     await d.staff.operator.send('POST', `/runs/${d.runId}/changes`, { type: 'DELAY', fromCall: 2, minutes: 20 }); expect((await look()).stops[2]).toMatchObject({ late: 20 }); expect((await look()).stops[1].late).toBe(0); h.now += 10 * 60_000; expect((await look()).stage).toBe('ENDED'); expect((await asha.send('POST', `/runs/${d.runId}/travel`, { speed: 60 })).status).toBe(404);
   });
   test('a rider who gets off early has arrived, although the train goes on', async () => { const d = await h.demo({ case: 'D04' }), [a, b] = await d.all('a', 'b') as [Rider, Rider]; await start(d); h.now += 130_000; const stage = async (r: Rider) => (await r.get(`/journeys/${r.allocationId}/travel`)).body.stage; expect([await stage(a), await stage(b)]).toEqual(['UNDER_WAY', 'ENDED']); });
+  test('stopping ends every link, even when the page still remembers an older one', async () => {
+    const { asha } = await pair(), make = async () => (await asha.send('POST', '/sharing', { journeyId: asha.allocationId })).body.token as string, link = async () => (await asha.get('/sharing')).body.link; await make(); const old = await link(), fresh = await make();
+    expect((await asha.send('POST', '/sharing/revoke', { id: old.id })).status).toBe(200); expect(await link(), 'nothing is shared any more').toBeNull(); expect((await h.call(null, 'GET', `/shared/${fresh}`)).status).not.toBe(200);
+  });
   test('a new link ends the old one; the owner sees when it was opened; it shows only the stage', async () => {
     const d = await h.demo({ case: 'D01' }), asha = await d.rider('asha'), dev = await d.rider('dev'), share = async () => (await asha.send('POST', '/sharing', { journeyId: asha.allocationId })).body, one = await share(), look = (t: string) => h.call(null, 'GET', `/shared/${t}`);
     expect((await look(one.token)).body.stage).toBe('NOT_STARTED'); await start(d); h.now += 30_000; const seen = (await look(one.token)).body; expect(Object.keys(seen).sort()).toEqual(['expiresAt', 'simulated', 'stage']); expect(seen.stage).toBe('UNDER_WAY');

@@ -365,7 +365,9 @@ export function buildApp({ db, now, site, hosted = false }: { db: pg.Pool; now: 
     const journey = await journeyOf(tx, s), { rows: [x] } = await tx.query('select id, expires_at, opened_at from shares where run_id=$1 and holder=$2 and allocation_id=$3 and revoked_at is null and expires_at > $4', [run.id, s.holder, journey, now()]);
     return { preview: { simulated: true, stage: await stageOf(tx, w, run, journey) }, link: x ? { id: x.id, expiresAt: x.expires_at, openedAt: x.opened_at } : null };
   }); });
-  change('POST', '/sharing/revoke', obj({ id: UUID }), ['passenger'], async (tx, run, s, req) => { const { rows: [r] } = isUuid(bodyOf<{ id: string }>(req).id) ? await tx.query('update shares set revoked_at=coalesce(revoked_at,$4) where id=$1 and run_id=$2 and holder=$3 returning views', [bodyOf<{ id: string }>(req).id, run.id, s.holder, w.now()]) : { rows: [] }; if (!r) throw new Refusal('NOT_AVAILABLE'); return { status: 200, body: { revoked: true, views: r.views } }; });
+  change('POST', '/sharing/revoke', obj({ id: UUID }), ['passenger'], async (tx, run, s, req) => { const { rows: [r] } = isUuid(bodyOf<{ id: string }>(req).id) ? await tx.query('update shares set revoked_at=coalesce(revoked_at,$4) where id=$1 and run_id=$2 and holder=$3 returning views', [bodyOf<{ id: string }>(req).id, run.id, s.holder, w.now()]) : { rows: [] }; if (!r) throw new Refusal('NOT_AVAILABLE');
+    // Stop means stop: a page that still remembers an older link must not leave a newer one alive.
+    await tx.query('update shares set revoked_at=$3 where run_id=$1 and holder=$2 and revoked_at is null', [run.id, s.holder, w.now()]); return { status: 200, body: { revoked: true, views: r.views } }; });
   route('GET', '/shared/:token', null, async (req) => {
     limit(`shared:${req.ip}`, 120, 1);
     return transaction(db, async (tx) => {
