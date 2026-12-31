@@ -27,7 +27,7 @@ export function Journey({ berths }: { berths: readonly BerthInfo[] | null }) {
     <dl className="box"><div><dt>{say('nextChange')}</dt><dd>{live.length ? <a href="#/requests">{say(now ? 'nextReady' : 'nextOffer')}</a> : say('nextNone')}</dd></div><div><dt>{say('mustReturn')}</dt><dd>{say('returnNo')}</dd></div><div><dt>{say('lastUpdate')}</dt><dd>{moment(trip.updatedAt, lang)}</dd></div></dl>
     <Travel />
     <section className="stack"><h2>{say('timeline')}</h2><ol className="stops plain">{trip.stops.map((s, i) => <li key={i} data-mine={(i >= from && i <= to) || undefined}><b>{s.name} ({s.code})</b>{i === from && ` · ${say('youBoard')}`}{i === to && ` · ${say('youLeave')}`}{s.skipped && <span className="error"> · {say('skippedStop')}</span>}<br /><span className="small">{day(s.date, lang)}{s.arrival && ` · ${say('arrives', { t: clock(s.arrival) })}`}{s.departure && ` · ${say('departs', { t: clock(s.departure) })}`}</span></li>)}</ol></section>
-    <section className="box">{berths ? <><BerthCheck berths={berths} say={say} /><Coach berths={berths} marks={{ ticket: trip.ticket.berth, agreed: trip.agreed[0]?.berth ?? null }} say={say} name={say('coachMap')} /></> : <p>{say('noLayout')}</p>}</section>
+    <section className="box">{berths ? <><BerthCheck berths={berths} say={say} /><Coach berths={berths} marks={{ ticket: trip.ticket.berth, agreed: trip.agreed[0]?.berth ?? null }} say={say} name={say('coachMap')} /></> : <p>{say(trip.eligibility.state === 'UNSUPPORTED_LAYOUT' || trip.eligibility.state === 'MISSING_COACH' ? 'noLayout' : 'mapWaiting')}</p>}</section>
     <Sharing />
     <div className="row"><a className="button" href="#/print">{say('printOpen')}</a><button onClick={() => void signOut()}>{say('signOut')}</button></div></>;
 }

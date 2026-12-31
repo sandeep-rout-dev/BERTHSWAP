@@ -59,7 +59,7 @@ export function Journey({ berths, alarm }: { berths: readonly Berth[] | null; al
     {t && <Box id="travel"><H>{say('travelTitle')}</H><T bold>{t.stage === 'NOT_STARTED' ? say('travelNot') : t.stage === 'ENDED' ? say('travelEnded') : a === b ? say('travelAt', { s: t.stops[a]!.name }) : say('travelBetween', { a: t.stops[a]!.name, b: t.stops[b]!.name, n: t.percent })}</T>{t.stage === 'UNDER_WAY' && <T>{say('travelLeft', { n: t.minutesToMyStop ?? 0 })}{t.stops[t.alight]!.late > 0 ? ` · ${say('travelLate', { n: t.stops[t.alight]!.late })}` : ''}</T>}<T small>{say('travelSource', { t: moment(t.updatedAt) })}</T>
       {t.stage !== 'ENDED' && <><H level={3}>{say('alarmTitle')}</H>{alarm.before === null ? <><Field number most={3} label={say('alarmBefore')} value={minutes} onChange={setMinutes} /><Button label={say('alarmSet')} off={!(Number(minutes) > 0)} onPress={() => alarm.setBefore(Number(minutes))} /></> : <><T live>{say('alarmOn', { n: alarm.before, s: mine })}</T><Button label={say('alarmOff')} onPress={() => alarm.setBefore(null)} /></>}<Button label={say('alarmTry')} onPress={alarm.ring} /><T small>{say('alarmLimits')}</T></>}</Box>}
     <H>{say('timeline')}</H>{trip.stops.map(stop)}
-    <Button label={say('coachMap')} onPress={() => setMap(!map)} />{map && (berths ? <Coach berths={berths} /> : <T>{say('noLayout')}</T>)}
+    <Button label={say('coachMap')} onPress={() => setMap(!map)} />{map && (berths ? <Coach berths={berths} /> : <T>{say(trip.eligibility.state === 'UNSUPPORTED_LAYOUT' || trip.eligibility.state === 'MISSING_COACH' ? 'noLayout' : 'mapWaiting')}</T>)}
     <Sharing /><Button label={say('signOut')} onPress={() => void signOut()} /></>;
 }
 function Sharing() {

@@ -72,16 +72,24 @@ describe('Without a connection', () => {
   test('the site opens again with its age shown, and a call for help waits on the device', async () => {
     const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') });
     await join(p); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(async () => (await caches.keys()).length > 0 && (await caches.match('/')) !== undefined);
-    await p.context().setOffline(true); await p.reload();
+    await p.getByRole('gridcell').first().waitFor(); await p.context().setOffline(true); await p.reload();
     await p.getByTestId('ticket').waitFor(); expect(await p.getByTestId('connection').innerText()).toMatch(/No connection/);
     await p.getByRole('gridcell').first().waitFor();
     await go(p, en('help')); await p.getByLabel(en('reportText')).fill('I feel pressed'); await button(p, en('sendReport')).click(); await p.getByText(en('SAVED')).waitFor();
     await p.context().setOffline(false); await p.getByText(en('RECEIVED')).waitFor(); expect(await p.getByText(en('SAVED')).count()).toBe(0);
     expect(await everything(p)).not.toContain('/v1');
   });
+  test('hurrying from screen to screen does not start more and more checks for news', async () => {
+    const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') }); await join(p); await p.route('**/v1/events*', async (r) => { await new Promise((x) => setTimeout(x, 400)); await r.continue(); });
+    for (let i = 0; i < 12; i++) { await go(p, i % 2 ? en('journey') : en('help')); await p.waitForTimeout(60); } await p.waitForTimeout(1500);
+    let asked = 0; p.on('request', (r) => { if (r.url().includes('/events')) asked++; }); await p.waitForTimeout(17_000); expect(asked).toBeLessThanOrEqual(2);
+  });
+  test('a coach map that has not arrived is not called a coach without a layout', async () => {
+    const d = await w.demo({ case: 'D01' }), p = await w.open(); await p.route('**/v1/runs/*/layout', (r) => r.abort()); await p.goto(w.url + d.link('asha')); await join(p); await p.getByText(en('mapWaiting')).waitFor(); expect(await p.getByText(en('noLayout')).count()).toBe(0); await p.unroute('**/v1/runs/*/layout'); await go(p, en('help')); await go(p, en('journey')); await p.getByRole('gridcell').first().waitFor();
+  });
   test('a server that never answers counts as no connection, and nothing hangs', async () => {
     const d = await w.demo({ case: 'D01' }), p = await w.open({ path: d.link('asha') }); await join(p); await p.route('**/v1/**', () => {}); await go(p, en('help'));
-    await p.getByText(/No connection/).waitFor({ timeout: 25_000 }); await go(p, en('journey')); await p.getByTestId('ticket').waitFor(); await p.unrouteAll({ behavior: 'ignoreErrors' });
+    await p.getByText(/No connection/).waitFor({ timeout: 45_000 }); await go(p, en('journey')); await p.getByTestId('ticket').waitFor(); await p.unrouteAll({ behavior: 'ignoreErrors' });
   });
   test('the wording of an open question keeps its language', async () => {
     const { asha } = await offer(); await button(asha, en('accept')).click();

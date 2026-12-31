@@ -34,13 +34,17 @@ function Site() {
 
   // Look for news: often while a plan is open, calmly otherwise, and more slowly each time the connection fails.
   useEffect(() => {
-    let timer = 0, over = false;
+    // Only the newest round plans the next one. Otherwise every hurried change of screen would start one more endless chain.
+    let timer = 0, over = false, newest = 0;
     const round = async () => {
+      const mine = ++newest;
       if (shared.due()) await signOut();
       await device.sync();
-      if (over) return;
+      if (over || mine !== newest) return;
       const v = await device.view();
       setView(v);
+      if (mine !== newest) return;
+      clearTimeout(timer);
       const busy = v.online && v.plans.some((p) => LIVE_STATES.includes(p.state));
       timer = window.setTimeout(round, document.hidden ? 15_000 : busy ? 2500 : v.nextTryMs);
     };
@@ -67,7 +71,7 @@ function Site() {
       if (on) setBerths((fresh ?? kept)?.coaches.find((c) => c.name === coach)?.berths ?? null);
     })();
     return () => { on = false; };
-  }, [tripId, coach, updated]);
+  }, [tripId, coach, updated, berths === null && path]);
 
   const act = useCallback<App['act']>(async (method, url, body, quiet = []) => {
     setNote('');
