@@ -156,7 +156,7 @@ F154,B2,"No payments, tips, bidding, barter or resale",All,"9,11",n/a,COPY-02,Sc
 F155,B3,Never infer sensitive traits; explain every recommendation,All,"6,11",n/a,PRIV-03,No such field or model,done in phase 11,attack.test.ts: no such field; every suggestion explains itself
 F156,B4,Rules register with dates and uncertainty,All,"0,11",n/a,DOC-03,Rechecked per release,done in phase 11,sources answered again on 30 December 2026; IRCTC refuses automatic checks
 F157,B4.4,Hypotheses A to M with evidence and decision,All,"0,11",n/a,DOC-04,Report table,done in phase 11,docs/RESULTS.md and ALGORITHM_RESEARCH.md section 8
-F158,B5,Core entities modelled,R1,1,n/a,DOM-01,Typed schema and migrations,partly done,types for phase 1 entities; no migrations
+F158,B5,Core entities modelled,R1,1,n/a,DOM-01,Typed schema and migrations,done in phase 7,typed in domain; stored by five numbered migrations in apps/api
 F159,B5.1,Half-open intervals with boundary tests,R1,1,n/a,D05,Property test,done in phase 1,interval.test.ts
 F160,B5.2,Berth occupancy timeline; vacancy is not free,R1,"1,5",n/a,INV-P2,No vacancy edge,done in phase 5,"timeline, journey, lab tests"
 F161,B5.3,"Versioned, sourced coach templates; no universal formula",R1,1,Journey,LAY-01,Unsupported class refused,done in phase 1,layout.test.ts
