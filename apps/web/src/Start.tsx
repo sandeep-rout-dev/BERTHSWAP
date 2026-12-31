@@ -20,7 +20,7 @@ export function Welcome({ left }: { left: boolean }) {
   return <>
     {left && <p className="hint" role="status">{say('signedOut')}</p>}
     <Title>{say('welcomeTitle')}</Title><p>{say('welcomeLead')}</p>
-    <div className="row"><a className="button main" href="/control">{say('trySample')}</a><a className="button" href="#/join">{say('haveCode')}</a><a className="button" href="#/explore">{say('explore')}</a></div>
+    <div className="row"><a className="button main" href="/control">{say('trySample')}</a><a className="button" href="#/join">{say('haveCode')}</a><a className="button" href="#/explore">{say('explore')}</a><a className="button" href="/replay">{say('showcase')}</a></div>
     <Example />
     <section className="stack"><h2>{say('limitsTitle')}</h2><ul><li>{say('limit1')}</li><li>{say('limit2')}</li><li>{say('limit3')}</li><li>{say('limit4')}</li></ul><p className="small">{say('installNote')}</p></section>
   </>;

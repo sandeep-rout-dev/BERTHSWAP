@@ -16,7 +16,7 @@ export async function loadSite(folder = fileURLToPath(new URL('../../web/dist/',
     const body = await readFile(path);
     site.set(`/${relative(folder, path).split(sep).join('/')}`, { type, body, small: gzipSync(body, { level: 9 }) });
   }
-  for (const [url, name] of [['/', '/index.html'], ['/control', '/control.html'], ['/staff', '/staff.html']] as const) { const page = site.get(name); if (page) site.set(url, page); }
+  for (const [url, name] of [['/', '/index.html'], ['/control', '/control.html'], ['/staff', '/staff.html'], ['/replay', '/replay.html']] as const) { const page = site.get(name); if (page) site.set(url, page); }
   return site;
 }
 export const SITE_HEADERS = {
@@ -24,3 +24,5 @@ export const SITE_HEADERS = {
   'permissions-policy': 'geolocation=(), camera=(), microphone=(), payment=()',
   'cross-origin-opener-policy': 'same-origin',
 } as const;
+/** Only over HTTPS: tells browsers never to use an unencrypted connection to this address again. */
+export const HTTPS_ONLY = { 'strict-transport-security': 'max-age=31536000' } as const;

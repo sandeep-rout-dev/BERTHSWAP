@@ -12,7 +12,7 @@ import { compileWish, createPlan, isEligible, matchInput, matchRound, seatedChar
 import { PRESETS, join, partiesOf, readRoom, reportMessage, say, startPoll, vote } from './rooms.ts';
 import { explain, optimize, repair, send, sendRepair, view } from './optimize.ts';
 import { stageOf, startTrain, travelView } from './travel.ts';
-import { SITE_HEADERS, type Site } from './site.ts';
+import { HTTPS_ONLY, SITE_HEADERS, type Site } from './site.ts';
 import { addNote, caseNumber, coachView, comparePlan, deskOf, dryRun, exportCase, handle, history, results } from './staff.ts';
 import { decide, endPlan, endPlansOf, loadPlan, membersOf, planView, report, review, setReady, sweepRun } from './plans.ts';
 
@@ -23,6 +23,8 @@ const int = (minimum: number, maximum: number) => ({ type: 'integer', minimum, m
 const LEVEL = oneOf('REQUIRED', 'PREFERRED', 'IRRELEVANT');
 const JOURNEY = { type: 'string', pattern: '^[a-z0-9-]{1,64}$' }, UUID = { type: 'string', pattern: '^[0-9a-f-]{36}$' }, DIGEST = { type: 'string', pattern: '^[0-9a-zA-Z]{64}$' };
 const CONTACT = { type: 'string', pattern: '^demo-[a-z0-9-]{1,40}$' };
+/** A public address must not be fillable by one visitor. Unused demos leave after a day. */
+export const MOST_DEMOS = 300;
 const KINDS = ['LOWER', 'MIDDLE', 'UPPER', 'SIDE_LOWER', 'SIDE_UPPER'] as const;
 const WISH = { ...obj({
   berths: { type: 'array', items: int(1, 999), minItems: 1, maxItems: 20, uniqueItems: true },
@@ -33,9 +35,9 @@ const WISH = { ...obj({
 
 export interface App extends FastifyInstance { sweep(): Promise<void>; /** Every route with its input rules, so that tests can try them all and none is forgotten. */ readonly everyRoute: { method: string; url: string; body?: object }[]; /** Tests only. */ failNextCommit(at: FaultPoint): void }
 
-export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** The built website, if this server should offer it. */ site?: Site }): App {
+export function buildApp({ db, now, site, hosted = false }: { db: pg.Pool; now: () => Date; /** The built website, if this server should offer it. */ site?: Site; /** Behind a hosting service that adds HTTPS and passes on the visitor's address. */ hosted?: boolean }): App {
   const w: World = { db, now, fault: null };
-  const app = Fastify({ logger: false, bodyLimit: 32 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false } } }) as unknown as App;
+  const app = Fastify({ logger: false, trustProxy: hosted ? (_address: string, hop: number) => hop === 0 : false, bodyLimit: 32 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false } } }) as unknown as App;
 
   const everyRoute: App['everyRoute'] = [];
   app.decorate('everyRoute', everyRoute);
@@ -77,7 +79,7 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
   const storable = (v: unknown): boolean => typeof v === 'string' ? !v.includes('\u0000') && v.isWellFormed() : v === null || typeof v !== 'object' ? true : Object.entries(v).every(([k, x]) => storable(k) && storable(x));
   app.addHook('preValidation', async (req) => { if (![req.body, req.params, req.query].every(storable)) throw new Refusal('BAD_REQUEST'); });
   app.setNotFoundHandler((_req, reply) => { const r = refuse('NOT_AVAILABLE'); return reply.status(r.status).send(r.body); });
-  app.addHook('onSend', async (_req, reply) => { reply.headers({ 'x-server-time': now().toISOString(), 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(!reply.hasHeader('cache-control') && { 'cache-control': 'no-store' }) }); });
+  app.addHook('onSend', async (_req, reply) => { reply.headers({ 'x-server-time': now().toISOString(), 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(hosted && HTTPS_ONLY), ...(!reply.hasHeader('cache-control') && { 'cache-control': 'no-store' }) }); });
   for (const [url, file] of site ?? []) app.get(url, (req, reply) => { const small = /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? '')); return reply.headers({ ...SITE_HEADERS, 'content-type': file.type, vary: 'accept-encoding', ...(small && { 'content-encoding': 'gzip' }), 'cache-control': url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }).send(small ? file.small : file.body); });
 
   const route = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body: object | null, work: (req: FastifyRequest) => Promise<Reply>) =>
@@ -94,7 +96,7 @@ export function buildApp({ db, now, site }: { db: pg.Pool; now: () => Date; /** 
 
   // --- Demo and signing in ---
   route('GET', '/health', null, async () => { await db.query('select 1'); return { status: 200, body: { status: 'ok', database: 'ok', simulated: true } }; });
-  route('POST', '/demo/sessions', obj({ seed: text(40), riders: int(2, 200), case: text(8), extraCoach: { type: 'boolean' }, policy: obj({ review: { type: 'boolean' }, auto: { type: 'boolean' }, maxLoop: int(2, 4), maxApproaches: int(1, 50) }, []) }, []), async (req) => { limit(`demo:${req.ip}`, 300, 10); return createDemo(w, bodyOf(req)); });
+  route('POST', '/demo/sessions', obj({ seed: text(40), riders: int(2, 200), case: text(8), extraCoach: { type: 'boolean' }, policy: obj({ review: { type: 'boolean' }, auto: { type: 'boolean' }, maxLoop: int(2, 4), maxApproaches: int(1, 50) }, []) }, []), async (req) => { limit(`demo:${req.ip}`, hosted ? 10 : 300, 10); if (hosted && (await db.query('select count(*)::int as n from runs')).rows[0].n >= MOST_DEMOS) throw new Refusal('RATE_LIMITED'); return createDemo(w, bodyOf(req)); });
   route('POST', '/auth/otp', obj({ scenario: UUID, contact: CONTACT }), async (req) => { const b = bodyOf<{ scenario: string; contact: string }>(req); if (!isUuid(b.scenario)) throw new Refusal('BAD_REQUEST'); limit(`otp:${b.scenario}:${b.contact}`, 3, 10); return sendCode(w, b); });
   route('GET', '/demo/otp-inbox', null, async (req) => { const q = req.query as Record<string, string>; return isUuid(q['scenario'] ?? '') ? readCode(w, q['scenario']!, String(q['contact'])) : refuse('NOT_AVAILABLE'); });
   route('POST', '/auth/verify', obj({ scenario: UUID, contact: CONTACT, code: { type: 'string', pattern: '^\\d{6}$' } }), async (req) => { const b = bodyOf<{ scenario: string; contact: string; code: string }>(req); return isUuid(b.scenario) ? verifyCode(w, b) : refuse('BAD_REQUEST'); });

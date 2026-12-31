@@ -40,7 +40,8 @@
     "check:mobile": "vitest run --project phone",
     "bench:final": "node packages/lab/src/bench-final.ts",
     "bench:bets": "node packages/lab/src/bench-bets.ts",
-    "bench:time": "node packages/lab/src/bench-final-time.ts"
+    "bench:time": "node packages/lab/src/bench-final-time.ts",
+    "build:showcase": "vite build -c apps/web/vite.config.ts --mode showcase"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

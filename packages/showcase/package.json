@@ -1,0 +1,1 @@
+{ "name": "@berthswap/showcase", "version": "0.1.0", "private": true, "type": "module", "exports": "./src/index.ts", "dependencies": { "@berthswap/checker": "0.1.0", "@berthswap/client": "0.1.0", "@berthswap/domain": "0.1.0", "@berthswap/engine": "0.1.0", "@berthswap/simulator": "0.1.0" } }

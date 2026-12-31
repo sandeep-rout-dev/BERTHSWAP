@@ -28,14 +28,15 @@ export function App() {
   }, []);
   // Looks for news: often while a plan is open, calmly otherwise. On a shared phone the time is checked before anything is shown.
   useEffect(() => {
-    let over = false, timer: ReturnType<typeof setTimeout>;
-    const look = async () => { if (await overdue()) await signOut(); await device.sync(); if (over) return; const v = await device.view(); setData(v); clearTimeout(timer); timer = setTimeout(look, v.online && v.plans.some((p) => LIVE_STATES.includes(p.state)) ? 2500 : v.nextTryMs); };
+    // Only the newest look plans the next one.
+    let over = false, newest = 0, timer: ReturnType<typeof setTimeout>;
+    const look = async () => { const mine = ++newest; if (await overdue()) await signOut(); await device.sync(); if (over || mine !== newest) return; const v = await device.view(); setData(v); clearTimeout(timer); timer = setTimeout(look, v.online && v.plans.some((p) => LIVE_STATES.includes(p.state)) ? 2500 : v.nextTryMs); };
     void (async () => { if (await overdue()) await signOut(); else await show(); await look(); })();
     const s = AppState.addEventListener('change', (x) => { setCovered(x !== 'active'); if (x === 'active') void look(); });
     return () => { over = true; clearTimeout(timer); s.remove(); };
   }, [round, show, signOut]);
   const trip = (data?.journeys[0] as Trip | undefined) ?? null, coach = trip?.agreed[0]?.coach ?? trip?.ticket.coach, runId = trip?.runId, updated = trip?.updatedAt;
-  useEffect(() => { if (!runId || !coach) return; let on = true; void (async () => { type L = { coaches: { name: string; berths?: Berth[] }[] }; const kept = (await store.get('layout')) as L | undefined, fresh = (await device.read(`/runs/${runId}/layout`)) as L | null; if (fresh && (await device.view()).signedIn) await store.set('layout', fresh); if (on) setBerths((fresh ?? kept)?.coaches.find((x) => x.name === coach)?.berths ?? null); })(); return () => { on = false; }; }, [runId, coach, updated]);
+  useEffect(() => { if (!runId || !coach) return; let on = true; void (async () => { type L = { coaches: { name: string; berths?: Berth[] }[] }; const kept = (await store.get('layout')) as L | undefined, fresh = (await device.read(`/runs/${runId}/layout`)) as L | null; if (fresh && (await device.view()).signedIn) await store.set('layout', fresh); if (on) setBerths((fresh ?? kept)?.coaches.find((x) => x.name === coach)?.berths ?? null); })(); return () => { on = false; }; }, [runId, coach, updated, berths === null && place]);
   const go = useCallback((p: Place, d = '') => { setPlace(p); setDetail(d); setNote(''); setSettings(false); scroll.current?.scrollTo({ y: 0, animated: false }); void device.sync().then(show); }, [show]);
   useEffect(() => { const b = BackHandler.addEventListener('hardwareBackPress', () => { if (place === 'journey') return false; go('journey'); return true; }); return () => b.remove(); }, [place, go]);
   const act = useCallback<Shared['act']>(async (method, path, body, quiet = []) => { setNote(''); const r = await device.act(method, path, body); await show(); if (!r.ok && !quiet.includes(r.why)) setNote(r.why === 'NEEDS_CONNECTION' ? say('needsConnection') : (r.body as { message?: Record<string, string> } | undefined)?.message?.[lang] ?? say('somethingWrong')); return r; }, [say, lang, show]);

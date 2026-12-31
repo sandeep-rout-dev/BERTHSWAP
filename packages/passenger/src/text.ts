@@ -24,7 +24,7 @@ export const TEXT = {
   // Welcome
   welcomeTitle: ['Swap berths on a train, only if everyone agrees', 'ट्रेन में बर्थ बदलें, केवल सबकी सहमति से'],
   welcomeLead: ['BerthSwap finds two or more riders who would each like the other’s berth. Nothing changes until every one of them says yes.', 'BerthSwap ऐसे दो या अधिक यात्री खोजता है जिन्हें एक-दूसरे की बर्थ पसंद हो। जब तक सब हाँ न कहें, कुछ नहीं बदलता।'],
-  trySample: ['Try a sample journey', 'नमूना यात्रा आज़माएँ'], explore: ['Look around a train', 'ट्रेन देखें'], haveCode: ['I have a demo code', 'मेरे पास डेमो कोड है'],
+  trySample: ['Try a sample journey', 'नमूना यात्रा आज़माएँ'], explore: ['Look around a train', 'ट्रेन देखें'], showcase: ['See four puzzles solved', 'चार पहेलियाँ हल होते देखें'], haveCode: ['I have a demo code', 'मेरे पास डेमो कोड है'],
   exampleTitle: ['See how three people can swap', 'देखें तीन लोग कैसे बदल सकते हैं'],
   exampleIntro: ['No two of these riders want each other’s berth, but all three together do. Choose who agrees.', 'इनमें से कोई दो यात्री एक-दूसरे की बर्थ नहीं चाहते, पर तीनों मिलकर चाहते हैं। चुनें कि कौन सहमत है।'],
   exampleRider: ['{who} has berth {a} and would like berth {b}', '{who} के पास बर्थ {a} है और बर्थ {b} चाहिए'], exampleAgrees: ['{who} agrees', '{who} सहमत है'],
