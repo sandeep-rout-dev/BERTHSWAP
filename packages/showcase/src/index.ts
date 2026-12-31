@@ -32,14 +32,16 @@ function seating(input: MatchInput, swaps: readonly Swap[], careless = false): R
   return [...rows].sort(([a], [b]) => a - b).map(([b, legs]) => ({ berth: b, legs }));
 }
 const helped = (swaps: readonly Swap[]) => swaps.flatMap((s) => s.moves).filter((m) => m.gain > 0).length, clashes = (rows: readonly Row[]) => rows.reduce((t, r) => t + r.legs.filter((l) => l.length > 1).length, 0);
-const inWords = (s: Swap) => { const [m] = s.moves; return `${s.moves.map((x) => `${name(x.holder)}: berth ${berth(x.from)} to ${berth(x.to)}`).join(', ')}${m!.handovers === 2 ? ', then back again' : ''}`; };
+const inWords = (s: Swap, stay: boolean) => { const [m] = s.moves; return `${s.moves.map((x) => `${name(x.holder)}: berth ${berth(x.from)} to ${berth(x.to)}`).join(', ')}${stay ? ', and stay there' : m!.handovers === 2 ? ', then back again' : ''}`; };
 function side(title: string, note: string, input: MatchInput, swaps: readonly Swap[], careless = false): Side {
   const after = seating(input, swaps, careless);
   if (!careless && check(input, swaps).length) throw new Error('The separate checker refused a shown result.');
-  return { title, note, helped: helped(swaps), clashes: clashes(after), before: seating(input, []), after, swaps: swaps.map(inWords) };
+  return { title, note, helped: helped(swaps), clashes: clashes(after), before: seating(input, []), after, swaps: swaps.map((s) => inWords(s, careless)) };
 }
 const best = (input: MatchInput, maxLength: number) => { const r = matchBest(input, { maxLength }); if (!r.ok) throw new Error('refused'); return r.value.swaps; };
-const facts = (f: { id: string; title: string; expected: string; wants: string[][] }, input: MatchInput) => ({ id: f.id, title: f.title, expected: f.expected, wants: f.wants.map(([a, b]) => { const at = input.chart.allocations.find((x) => x.holder === `rider-${b}`)!; return `${a!.toUpperCase()} would like ${b!.toUpperCase()}’s berth ${at.berthNumber}`; }), stops: input.chart.route.calls.map((c) => c.stationName) });
+/** The case files write riders as small letters and berths as r1, r2. Only the naming is changed for the reader. */
+const plain = (t: string) => t.replace(/(^|[;.] )([a-e])(?= )/g, (_, before: string, who: string) => before + who.toUpperCase()).replace(/\br(\d)\b/g, 'berth $1').replace('R1 refuses', 'The normal rule refuses');
+const facts = (f: { id: string; title: string; expected: string; wants: string[][] }, input: MatchInput) => ({ id: f.id, title: f.title, expected: plain(f.expected), wants: f.wants.map(([a, b]) => { const at = input.chart.allocations.find((x) => x.holder === `rider-${b}`)!; return `${a!.toUpperCase()} would like ${b!.toUpperCase()}’s berth ${at.berthNumber}`; }), /** Numbered, because the riders already have letters. */ stops: input.chart.route.calls.map((_, i) => `${i + 1}`) });
 /** Compares, and never assumes. */
 export const settle = (s: Omit<Shown, 'matches'>): Shown => ({ ...s, matches: s.expectedNumbers.join() === s.actualNumbers.join() });
 
