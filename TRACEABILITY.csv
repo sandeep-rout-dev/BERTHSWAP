@@ -199,27 +199,3 @@ F197,B16,Six ablations; report where engine does not help,R2,11,n/a,BEN-04,Negat
 F198,B17,Ten research directions with experiment cards,Lab,"0,11",n/a,DOC-06,Cards in ALGORITHM_RESEARCH,partly done,"nine of ten answered; X4 not attempted, X3 partly"
 F199,B18,"Auth, least privilege, short tokens, limits, validation, encryption, secrets",R1,"7,11",n/a,SEC-01,Threat table tests,partly done,"hosted.test.ts: HTTPS-only header and hosted limits; encryption itself is added by a host, and nothing is hosted"
 F200,B19,"High contrast, keyboard, simple language, no colour-only status, reduced motion",R1,"9,11",All,ACC-01,Automated plus manual audit,partly done,"audit.test.ts: touch size, forced colours, reduced motion; nobody who depends on them has tried it"
-F201,B20,"Thirteen phases, each ending with ten-point gate report",All,0-12,n/a,GATE-01,Explicit approval recorded,done in phase 12,gate reports for phases 1 to 12, all approved
-F202,B21.min,Minimum credible MVP list,R1,1-10,n/a,DOD-01,Twelve items evidenced,done in phase 10a,docs/gates/R1_CHECK.md
-F203,B21.adv,Advanced release list,R2,3-11,n/a,DOD-01,Nine items evidenced,done in phase 10b,"all listed items work: loops of 3 and 4, whole coach, timelines, later bookings, groups, repair, offline and outside solver"
-F204,B21.str,Whole-train optimisation,Lab,"4,11",n/a,BEN-05,Ten coaches solved,done in phase 11,final-methods.csv at 720 riders; across coaches in final-ablations.csv
-F205,B21.str,Robust optimisation under changes,Lab,11,n/a,G6-01,Compared with nominal,done in phase 11,"bets-g6-rehearsal.csv: cannot help under whole-journey swaps, with the reason"
-F206,B21.str,Privacy-preserving journey verification design,Lab,11,n/a,DOC-07,Design only,done in phase 11,research/JOURNEY_PROOF_DESIGN.md
-F207,B21.str,Pilot after formal approvals,Outside,none,n/a,none,Not in this project scope,outside scope,none yet
-F208,B22,"README, ARCHITECTURE, RAILWAY_RULES, ALGORITHM_DESIGN, DATA_MODEL",R1,1-7,n/a,DOC-08,Written with the phase that needs them,done in phase 2,five documents; kept up to date each phase
-F209,B22,"API_REFERENCE, SECURITY_AND_PRIVACY, LIMITATIONS, BENCHMARK_METHODOLOGY, OPERATIONS_RUNBOOK",R1,7-12,n/a,DOC-08,As above,done in phase 11,all five written
-F210,B22,LEARN.md covers twelve ideas in plain English,All,0,n/a,DOC-09,Present now,done in phase 0,Phase 0 package
-F211,B22,CV.md holds only measured results,R2,12,n/a,DOC-10,Each number links to a run,done in phase 12,records.test.ts works every number out again
-F212,B23,Twenty-five non-negotiable rules,All,0-12,n/a,GATE-01,Rule checklist at every gate,done in phase 12,checked rule by rule in docs/gates/PHASE12.md
-F213,INN-1,Type-exchange bound: fast exact ceiling for berth-type wishes,R2,4,n/a,INN-B1,Matches brute force; used as bound,done in phase 4,"ceiling.ts, as an assignment ceiling"
-F214,INN-2,Ask card for riders with no partner on the app,R2,9,Find,INN-01,Works with one user,done in phase 9b,together.test.ts; logic.test.ts
-F215,INN-3,Flexible-helper mode,R2,"6,9",Find,INN-02,Helper effect measured,done in phase 11,"final-adoption.csv: a few more served, mostly for lower berths"
-F216,INN-4,Database overlap guard as second line of defence,R1,7,n/a,INN-B2,Bad write refused with engine bypassed,done in phase 7,apps/api tests
-F217,INN-5,Decision certificate anyone can replay,R2,"4,12",Demo,INN-B3,Separate checker agrees,done in phase 12,replay.test.ts: a saved decision is checked in the browser and a changed one refused
-F218,INN-6,Adoption curve: riders served by opt-in rate,R2,11,n/a,INN-B4,Curve with failed seeds,done in phase 11,final-adoption.csv
-F219,INN-7,Night-only and day-only preferences,Lab,5,Find,INN-B5,Return moves validated,done in phase 5,lab.test.ts INN-7; night legs from the timetable
-F220,A1,Passenger website installable as a PWA; install never forced,R1,9,All,UI-05,Installs from a browser and works without installing,done in phase 9a,look.test.ts: Chrome reports no install problem
-F221,J05,"Handover needs no background GPS or camera, and never asks a rider to show a ticket to a stranger",R1,9,Journey,SAFE-08,Handover completes with location and camera denied; copy never asks for a ticket,done in phase 9a,site.test.ts: both blocked by the page rules; swap.test.ts finishes without them
-F222,G9,Printable personal summary with expiry and no credential,R1,9,Journey,G9-02,Printout shows its expiry and cannot authorize a change,done in phase 9a,shared-phone.test.ts
-F223,A2,Interface and code designed independently of competitors,All,0-12,n/a,ORIG-01,No competitor code or assets in the repository; checked at each gate,done in phase 12,"no code, picture or wording from another product; checked at each gate"
-F224,B14,Service health check,R1,7,n/a,API-20,Reports service and database state without private data,done in phase 7,apps/api tests
