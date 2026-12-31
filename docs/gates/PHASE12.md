@@ -1,6 +1,6 @@
 # Phase 12 gate report: release
 
-31 December 2026. Phase 11 was approved by the user on the same day. **Nothing was put online.**
+31 December 2026. Phase 11 was approved by the user on the same day. **Nothing was put online during this phase.** The owner chose to publish the showcase after approving it.
 
 1. **Files.** `packages/showcase`, the page `/replay`, `docs/HOSTING.md`, `docs/WALKTHROUGH.md`, `CV.md`, a picture in `ARCHITECTURE.md`, `hosted.test.ts`, `replay.test.ts`, `showcase.test.ts`, `records.test.ts`.
 2. **What it adds.**

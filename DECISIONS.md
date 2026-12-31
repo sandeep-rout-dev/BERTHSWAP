@@ -93,5 +93,5 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | O-4 | Is a women-only option wanted, given the sensitive data it needs? | Settled | Not built: see D-66 |
 | O-6 | Who can review the Hindi wording, above all consent and safety? | R1 | Stays marked as a draft |
 | O-5 | Who can review the legal and railway-domain questions? | Before any live use | Synthetic demo only |
-| O-7 | Publish the showcase, the full demo, both or neither? | After Phase 12 | Neither |
-| O-8 | Is the name BerthSwap free to use? | Before publishing | Not checked |
+| O-7 | Publish the showcase, the full demo, both or neither? | Settled | The showcase only, by the owner's choice on 31 December 2026 |
+| O-8 | Is the name BerthSwap free to use? | Before any wider launch | One web search found no train app or company of that name. Trademark registers were not searched |

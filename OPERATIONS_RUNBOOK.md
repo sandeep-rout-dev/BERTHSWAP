@@ -1,6 +1,6 @@
 # Operations runbook
 
-For the demo on one computer. For a public address, see [HOSTING.md](docs/HOSTING.md). Nothing is online today.
+For the demo on one computer. For a public address, see [HOSTING.md](docs/HOSTING.md). Only the [showcase](https://sandeep-rout-dev.github.io/BERTHSWAP/) is online.
 
 | Task | How |
 |---|---|

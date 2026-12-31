@@ -1,6 +1,6 @@
 # Putting it online
 
-**Nothing is online.** Everything here was tried on this computer only. Publishing needs the owner's clear yes.
+**Online since 31 December 2026: the showcase only**, at [sandeep-rout-dev.github.io/BERTHSWAP/](https://sandeep-rout-dev.github.io/BERTHSWAP/), on GitHub Pages. The full demo is not online and was tried on this computer only. Publishing it needs the owner's clear yes.
 
 ## Two things can be hosted
 
@@ -20,7 +20,13 @@ npm run build:showcase
 
 This makes the folder `apps/web/dist-showcase`. It works in any folder of any host for plain files, such as GitHub Pages, and asks no server for anything. A test opens it from a subfolder with nothing behind it, plays all four cases and checks that it asks for no other address.
 
-**Going back:** publish the folder built from the earlier version.
+The live page is the branch `gh-pages`, which holds only that folder and an empty `.nojekyll` file. Pushing to `main` does not change it.
+
+**To update it:** build the folder, put its contents in the `gh-pages` branch, commit and push. It takes about a minute to appear.
+
+**To go back:** revert the last commit on `gh-pages` and push.
+
+**To take it down:** on GitHub, open Settings, then Pages, and unpublish the site. Copies made by others may remain.
 
 ## The full demo
 
