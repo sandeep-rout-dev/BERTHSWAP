@@ -40,7 +40,8 @@ function side(title: string, note: string, input: MatchInput, swaps: readonly Sw
 }
 const best = (input: MatchInput, maxLength: number) => { const r = matchBest(input, { maxLength }); if (!r.ok) throw new Error('refused'); return r.value.swaps; };
 const facts = (f: { id: string; title: string; expected: string; wants: string[][] }, input: MatchInput) => ({ id: f.id, title: f.title, expected: f.expected, wants: f.wants.map(([a, b]) => { const at = input.chart.allocations.find((x) => x.holder === `rider-${b}`)!; return `${a!.toUpperCase()} would like ${b!.toUpperCase()}’s berth ${at.berthNumber}`; }), stops: input.chart.route.calls.map((c) => c.stationName) });
-const settle = (s: Omit<Shown, 'matches'>): Shown => ({ ...s, matches: s.expectedNumbers.join() === s.actualNumbers.join() });
+/** Compares, and never assumes. */
+export const settle = (s: Omit<Shown, 'matches'>): Shown => ({ ...s, matches: s.expectedNumbers.join() === s.actualNumbers.join() });
 
 export function threeWay(): Shown {
   const input = load(d02), sides = [side('Pairs only', 'Two people at a time.', input, best(input, 2)), side('BerthSwap', 'Circles of up to four.', input, best(input, 4))];
