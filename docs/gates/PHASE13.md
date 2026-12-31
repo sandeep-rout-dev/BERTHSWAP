@@ -18,4 +18,4 @@
    - My own tests would not have noticed if any code let someone sign in.
 8. **The original rules.** "Made-up data only" and "mock PNR" no longer hold for this app, by the owner's decision (D-70, D-71). All the others do: no scraping, no railway link pretended, no money, consent from each person, never a half change.
 9. **Known limits.** Berths and PNRs are not checked. English only. No e-mail is sent yet, so codes appear in the terminal. Nobody outside has reviewed the law or the security.
-10. **Next.** Phase 14: what a private trial needs, above all sending e-mail and a safe host. That needs the owner to choose and pay for a service. **Approval:** waiting for the owner.
+10. **Next.** Phase 14: what a private trial needs, above all sending e-mail and a safe host. That needs the owner to choose and pay for a service. **Approval:** given by the owner on 31 December 2026.
