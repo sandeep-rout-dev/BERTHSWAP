@@ -11,7 +11,7 @@
    - Reports, invitations and the trial's numbers in the terminal. The numbers name nobody.
    - A guide: costs, set-up, what to do each day, when to stop, and what counts as working, decided beforehand.
 3. **Costs compared.** About $7 for a one-month trial: Render for the website, its free database, and Brevo's free e-mail. Prices come from search results of today and must be checked before paying.
-4. **Tests.** @@TESTS@@
+4. **Tests.** All 1,162 pass here and from a clean copy, all 24 saved cases match, and the 8 phone tests pass.
 5. **Trying to break it.** 20 deliberate bugs. 17 were noticed at first. One more is after a stronger test. The other two change nothing, because another check does the same job.
 6. **Rehearsal.** Started in public mode on this computer, with a database from Phase 13. The old account was kept. A visitor's invented address was ignored.
 7. **Problems found and fixed.** In the demo: after making a new "follow my trip" link, a quick press on Stop ended only the old link, and the new one stayed live. Stop now ends every link. Reading the terms while signing in lost the code. My test for the trial's numbers would not have noticed a yes counted twice. My speed test from Phase 13 failed once when the computer was busy; it now measures the work done, not the time that passes.
