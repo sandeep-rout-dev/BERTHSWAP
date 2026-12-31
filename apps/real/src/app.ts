@@ -17,6 +17,7 @@ export const SAY = {
 export type Code = keyof typeof SAY;
 class No extends Error { readonly code: Code; constructor(code: Code) { super(code); this.code = code; } }
 
+const UUID = '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$';
 const DAY = 86_400_000, INDIA = 5.5 * 3_600_000;
 const obj = (properties: object, required = Object.keys(properties)) => ({ type: 'object', additionalProperties: false, properties, required }) as const;
 const WISH = { mode: { enum: ['LOOKING', 'ASK_ME', 'PAUSED'] }, wantKinds: { type: 'array', items: { enum: KINDS }, maxItems: 6, uniqueItems: true }, wantCoach: { anyOf: [{ type: 'null' }, { type: 'string', pattern: '^[A-Z]{1,2}[0-9]{1,2}$' }] }, wantNear: { anyOf: [{ type: 'null' }, { type: 'integer', minimum: 1, maximum: 99 }] } };
@@ -43,7 +44,7 @@ export function buildReal({ db, now, key, send, site, hosted = false }: Options)
     const token = tokenOf(req), { rows: [s] } = token ? await db.query('select s.account, a.closed from sessions s join accounts a on a.id=s.account where token_hash=$1 and expires_at>$2', [sha(token), now()]) : { rows: [] };
     if (!s) throw new No('SIGN_IN'); if (s.closed) throw new No('ACCOUNT_CLOSED'); limit(`all:${s.account}`, 300, 1); return s.account;
   };
-  const idOf = (req: FastifyRequest) => { const { id } = req.params as { id: string }; if (!/^[0-9a-f-]{36}$/.test(id)) throw new No('NOT_FOUND'); return id; };
+  const idOf = (req: FastifyRequest) => { const { id } = req.params as { id: string }; if (!new RegExp(UUID).test(id)) throw new No('NOT_FOUND'); return id; };
 
   // --- One trip at a time: everything about people on the same trip happens in order. ---
   const KEY = "train||'|'||day||'|'||board||'|'||alight||'|'||class";
@@ -141,7 +142,7 @@ export function buildReal({ db, now, key, send, site, hosted = false }: Options)
     const account = await who(req), id = idOf(req); if (!(await db.query('select 1 from trips where id=$1 and account=$2', [id, account])).rowCount) throw new No('NOT_FOUND');
     const { rows } = await db.query(`select q.ref, q.coach, q.kind, exists (select 1 from moves a join moves b on b.plan=a.plan join plans p on p.id=a.plan where a.trip=$1 and b.trip=q.id and p.state='ASKING') as asked from (${PEOPLE}) q order by q.coach, q.kind, q.ref limit 200`, [id]); return { people: rows };
   });
-  app.post('/api/trips/:id/ask', { schema: { body: obj({ ref: { type: 'string', pattern: '^[0-9a-f-]{36}$' } }) } }, async (req, reply) => {
+  app.post('/api/trips/:id/ask', { schema: { body: obj({ ref: { type: 'string', pattern: UUID } }) } }, async (req, reply) => {
     const account = await who(req), id = idOf(req), { ref } = req.body as { ref: string }; limit(`ask:${account}`, 20, 1440);
     const plan = await transaction(db, async (tx) => {
       const t = await locked(tx, account, id); if (t.agreed) throw new No('IN_SWAP'); if (t.day < ago(1)) throw new No('OVER');
@@ -171,7 +172,7 @@ export function buildReal({ db, now, key, send, site, hosted = false }: Options)
   app.post('/api/plans/:id/cancel', { schema: { body: NONE } }, async (req) => { const account = await who(req), id = idOf(req); return transaction(db, async (tx) => { const p = await part(tx, account, id); if (p.state === 'ENDED') return { state: 'ENDED' }; if ((await tx.query("select 1 from moves where plan=$1 and outcome='DONE'", [id])).rowCount) throw new No('OVER'); await tx.query('insert into refusals values ($1,$2) on conflict do nothing', [p.trip, p.takes]); await end(tx, id, 'CANCELLED'); await match(tx, p.trip_key); return { state: 'ENDED' }; }); });
   app.post('/api/plans/:id/outcome', { schema: { body: obj({ done: { type: 'boolean' } }) } }, async (req) => { const account = await who(req), id = idOf(req), { done } = req.body as { done: boolean }; return transaction(db, async (tx) => { const p = await part(tx, account, id); if (p.state !== 'AGREED') throw new No('OVER'); await tx.query('update moves set outcome=$3 where plan=$1 and trip=$2', [id, p.trip, done ? 'DONE' : 'PROBLEM']); return { saved: true }; }); });
   app.post('/api/plans/:id/block', { schema: { body: NONE } }, async (req) => { const account = await who(req), id = idOf(req); return transaction(db, async (tx) => { const p = await part(tx, account, id); await tx.query('insert into blocks select distinct $2::uuid, t.account from moves m join trips t on t.id=m.trip where m.plan=$1 and t.account<>$2 on conflict do nothing', [id, account]); if (p.state !== 'ENDED') await end(tx, id, 'CANCELLED'); await match(tx, p.trip_key); return { blocked: true }; }); });
-  app.post('/api/reports', { schema: { body: obj({ about: { enum: ['PERSON', 'BERTH', 'OTHER'] }, words: { type: 'string', minLength: 3, maxLength: 1000, pattern: '^[^\\u0000]*$' }, plan: { anyOf: [NONE, { type: 'string', pattern: '^[0-9a-f-]{36}$' }] } }) } }, async (req, reply) => {
+  app.post('/api/reports', { schema: { body: obj({ about: { enum: ['PERSON', 'BERTH', 'OTHER'] }, words: { type: 'string', minLength: 3, maxLength: 1000, pattern: '^[^\\u0000]*$' }, plan: { anyOf: [NONE, { type: 'string', pattern: UUID }] } }) } }, async (req, reply) => {
     const account = await who(req), b = req.body as { about: string; words: string; plan: string | null }; limit(`report:${account}`, 5, 1440); if (b.plan) await transaction(db, (tx) => part(tx, account, b.plan!));
     const { rows: [r] } = await db.query('insert into reports (account, plan, about, words, created_at) values ($1,$2,$3,$4,$5) returning number::int as number', [account, b.plan, b.about, b.words, now()]); return reply.status(201).send({ number: r.number });
   });
