@@ -97,6 +97,8 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-82 | Coach orders come from passengers, until a provider is chosen | No free official source was found. An honest "nobody has told us" is better than a guess |
 | D-83 | Saved journeys are in the browser's simple storage, not IndexedDB | Five small entries. The larger tool would add code and no benefit |
 | D-84 | Sign-in by e-mail, not phone code | It exists already and costs nothing per message |
+| D-85 | Crowding is shown for each coach, for 2 hours, with the brief's average over recent days beside it | One number for a whole train hides the coach with space. A coach changes at every stop, so an old answer would mislead |
+| D-86 | One person gives one crowding answer for a train, and a new one replaces it | A person is in one coach. It also stops one account from painting a whole train |
 
 ## Open
 
