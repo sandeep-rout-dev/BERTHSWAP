@@ -1,5 +1,7 @@
 # Real trips
 
+This page is about swapping berths, one part of the [travel helper](TRAVEL_HELPER.md).
+
 A second, separate app in `apps/real`. Real people add a real trip, and the app asks others on the same trip if they would swap. **It is not a railway service, and it is not online.** It is ready for a [private trial](TRIAL.md), which needs the owner's yes. At a public address it starts only when nothing is missing, and only invited people can join.
 
 ```
@@ -67,7 +69,8 @@ From the owner's list, 31 December 2026.
 | Split berths | This is the purpose of the app |
 | Sleeping past your station | Built: a reminder that rings while the page is open |
 | Theft, dirt, overcharging, crowding by people without reservations | Built: which official help to use |
-| Late trains, platforms, coach position | Link to the official enquiry. A guess could make someone miss a train |
-| Waiting list chances, backup routes, less crowded coaches | Later. Each needs live railway data or permission. The matching here does not need them |
+| Finding your coach | Built: [Find coach](TRAVEL_HELPER.md). It says what passengers saw, and never guesses |
+| Late trains, platform changes | Link to the official enquiry. A guess could make someone miss a train |
+| Waiting list chances, backup routes, less crowded coaches | Later: see [what comes next](TRAVEL_HELPER.md). Each needs live railway data or permission. The matching here does not need them |
 | Tatkal rush | No. Tools that speed up booking are part of the problem |
 | Fares and delays in other countries, lifts and ramps | Separate projects with other data |

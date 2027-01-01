@@ -92,6 +92,11 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-77 | E-mails are off until someone turns them on | A mediator must be able to reach people, but keeping an address is their choice |
 | D-78 | Running the service is done in the terminal, not on a web page | A page for staff could be attacked |
 | D-79 | Brevo for e-mail and Render for hosting, if the owner agrees | The cheapest that work without a domain and stay awake. Nothing has been bought |
+| D-80 | BerthSwap becomes a travel helper, with swapping as one part | The owner's choice on 1 January 2027, rather than a second app |
+| D-81 | Left and right belong to one platform | From the other side of the same track they change places. A station-wide answer would send half the people the wrong way |
+| D-82 | Coach orders come from passengers, until a provider is chosen | No free official source was found. An honest "nobody has told us" is better than a guess |
+| D-83 | Saved journeys are in the browser's simple storage, not IndexedDB | Five small entries. The larger tool would add code and no benefit |
+| D-84 | Sign-in by e-mail, not phone code | It exists already and costs nothing per message |
 
 ## Open
 

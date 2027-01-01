@@ -11,7 +11,7 @@ A simulated, consent-based berth exchange for train journeys. It is not a railwa
 ```
 npm install
 npm start                 # the website, the control room and the staff workspace, on this computer only
-npm run real              # the separate app for real trips, on this computer only
+npm run real              # the travel helper: find your coach, swap berths, report, on this computer only
 npm run build:showcase    # the showcase alone, as plain files for any host
 npm run walkthrough       # two riders swap berths through the real server
 npm run walkthrough:offline  # a rider accepts in a tunnel while the plan changes
@@ -44,10 +44,10 @@ Start with the [Phase 0 report](research/PHASE0_REPORT.md). Track every requirem
 |---|---|
 | Scope and releases | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
 | Structure and data | [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [RAILWAY_RULES.md](RAILWAY_RULES.md) |
-| Latest gate report | [PHASE14.md](docs/gates/PHASE14.md), [R1 check](docs/gates/R1_CHECK.md) |
+| Latest gate report | [PHASE15.md](docs/gates/PHASE15.md), [R1 check](docs/gates/R1_CHECK.md) |
 | Website and staff | [WEBSITE.md](WEBSITE.md), [STAFF.md](STAFF.md) |
 | Phone app | [PHONE.md](PHONE.md) |
-| **Real trips** (separate app, not online) | [REAL_TRIPS.md](docs/REAL_TRIPS.md), [private trial](docs/TRIAL.md), [draft railway proposal](docs/RAILWAY_PROPOSAL.md) |
+| **The travel helper** (not online) | [TRAVEL_HELPER.md](docs/TRAVEL_HELPER.md), swapping: [REAL_TRIPS.md](docs/REAL_TRIPS.md), [private trial](docs/TRIAL.md), [draft railway proposal](docs/RAILWAY_PROPOSAL.md) |
 | Showing and hosting it | [WALKTHROUGH.md](docs/WALKTHROUGH.md), [HOSTING.md](docs/HOSTING.md), [CV.md](CV.md) |
 | Limits | [LIMITATIONS.md](LIMITATIONS.md) |
 | Server | [API_REFERENCE.md](API_REFERENCE.md), [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) |
