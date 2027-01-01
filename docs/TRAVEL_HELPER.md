@@ -8,6 +8,7 @@ On 1 January 2027 the owner asked for BerthSwap to be rebuilt with more of what 
 |---|---|---|
 | **Find coach** | Says which way to walk, how far, and draws the train. Shows lifts, stairs, water and more on the platform, and whether they work | No, only to add something |
 | **How full is it?** | Part of Find coach. Four levels for each coach, shown on the drawing, and what is usual on earlier days | No, only to answer |
+| **Is it on time?** | Part of Find coach. How late passengers say the train was, and a warning when they say the platform changed | No, only to answer |
 | **Swap berth** | Asks people on the same trip if they would swap. See [REAL_TRIPS.md](REAL_TRIPS.md) | Yes |
 | **Report** | Writes the complaint. The passenger sends it on Rail Madad | No |
 | **What should food cost?** | Part of Report. Three confirmed prices, and a check of what was asked | No |
@@ -40,6 +41,17 @@ There is no free official source that other programs may use. So passengers type
 - "Usually" needs at least two earlier days. Each day counts once. It looks back 14 days.
 - It can be answered only for a train that is already running.
 - It says nothing about safety, and it does not find anyone a seat.
+
+## Delays and platform changes
+
+- A passenger says how late the train was at a station, or which platform was announced at theirs. No company supplies this, and nothing is copied from the railway.
+- It shows **what happened at that station**, how many said so and when. It never guesses when the train reaches you, because trains make up time.
+- Between two answers the smaller delay is shown, because waiting is better than missing the train. Answers more than half an hour apart are marked.
+- A changed platform is shown above the walking direction, because left and right depend on it. The page never switches by itself. If passengers disagree, it says to listen for the announcement.
+- Both are gone after 3 hours. Nobody is alerted while the page is closed.
+- The official enquiry is linked beside it.
+
+**Which date?** A train belongs to the day it leaves its **first** station. A night train can reach you the next day, while the next day's train with the same number is already running behind it. The page now says this beside the date. Trains that started up to three days ago can be looked up.
 
 ## Food prices
 
@@ -80,7 +92,6 @@ Each needs the owner's yes.
 | Next | Needs |
 |---|---|
 | More food prices: tea, breakfast, janta meal, egg and chicken meals | A clear photo of the rate list in a train's pantry car or at a station stall, with its date |
-| Delays and platform changes, told by passengers | Nothing bought. It can be built next |
 | Delays, platform changes, the next train if a connection is missed, from a provider | An answer about where the data comes from, then the owner's yes. Two were compared in [DATA_PROVIDERS.md](DATA_PROVIDERS.md) |
 | Chance that a waiting-list ticket is confirmed | Past data that we do not have. A guess would harm people |
 | Share my journey, live | Works without a provider only if the phone shares its place. Needs a privacy decision |
