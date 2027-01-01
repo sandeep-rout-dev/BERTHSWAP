@@ -10,6 +10,7 @@ On 1 January 2027 the owner asked for BerthSwap to be rebuilt with more of what 
 | **How full is it?** | Part of Find coach. Four levels for each coach, shown on the drawing, and what is usual on earlier days | No, only to answer |
 | **Swap berth** | Asks people on the same trip if they would swap. See [REAL_TRIPS.md](REAL_TRIPS.md) | Yes |
 | **Report** | Writes the complaint. The passenger sends it on Rail Madad | No |
+| **What should food cost?** | Part of Report. Three confirmed prices, and a check of what was asked | No |
 | **Book** | A card with the plan, and a plain link to IRCTC | No |
 | **Help** | Which official help to use; 139 and 112 | No |
 
@@ -40,6 +41,22 @@ There is no free official source that other programs may use. So passengers type
 - It can be answered only for a train that is already running.
 - It says nothing about safety, and it does not find anyone a seat.
 
+## Food prices
+
+Copied by hand on 1 January 2027, and only where the source names the Ministry of Railways.
+
+| Item | Train | Station | Announced | Read in |
+|---|---|---|---|---|
+| Water, 1 litre | ₹14 | ₹14 | 20 September 2025 | [All India Radio](https://www.newsonair.gov.in/railways-reduces-prices-of-packaged-drinking-water-under-gst-benefit) |
+| Water, 500 ml | ₹9 | ₹9 | 20 September 2025 | The same |
+| Standard veg meal | ₹80 | ₹70 | 4 July 2025 | [The Uttam Hindu](https://www.theuttamhindu.com/india/irctc-food-prices-railway-ministry-479962), quoting the ministry's post. Two other papers give the same |
+
+- **Nobody here has seen the railway's own circular.** IRCTC's list for ordinary trains is now a blank page, two railway sites did not answer, and its menu site has an expired certificate. An older IRCTC list still online dates from 2017, with a veg meal at ₹50. It was not used.
+- Tea, coffee, breakfast, janta meal, egg and chicken meals, and biryani are left out, because the sources were old or did not agree. A wrong price could start an unfair quarrel with a vendor.
+- A price announced more than a year ago is marked as old. By January 2027 all three are.
+- It says "more than the price we know", never that someone broke the law.
+- To change a price, edit `packages/guide/src/food.ts`, its date and its link together. A test holds the same figures, so that no price changes by accident.
+
 ## Compared with the official apps
 
 | | Official apps | Here |
@@ -62,7 +79,7 @@ Each needs the owner's yes.
 
 | Next | Needs |
 |---|---|
-| Food prices, to spot overcharging | Someone to copy the official price list by hand, with its date |
+| More food prices: tea, breakfast, janta meal, egg and chicken meals | A clear photo of the rate list in a train's pantry car or at a station stall, with its date |
 | Delays, platform changes, the next train if a connection is missed | A data provider. [RailRadar](https://railradar.in/docs) offers live status and timetables; its price, its terms and whether it gives coach orders were not found. Ask before choosing |
 | Chance that a waiting-list ticket is confirmed | Past data that we do not have. A guess would harm people |
 | Share my journey, live | Works without a provider only if the phone shares its place. Needs a privacy decision |

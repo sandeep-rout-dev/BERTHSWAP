@@ -99,6 +99,7 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-84 | Sign-in by e-mail, not phone code | It exists already and costs nothing per message |
 | D-85 | Crowding is shown for each coach, for 2 hours, with the brief's average over recent days beside it | One number for a whole train hides the coach with space. A coach changes at every stop, so an old answer would mislead |
 | D-86 | One person gives one crowding answer for a train, and a new one replaces it | A person is in one coach. It also stops one account from painting a whole train |
+| D-87 | Only three food prices, each with its source and date | They were the only ones that current sources agreed on. An old or doubtful price would send passengers into unfair arguments |
 
 ## Open
 
