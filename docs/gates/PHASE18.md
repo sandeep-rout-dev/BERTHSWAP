@@ -9,4 +9,4 @@
 5. **Tests.** The 868 rule and document tests, the type check and the 24 saved cases pass. The server, browser and phone tests were not run again, because no app code changed since Phase 17, when all 1,221 and 8 passed.
 6. **Release vetoes.** None open.
 7. **Known limits.** Only public pages were read. Nothing says how accurate either service is, because neither was tried. Prices and terms can change.
-8. **Next.** The owner chooses: delays and platform changes told by passengers, which needs nothing bought; sending the question to both companies; a photo of a rate list; one real station measured; or the private trial. **Approval:** waiting for the owner.
+8. **Next.** The owner chooses: delays and platform changes told by passengers, which needs nothing bought; sending the question to both companies; a photo of a rate list; one real station measured; or the private trial. **Approval:** given by the owner on 2 January 2027, who chose delays told by passengers.
