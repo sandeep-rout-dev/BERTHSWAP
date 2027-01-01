@@ -125,7 +125,7 @@ export function buildReal({ db, now, key, mail, site, hosted, invited = false, a
   });
   app.delete('/api/session', { schema: { body: NONE } }, async (req, reply) => { const t = tokenOf(req); if (t) await db.query('delete from sessions where token_hash=$1', [sha(t)]); return reply.header('set-cookie', cookie('', 0)).send({ signedIn: false }); });
 
-  guideRoutes(app, { db, now, provider, who, limit, no: (code) => new No(code), soon: (day) => { const d = new Date(`${day}T00:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(day) && day >= ago(2) && day <= ago(-120); } });
+  guideRoutes(app, { db, now, today, provider, who, limit, no: (code) => new No(code), soon: (day) => { const d = new Date(`${day}T00:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(day) && day >= ago(2) && day <= ago(-120); } });
   /** Counts presses of "Book on IRCTC", and nothing about who. */
   app.post('/api/book-tap', { schema: { body: NONE } }, async (req, reply) => { limit(`tap:${req.ip}`, 20, 10); await tally(db as unknown as Tx, 'BOOK_ON_IRCTC'); return reply.status(201).send({ counted: true }); });
 
@@ -222,7 +222,7 @@ export function buildReal({ db, now, key, mail, site, hosted, invited = false, a
     });
     // The swaps go first: an agreed swap may not lose one of its people.
     await transaction(db, async (tx) => { await tx.query('delete from plans where id in (select m.plan from moves m join trips t on t.id=m.trip where t.day < $1)', [ago(4)]); await tx.query('delete from trips where day < $1', [ago(4)]); }); await db.query('delete from plans p where not exists (select 1 from moves m where m.plan=p.id)');
-    await db.query('delete from sessions where expires_at<=$1', [now()]); await db.query('delete from invites where expires_at<=$1', [now()]); await deliver(); await db.query("delete from notes where (kind in ('ORDER','STATUS') and at < $1) or (kind in ('SIDE','STOP') and at < $2)", [new Date(now().getTime() - 2 * DAY), new Date(now().getTime() - 60 * DAY)]); await db.query('delete from codes where expires_at<=$1', [now()]); await db.query('delete from reports where answered_at < $1', [new Date(now().getTime() - 90 * DAY)]);
+    await db.query('delete from sessions where expires_at<=$1', [now()]); await db.query('delete from invites where expires_at<=$1', [now()]); await deliver(); await db.query("delete from notes where (kind in ('ORDER','STATUS') and at < $1) or (kind in ('SIDE','STOP') and at < $2) or (kind='CROWD' and at < $3)", [new Date(now().getTime() - 2 * DAY), new Date(now().getTime() - 60 * DAY), new Date(now().getTime() - 14 * DAY)]); await db.query('delete from codes where expires_at<=$1', [now()]); await db.query('delete from reports where answered_at < $1', [new Date(now().getTime() - 90 * DAY)]);
     await db.query('delete from accounts a where last_seen < $1 and not closed and not exists (select 1 from trips where account=a.id) and not exists (select 1 from sessions where account=a.id)', [new Date(now().getTime() - 30 * DAY)]);
   });
   return app;
