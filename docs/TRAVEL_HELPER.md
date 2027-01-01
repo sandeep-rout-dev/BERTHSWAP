@@ -34,10 +34,13 @@ There is no free official source that other programs may use. So passengers type
 | | Official apps | Here |
 |---|---|---|
 | Tickets, PNR status, live running | Yes | **No.** Linked, never copied |
-| Which way to walk, from where you stand | Not found in our search of 2026 | Yes, when passengers have told us |
+| Coach order | **Yes.** [RailOne](https://apps.apple.com/in/app/railone/id6473384334) has a "Coach Position Finder", with the railway's own data | Only when a passenger has typed it. Theirs is better |
+| Left or right, and how far, from where you stand | Not found | Yes, when passengers have told us |
 | Is the lift working now | Not found | Yes, when passengers have told us |
-| Swap berths by agreement | Not found | Yes, when others on the trip use it |
+| Swap berths by agreement | Not found in the official apps. Some small apps do it | Yes, when others on the trip use it |
 | Works without signal | Not checked | Yes, for journeys opened before |
+
+Looked up on 1 January 2027 in store pages and news, not by using the apps. "Not found" does not prove that it is missing.
 
 It cannot replace them. It helps with what happens on the platform and in the coach.
 
@@ -49,7 +52,7 @@ Each needs the owner's yes.
 |---|---|
 | Crowding, four levels, given by passengers | Nothing bought. It can be built next |
 | Food prices, to spot overcharging | Someone to copy the official price list by hand, with its date |
-| Delays, platform changes, the next train if a connection is missed | A data provider, perhaps paid |
+| Delays, platform changes, the next train if a connection is missed | A data provider. [RailRadar](https://railradar.in/docs) offers live status and timetables; its price, its terms and whether it gives coach orders were not found. Ask before choosing |
 | Chance that a waiting-list ticket is confirmed | Past data that we do not have. A guess would harm people |
 | Share my journey, live | Works without a provider only if the phone shares its place. Needs a privacy decision |
 | Three real stations, measured | Someone on the platform. One coach is about 30 steps |
