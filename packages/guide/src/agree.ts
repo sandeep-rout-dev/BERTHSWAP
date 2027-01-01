@@ -3,7 +3,7 @@ export interface Said { readonly value: string; readonly at: number }
 export interface Agreed { readonly value: string; /** How many said this. */ readonly people: number; /** When it was last said. */ readonly at: number; /** Others say something else, and they are not few. */ readonly disputed: boolean }
 export const HOUR = 3_600_000, DAY = 24 * HOUR;
 /** The age after which something is no longer believed. */
-export const TRUSTED = { ORDER: 2 * DAY, SIDE: 60 * DAY, STOP: 60 * DAY, STATUS: 6 * HOUR, CROWD: 2 * HOUR, USUAL: 14 * DAY } as const;
+export const TRUSTED = { ORDER: 2 * DAY, SIDE: 60 * DAY, STOP: 60 * DAY, STATUS: 6 * HOUR, CROWD: 2 * HOUR, USUAL: 14 * DAY, LATE: 3 * HOUR, PLATFORM: 3 * HOUR } as const;
 
 /** What most people say, leaving out what is too old or from the future. A tie is settled by nobody: it is marked as disputed. */
 export function agree(said: readonly Said[], now: number, oldest: number): Agreed | null {
