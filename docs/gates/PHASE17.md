@@ -10,4 +10,4 @@
 6. **A mistake avoided.** IRCTC's older list, from 2017, is still online and readable. Its prices are far too low now, and using them would have accused honest vendors.
 7. **Release vetoes.** None open.
 8. **Known limits.** The railway's own circular was not seen, only reports that quote the ministry. All three prices were announced more than a year ago, and the page says so. No newer ones were found. No tea, breakfast or non-veg prices. The Hindi is an unreviewed draft.
-9. **Next.** The owner chooses: a photo of a rate list for more prices; one real station measured; a data provider for delays; or the private trial. **Approval:** waiting for the owner.
+9. **Next.** The owner chooses: a photo of a rate list for more prices; one real station measured; a data provider for delays; or the private trial. **Approval:** given by the owner on 2 January 2027. They named no other choice, so the comparison of data providers comes next.
