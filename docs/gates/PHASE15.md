@@ -11,4 +11,4 @@
 7. **A wrong claim, caught.** A draft said that official apps do not show coach positions. RailOne does. The comparison now says so.
 8. **Release vetoes.** None open.
 9. **Known limits.** Nearly every real train is empty until passengers add it. No real station is mapped. Nobody has tried it on a real platform. Swapping is in English only, and all Hindi is an unreviewed draft. Speed on a real 3G phone was not measured; the page is under 110 KB. Food prices, crowding, delays and waiting lists are not built.
-10. **Next.** The owner chooses: crowding, which needs nothing bought; a data provider for delays; or the private trial. **Approval:** waiting for the owner.
+10. **Next.** The owner chooses: crowding, which needs nothing bought; a data provider for delays; or the private trial. **Approval:** given by the owner on 1 January 2027. They named no other choice, so crowding, the suggested one, comes next.
