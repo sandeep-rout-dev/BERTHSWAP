@@ -2,6 +2,8 @@ import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { HTTPS_ONLY, SITE_HEADERS, sha, transaction, type Site, type Tx } from '@berthswap/api/shared';
+import { sample, type Provider } from '@berthswap/guide';
+import { guideRoutes } from './guide.ts';
 import { lockAddress, openAddress, type Mail } from './mail.ts';
 import { BAY, KINDS, findSwaps, type Place } from './match.ts';
 
@@ -10,6 +12,7 @@ export const CLASSES = ['SL', '3A', '3E', '2A', '1A'] as const;
 export const SAY = {
   BAD_REQUEST: [400, 'Something is missing or not written correctly. Please check it.'], SIGN_IN: [401, 'Please sign in again.'], NOT_FOUND: [404, 'This is no longer available.'], SLOW_DOWN: [429, 'Too many tries. Please wait a little.'],
   INVITE_NEEDED: [403, 'This is a private trial. Enter the invitation code you were given. If you have one, it may be used up or too old.'], MAIL_DOWN: [503, 'We could not send the e-mail. Please try again in a few minutes.'],
+  NOT_UNDERSTOOD: [400, 'We could not read that coach order. Write it from the engine, like: ENG-SLR-GS-S1-S2-B1'], NEED_SIDE: [409, 'First tell us the coach order and on which side the engine is at this platform.'], NO_SUCH_COACH: [400, 'That coach is not in the order.'],
   WRONG_CODE: [400, 'That code is wrong or too old. Ask for a new one.'], BAD_DAY: [400, 'Choose a travel date from today up to 120 days ahead.'], SAME_STATION: [400, 'The two stations must be different.'],
   BERTH_TAKEN: [409, 'Someone has already entered this berth for this trip. Check your ticket. If it is yours, report a problem and a person will look at it.'], ALREADY_ADDED: [409, 'You have already added this trip.'],
   PNR_OTHER_TRAIN: [409, 'This PNR was entered with another train or date. Check your ticket.'], PNR_FULL: [409, 'Six people have already been added with this PNR.'],
@@ -31,9 +34,9 @@ export const inviteMac = (key: string, code: string) => createHmac('sha256', key
 export interface Real extends FastifyInstance { sweep(): Promise<void>; readonly everyRoute: { method: string; url: string; body?: object }[] }
 export interface Options { readonly db: pg.Pool; readonly now: () => Date; /** Turns e-mail addresses and PNRs into fingerprints. Whoever has the database but not this key cannot turn them back. */ readonly key: string; readonly mail: Mail; readonly site?: Site;
   /** Behind a host that adds HTTPS. `proxies` is how many of its servers stand before this one. */ readonly hosted?: { readonly proxies: number };
-  /** New people need an invitation. */ readonly invited?: boolean; /** Where the site is, for links in e-mails. */ readonly address?: string; /** Who answers questions. */ readonly contact?: string }
+  /** New people need an invitation. */ readonly invited?: boolean; /** Where the site is, for links in e-mails. */ readonly address?: string; /** Who answers questions. */ readonly contact?: string; /** Coach orders and platforms that passengers did not give. */ readonly provider?: Provider }
 
-export function buildReal({ db, now, key, mail, site, hosted, invited = false, address = 'http://127.0.0.1:4320', contact = '' }: Options): Real {
+export function buildReal({ db, now, key, mail, site, hosted, invited = false, address = 'http://127.0.0.1:4320', contact = '', provider = sample }: Options): Real {
   if (key.length < 32) throw new Error('The key is too short.');
   const app = Fastify({ logger: false, trustProxy: hosted ? (_a: string, hop: number) => hop < hosted.proxies : false, bodyLimit: 8 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false } } }) as unknown as Real;
   app.removeContentTypeParser('text/plain');
@@ -88,7 +91,7 @@ export function buildReal({ db, now, key, mail, site, hosted, invited = false, a
     if (code === 'INTERNAL') process.stderr.write(`Server error: ${e.name}\n`);
     return reply.status(SAY[code][0]).send({ code, message: SAY[code][1] });
   });
-  app.setNotFoundHandler((req, reply) => { const page = req.method === 'GET' ? site?.get(req.url.split('?')[0]!) : undefined; if (!page) return reply.status(404).send({ code: 'NOT_FOUND', message: SAY.NOT_FOUND[1] }); return reply.headers({ ...SITE_HEADERS, 'content-type': page.type, 'cache-control': req.url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }).send(page.body); });
+  app.setNotFoundHandler((req, reply) => { const page = req.method === 'GET' ? site?.get(req.url.split('?')[0]!) : undefined; if (!page) return reply.status(404).send({ code: 'NOT_FOUND', message: SAY.NOT_FOUND[1] }); return reply.headers({ ...SITE_HEADERS, 'content-type': page.type, vary: 'accept-encoding', ...(/\bgzip\b/.test(String(req.headers['accept-encoding'])) && { 'content-encoding': 'gzip' }), 'cache-control': req.url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }).send(/\bgzip\b/.test(String(req.headers['accept-encoding'])) ? page.small : page.body); });
   app.addHook('onRequest', async (req, reply) => {
     reply.headers({ 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(hosted && HTTPS_ONLY) });
     const from = req.headers['sec-fetch-site']; if (req.method !== 'GET' && from !== undefined && from !== 'same-origin') throw new No('BAD_REQUEST');
@@ -121,6 +124,10 @@ export function buildReal({ db, now, key, mail, site, hosted, invited = false, a
     return reply.header('set-cookie', cookie(token, 14 * 86_400)).status(201).send({ signedIn: true });
   });
   app.delete('/api/session', { schema: { body: NONE } }, async (req, reply) => { const t = tokenOf(req); if (t) await db.query('delete from sessions where token_hash=$1', [sha(t)]); return reply.header('set-cookie', cookie('', 0)).send({ signedIn: false }); });
+
+  guideRoutes(app, { db, now, provider, who, limit, no: (code) => new No(code), soon: (day) => { const d = new Date(`${day}T00:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(day) && day >= ago(2) && day <= ago(-120); } });
+  /** Counts presses of "Book on IRCTC", and nothing about who. */
+  app.post('/api/book-tap', { schema: { body: NONE } }, async (req, reply) => { limit(`tap:${req.ip}`, 20, 10); await tally(db as unknown as Tx, 'BOOK_ON_IRCTC'); return reply.status(201).send({ counted: true }); });
 
   app.get('/api/me', async (req) => {
     const account = await who(req), trips = (await db.query('select id, train, day::text as day, board, alight, class, coach, berth, kind, mode, want_kinds as "wantKinds", want_coach as "wantCoach", want_near as "wantNear", agreed from trips where account=$1 order by day, created_at', [account])).rows;
@@ -215,7 +222,7 @@ export function buildReal({ db, now, key, mail, site, hosted, invited = false, a
     });
     // The swaps go first: an agreed swap may not lose one of its people.
     await transaction(db, async (tx) => { await tx.query('delete from plans where id in (select m.plan from moves m join trips t on t.id=m.trip where t.day < $1)', [ago(4)]); await tx.query('delete from trips where day < $1', [ago(4)]); }); await db.query('delete from plans p where not exists (select 1 from moves m where m.plan=p.id)');
-    await db.query('delete from sessions where expires_at<=$1', [now()]); await db.query('delete from invites where expires_at<=$1', [now()]); await deliver(); await db.query('delete from codes where expires_at<=$1', [now()]); await db.query('delete from reports where answered_at < $1', [new Date(now().getTime() - 90 * DAY)]);
+    await db.query('delete from sessions where expires_at<=$1', [now()]); await db.query('delete from invites where expires_at<=$1', [now()]); await deliver(); await db.query("delete from notes where (kind in ('ORDER','STATUS') and at < $1) or (kind in ('SIDE','STOP') and at < $2)", [new Date(now().getTime() - 2 * DAY), new Date(now().getTime() - 60 * DAY)]); await db.query('delete from codes where expires_at<=$1', [now()]); await db.query('delete from reports where answered_at < $1', [new Date(now().getTime() - 90 * DAY)]);
     await db.query('delete from accounts a where last_seen < $1 and not closed and not exists (select 1 from trips where account=a.id) and not exists (select 1 from sessions where account=a.id)', [new Date(now().getTime() - 30 * DAY)]);
   });
   return app;
