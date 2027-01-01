@@ -5,7 +5,7 @@
 1. **Files.** `packages/guide`, `apps/real/src/guide.ts`, migration 003, the website in `apps/real/web`, `docs/TRAVEL_HELPER.md`.
 2. **What it adds.** Five parts: find your coach, swap a berth, report a problem, book on IRCTC, help. English and Hindi, opens without a connection, and looking things up needs no account.
 3. **Changed from the brief, with reasons.** The engine's side is kept per platform, not per station, because the other side of a track turns left and right round. Sign-in is by e-mail, which costs nothing. Three invented stations stand in for real ones, which someone must measure.
-4. **Tests.** @@TESTS@@ The walking direction is proved for every engine side, train length, coach and position, for trains that turn round, and from both sides of one track.
+4. **Tests.** All 1,198 pass here and from a clean copy, all 24 saved cases match, and the 8 phone tests pass. The walking direction is proved for every engine side, train length, coach and position, for trains that turn round, and from both sides of one track.
 5. **Trying to break it.** 20 deliberate bugs. 15 were noticed at first, 19 after more tests. The last changes nothing.
 6. **Real problems found and fixed.** A report of where the train stopped was still used after people corrected the engine's side. Stops remembered where the train began, which is wrong when it has more coaches the next day. Pages were sent without compression.
 7. **A wrong claim, caught.** A draft said that official apps do not show coach positions. RailOne does. The comparison now says so.
