@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../../web/src/styles.css';
+import './extra.css';
+import { applyLook, loadLook, type Look } from '../../../web/src/look.ts';
+import { Coach } from './Coach.tsx';
+import { Book, Report } from './Handover.tsx';
+import { sayIn, type Say, type Word } from './words.ts';
 import { CLASSES, KINDS, Refused, api, date, kind, time, usual, type About, type Me, type Person, type Plan, type Trip } from './api.ts';
 import { Help, Wake } from './Extras.tsx';
 import { Legal } from './Legal.tsx';
 
-document.documentElement.dataset['theme'] = 'auto';
 type Do = (work: () => Promise<unknown>, said?: string) => Promise<boolean>;
 const Field = ({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) => <div className="field"><label htmlFor={id}>{label}</label>{children}{hint && <span className="small" id={`${id}-hint`}>{hint}</span>}</div>;
 
@@ -79,17 +83,32 @@ function TripView({ t, me, act, back, report }: { t: Trip; me: Me; act: Do; back
     <div className="row"><button onClick={back}>All my trips</button><button className="bad" onClick={() => { if (confirm(t.agreed ? 'This also cancels your agreed swap. Remove the trip?' : 'Remove this trip?')) void act(() => api('DELETE', `/trips/${t.id}`), 'Trip removed.').then((ok) => ok && back()); }}>Remove this trip</button></div></>;
 }
 
-function App() {
-  const [me, setMe] = useState<Me | null | undefined>(undefined), [at, setAt] = useState<{ place: 'trips' | 'add' | 'trip' | 'help' | 'legal'; id?: string; plan?: string | null }>({ place: 'trips' }), [note, setNote] = useState<{ text: string; bad: boolean } | null>(null), [stale, setStale] = useState(false), [about, setAbout] = useState<About | null>(null), busy = useRef(false);
+/** Swapping berths, and the help that belongs to an account. English only for now: nobody has reviewed Hindi for giving consent. */
+function Account({ help }: { help: boolean }) {
+  const [me, setMe] = useState<Me | null | undefined>(undefined), [at, setAt] = useState<{ place: 'trips' | 'add' | 'trip' | 'legal'; id?: string }>({ place: 'trips' }), [note, setNote] = useState<{ text: string; bad: boolean } | null>(null), [stale, setStale] = useState(false), [about, setAbout] = useState<About | null>(null), [plan, setPlan] = useState<string | null>(null), busy = useRef(false);
   const load = useCallback(async () => { try { setMe(await api<Me>('GET', '/me')); setStale(false); } catch (e) { if (e instanceof Refused && (e.code === 'SIGN_IN' || e.code === 'ACCOUNT_CLOSED')) { setMe(null); if (e.code === 'ACCOUNT_CLOSED') setNote({ text: e.message, bad: true }); } else setStale(true); } }, []);
   useEffect(() => { api<About>('GET', '/about').then(setAbout, () => {}); }, []);
   useEffect(() => { void load(); const x = setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 10_000), seen = () => { if (document.visibilityState === 'visible') void load(); }; document.addEventListener('visibilitychange', seen); return () => { clearInterval(x); document.removeEventListener('visibilitychange', seen); }; }, [load]);
   const act: Do = async (work, said) => { if (busy.current) return false; busy.current = true; setNote(null); try { await work(); if (said) setNote({ text: said, bad: false }); return true; } catch (e) { setNote({ text: e instanceof Error ? e.message : 'Something went wrong.', bad: true }); return false; } finally { busy.current = false; await load(); } };
   const to = (next: typeof at) => { setNote(null); setAt(next); scrollTo(0, 0); }, trip = me?.trips.find((t) => t.id === at.id), waiting = (id: string) => me!.plans.filter((p) => p.trip === id && p.state === 'ASKING' && !p.myAnswer).length;
-  return <><header><div className="trip"><b>BerthSwap</b><br /><strong data-testid="label">Not a railway service</strong></div><div className="row">{me && at.place !== 'trips' && <button onClick={() => to({ place: 'trips' })}>My trips</button>}<button onClick={() => to({ place: 'help' })}>Help</button>{me && <button onClick={() => void act(() => api('DELETE', '/session'), 'Signed out.')}>Sign out</button>}</div></header>
-    <main><div className="live" role="status">{note && <p className={note.bad ? 'hint error' : 'hint'}>{note.text}</p>}{stale && <p className="hint">No connection. This page may be out of date.</p>}</div>
-      {at.place === 'legal' ? <Legal contact={about?.contact ?? ''} back={() => setAt({ place: 'trips' })} /> : at.place === 'help' ? <Help legal={() => to({ place: 'legal' })} me={me ?? null} act={act} plan={at.plan ?? null} back={() => setAt({ place: 'trips' })} /> : me === undefined ? <><h1>BerthSwap</h1><p>Opening…</p></> : me === null ? <SignIn act={act} about={about} done={() => to({ place: 'trips' })} /> : at.place === 'add' ? <AddTrip today={me.today} act={act} close={() => setAt({ place: 'trips' })} /> : at.place === 'trip' && trip ? <TripView key={trip.id} t={trip} me={me} act={act} back={() => setAt({ place: 'trips' })} report={(plan) => to({ place: 'help', plan })} />
-        : <><h1>My trips</h1>{!me.trips.length ? <div className="empty"><h2>No trips yet</h2><p>Add one from your ticket.</p></div> : <ul className="plain">{me.trips.map((t) => <li key={t.id}><button className="pick" onClick={() => to({ place: 'trip', id: t.id })}><b>Train {t.train}, {date(t.day)}</b><span>{t.board} to {t.alight}. {t.coach}, berth {t.berth}</span><span>{t.agreed ? 'Swap agreed' : waiting(t.id) ? <span className="badge">{waiting(t.id)} waiting for your answer</span> : t.mode === 'LOOKING' ? 'Looking for a swap' : t.mode === 'ASK_ME' ? 'Others may ask you' : 'Hidden'}</span></button></li>)}</ul>}<div className="row"><button className="main" onClick={() => to({ place: 'add' })}>Add a trip</button></div></>}
-    </main></>;
+  const leave = () => { setPlan(null); setAt({ place: 'trips' }); location.hash = '#/swap'; };
+  return <><div className="live" role="status">{note && <p className={note.bad ? 'hint error' : 'hint'}>{note.text}</p>}{stale && <p className="hint">No connection. This page may be out of date.</p>}</div>
+      {at.place === 'legal' ? <Legal contact={about?.contact ?? ''} back={() => setAt({ place: 'trips' })} /> : help ? <Help legal={() => to({ place: 'legal' })} me={me ?? null} act={act} plan={plan} back={leave} /> : me === undefined ? <><h1>BerthSwap</h1><p>Opening…</p></> : me === null ? <SignIn act={act} about={about} done={() => to({ place: 'trips' })} /> : at.place === 'add' ? <AddTrip today={me.today} act={act} close={() => setAt({ place: 'trips' })} /> : at.place === 'trip' && trip ? <TripView key={trip.id} t={trip} me={me} act={act} back={() => setAt({ place: 'trips' })} report={(p) => { setPlan(p); setNote(null); location.hash = '#/help'; }} />
+        : <><h1>My trips</h1>{!me.trips.length ? <div className="empty"><h2>No trips yet</h2><p>Add one from your ticket.</p></div> : <ul className="plain">{me.trips.map((t) => <li key={t.id}><button className="pick" onClick={() => to({ place: 'trip', id: t.id })}><b>Train {t.train}, {date(t.day)}</b><span>{t.board} to {t.alight}. {t.coach}, berth {t.berth}</span><span>{t.agreed ? 'Swap agreed' : waiting(t.id) ? <span className="badge">{waiting(t.id)} waiting for your answer</span> : t.mode === 'LOOKING' ? 'Looking for a swap' : t.mode === 'ASK_ME' ? 'Others may ask you' : 'Hidden'}</span></button></li>)}</ul>}<div className="row"><button className="main" onClick={() => to({ place: 'add' })}>Add a trip</button><button onClick={() => void act(() => api('DELETE', '/session'), 'Signed out.')}>Sign out</button></div></>}</>;
+}
+const PLACES = [['', 'navCoach'], ['swap', 'navSwap'], ['report', 'navReport'], ['book', 'navBook'], ['help', 'navHelp']] as const satisfies readonly (readonly [string, Word])[], placeOf = () => { const x = location.hash.replace(/^#\/?/, ''); return PLACES.some(([p]) => p === x) ? x : ''; };
+function Settings({ look, set, say }: { look: Look; set(l: Look): void; say: Say }) {
+  const pick = <K extends keyof Look>(name: K, legend: string, all: readonly (readonly [Look[K], string])[]) => <fieldset><legend>{legend}</legend><div className="pills">{all.map(([v, l]) => <label key={v}><input type="radio" name={name} checked={look[name] === v} onChange={() => set({ ...look, [name]: v })} />{l}</label>)}</div></fieldset>;
+  return <details><summary>{say('settings')}</summary><div>{pick('lang', say('language'), [['en', 'English'], ['hi', 'हिंदी']])}{pick('size', say('size'), [['normal', say('normal')], ['large', say('large')], ['largest', say('largest')]])}{pick('theme', say('colours'), [['auto', say('auto')], ['light', say('light')], ['dark', say('dark')], ['contrast', say('contrast')]])}{look.lang === 'hi' && <p className="small">{say('draft')}</p>}</div></details>;
+}
+function App() {
+  const [look, setLook] = useState(loadLook), [place, setPlace] = useState(placeOf), say = sayIn(look.lang), english = place === 'swap' || place === 'help';
+  useEffect(() => { applyLook(look); }, [look]);
+  useEffect(() => { const moved = () => { setPlace(placeOf()); scrollTo(0, 0); }; addEventListener('hashchange', moved); return () => removeEventListener('hashchange', moved); }, []);
+  useEffect(() => { document.title = `${say(PLACES.find(([p]) => p === place)![1])} · BerthSwap`; }, [place, look.lang]);
+  return <div className="shell"><header><div className="trip"><b>BerthSwap</b><br /><strong data-testid="label">{say('brandNote')}</strong></div><Settings look={look} set={setLook} say={say} /></header>
+    <nav className="bar" aria-label={say('menu')}>{PLACES.map(([p, w]) => <a key={p} href={`#/${p}`} aria-current={p === place ? 'page' : undefined}>{say(w)}</a>)}</nav>
+    <main>{english && look.lang === 'hi' && <p className="hint">{say('englishOnly')}</p>}{english ? <div className="stack" lang="en"><Account help={place === 'help'} /></div> : place === 'report' ? <Report say={say} /> : place === 'book' ? <Book say={say} /> : <Coach say={say} />}</main></div>;
 }
 createRoot(document.getElementById('app')!).render(<App />);
+if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* It still works, only not without a connection. */ }); });

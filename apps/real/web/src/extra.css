@@ -1,0 +1,4 @@
+.strip { list-style: none; margin: 0; padding: .25rem 0; display: flex; gap: .25rem; min-width: max-content; align-items: flex-start; }
+.strip li { width: 5rem; display: grid; gap: .25rem; justify-items: center; text-align: center; font-size: .8rem; overflow-wrap: normal; } .strip b { width: 100%; padding: .7rem .1rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--card); font-size: 1rem; }
+.strip [data-engine] b { background: var(--deep); color: var(--on-deep); } .strip [data-mine] b { background: var(--act); color: var(--on-act); outline: 3px solid var(--mark); outline-offset: -3px; } .strip .mark { border-top: 3px solid var(--act); padding-top: .2rem; width: 100%; }
+main > .stack { min-width: 0; } .strip b, nav.bar a { white-space: nowrap; }
