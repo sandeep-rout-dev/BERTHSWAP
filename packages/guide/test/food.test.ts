@@ -1,0 +1,10 @@
+import * as fc from 'fast-check';
+import { expect, test } from 'vitest';
+import { FOODS, checkPrice, isOld } from '../src/index.ts';
+
+const food = fc.constantFrom(...FOODS), place = fc.constantFrom('TRAIN' as const, 'STATION' as const), many = fc.integer({ min: 1, max: 20 });
+test('the prices are the ones read in the sources on 1 January 2027, and nothing else is claimed', () => { expect(FOODS.map((f) => [f.id, f.STATION, f.TRAIN, f.said])).toEqual([['WATER_1L', 14, 14, '2025-09-20'], ['WATER_500', 9, 9, '2025-09-20'], ['VEG_MEAL', 70, 80, '2025-07-04']]); for (const f of FOODS) { expect(f.link).toMatch(/^https:\/\//); expect(f.source.length).toBeGreaterThan(5); } });
+test('by hand: two bottles for 40 rupees is 12 too much; a meal for 80 is right on the train and 10 too much at the station', () => { expect(checkPrice('WATER_1L', 'TRAIN', 2, 40)).toEqual({ known: 28, over: 12 }); expect(checkPrice('VEG_MEAL', 'TRAIN', 1, 80)).toEqual({ known: 80, over: 0 }); expect(checkPrice('VEG_MEAL', 'STATION', 1, 80)).toEqual({ known: 70, over: 10 }); });
+test('paying the known price or less is never called too much; anything more always is, by exactly the difference', () => fc.assert(fc.property(food, place, many, fc.integer({ min: 0, max: 5000 }), (f, p, n, paid) => { const c = checkPrice(f.id, p, n, paid)!; return c.known === f[p] * n && c.over === Math.max(0, paid - c.known); })));
+test('nonsense gets no answer', () => { for (const [n, paid] of [[0, 10], [-1, 10], [1.5, 10], [21, 10], [1, -1], [1, NaN], [1, Infinity], [NaN, 5], [1, 100_001]] as const) expect(checkPrice('WATER_1L', 'TRAIN', n, paid), `${n} ${paid}`).toBeNull(); expect(checkPrice('WATER_500', 'TRAIN', 1, 9.5)).toEqual({ known: 9, over: 0.5 }); expect(checkPrice('WATER_500', 'TRAIN', 1, 9.1)!.over).toBe(0.1); });
+test('after a year a price is called old', () => { const meal = FOODS[2]!; expect(isOld(meal, '2026-07-04')).toBe(false); expect(isOld(meal, '2026-07-05')).toBe(true); expect(isOld(FOODS[0]!, '2026-07-05')).toBe(false); });
