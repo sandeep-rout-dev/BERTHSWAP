@@ -80,7 +80,8 @@ Each needs the owner's yes.
 | Next | Needs |
 |---|---|
 | More food prices: tea, breakfast, janta meal, egg and chicken meals | A clear photo of the rate list in a train's pantry car or at a station stall, with its date |
-| Delays, platform changes, the next train if a connection is missed | A data provider. [RailRadar](https://railradar.in/docs) offers live status and timetables; its price, its terms and whether it gives coach orders were not found. Ask before choosing |
+| Delays and platform changes, told by passengers | Nothing bought. It can be built next |
+| Delays, platform changes, the next train if a connection is missed, from a provider | An answer about where the data comes from, then the owner's yes. Two were compared in [DATA_PROVIDERS.md](DATA_PROVIDERS.md) |
 | Chance that a waiting-list ticket is confirmed | Past data that we do not have. A guess would harm people |
 | Share my journey, live | Works without a provider only if the phone shares its place. Needs a privacy decision |
 | Three real stations, measured | Someone on the platform. One coach is about 30 steps |

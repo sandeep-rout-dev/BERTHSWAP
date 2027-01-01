@@ -100,6 +100,7 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-85 | Crowding is shown for each coach, for 2 hours, with the brief's average over recent days beside it | One number for a whole train hides the coach with space. A coach changes at every stop, so an old answer would mislead |
 | D-86 | One person gives one crowding answer for a train, and a new one replaces it | A person is in one coach. It also stops one account from painting a whole train |
 | D-87 | Only three food prices, each with its source and date | They were the only ones that current sources agreed on. An old or doubtful price would send passengers into unfair arguments |
+| D-88 | No live-data provider until one says where its data comes from | Two were compared. Neither states a permission from the railway. Buying scraped data would break our own rule against scraping |
 
 ## Open
 
