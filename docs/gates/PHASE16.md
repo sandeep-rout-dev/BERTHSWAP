@@ -10,4 +10,4 @@
 6. **Real problems found and fixed.** The privacy notes did not mention what passengers say about trains and stations, which was already missing in Phase 15. The line "Said by 4 passengers" under the drawing could be read as being about crowding, when it was about the coach order.
 7. **Release vetoes.** None open.
 8. **Known limits.** Like the coach order, it is empty until passengers answer. A few people working together could still give a false picture. Each answer is kept for 14 days with the account that gave it, which shows that this person took that train. Nobody else sees it, and the privacy notes say so. The Hindi is an unreviewed draft.
-9. **Next.** The owner chooses: one real station measured on the platform; a data provider for delays; food prices copied by hand; or the private trial. **Approval:** waiting for the owner.
+9. **Next.** The owner chooses: one real station measured on the platform; a data provider for delays; food prices copied by hand; or the private trial. **Approval:** given by the owner on 1 January 2027. They named no other choice. The station needs someone on the platform, so food prices come next.
