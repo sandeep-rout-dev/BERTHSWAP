@@ -19,9 +19,11 @@ Also looked at: Railway, about $5 a month plus use. Resend, which without a doma
 
 Do this before opening accounts or paying. The free database lasts only 30 days from the moment it is made, and without people there is nothing to try.
 
-1. Choose one train and one date that several people you know will take, for example home at a holiday. They must have the **same train, date, stations and class**, or the app cannot match them.
+1. Choose one train and one date that several people you know will take, for example home at a holiday.
+   - To try **swapping**, they need the **same train, date, stations and class**, or the app cannot match them. Aim for 10.
+   - To try **coach order, crowding, delays and platform changes**, the same train and date is enough. Stations and class may differ.
 2. Ask at least 10 of them. All must be 18 or older. Use the message below.
-3. Go on when 10 have said yes. Set the site up about a week before the journey, not earlier.
+3. Go on when 10 have said yes. If you find 10 on one train but not with the same stations, a trial of everything except swapping is still worth doing. Set the site up about a week before the journey, not earlier.
 
 ## Setting it up
 
@@ -31,7 +33,23 @@ Do this before opening accounts or paying. The free database lasts only 30 days 
 4. In Render, make a Blueprint from `deploy/render.yaml`. It asks for the settings. Until they are all right, the server refuses to start and lists what is missing. For `SITE_ADDRESS`, use the address Render shows. For `PROXIES`, start with 1.
 5. **Check `PROXIES`.** Open `<your site>/api/address` on a phone using mobile data, and compare it with what a "what is my IP" site shows. If they differ, raise `PROXIES` by one and try again. If it is wrong, visitors are counted as one person, or can pretend to be many.
 6. In Render's shell: `npm run real:admin -- invite 20 14` makes one invitation for 20 people, good for 14 days.
-7. Try it yourself first, with two e-mail addresses, from sign-in to an agreed swap to deleting everything.
+7. Try it yourself first, with two e-mail addresses, from sign-in to an agreed swap to deleting everything. Also look up your train, and send a coach order and a delay.
+
+**Who can see it.** Only people with the invitation can sign in, swap or tell others something. Anyone who has the address can look up a train and read the food prices. They never see who said anything.
+
+## On the day of the journey
+
+Ask people to do these. Each takes less than a minute.
+
+| When | Who | What |
+|---|---|---|
+| Any time before | Everyone | Look up the train once while there is a signal. After that it opens without one. Use the date the train leaves its **first** station |
+| On the platform | One person at the first station, a second to confirm | Type the coach order from the station board, and say which side the engine is on |
+| If it is announced | Anyone there | The new platform |
+| On the train | Everyone, once or twice | How full the coach is, and how late the train was at the last station |
+| After | Everyone | Was the walking direction right? Write down every time it was wrong |
+
+Nobody should walk far, run, or miss a train because of the app. The station board decides.
 
 ## During the trial
 
@@ -41,7 +59,7 @@ Do this before opening accounts or paying. The free database lasts only 30 days 
 | Close an account | `npm run real:admin -- close 1001 What you tell the person who reported it` |
 | See the numbers | `npm run real:admin -- numbers` |
 
-**Stop at once** if someone felt unsafe, if two people were sent to one berth, if a private detail was seen by the wrong person, or if a TTE objected. In Render, suspend the service. Tell everyone to use their own berths.
+**Stop at once** if someone felt unsafe, if two people were sent to one berth, if a private detail was seen by the wrong person, if someone nearly missed the train because of it, or if a TTE objected. In Render, suspend the service. Tell everyone to use their own berths.
 
 ## What to tell people
 
@@ -55,6 +73,8 @@ Decide before you start, so that the result cannot be bent afterwards.
 |---|---|
 | Did people get answers? | At least half of the questions were answered in time |
 | Did swaps happen on the train? | At least 2 were agreed, and people said they were done |
+| Was the walking direction right? | Every time it said left or right. One wrong answer must be explained before going on |
+| Did people tell each other things without being reminded? | At least 3 in 10 did. See the lines that begin with "told" in the numbers |
 | Was anyone put at risk or upset? | No |
 | Would they use it again? | At least 6 in 10 say yes when you ask them |
 

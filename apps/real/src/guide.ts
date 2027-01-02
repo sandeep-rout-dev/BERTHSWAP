@@ -40,7 +40,9 @@ export function guideRoutes(app: FastifyInstance, { db, now, today, provider, wh
     const usual = [...before].flatMap(([coach, all]): CoachUsual[] => { const u = crowdUsual(all); return u ? [{ coach, ...u, source: 'PASSENGERS' }] : []; }), told = new Set(usual.map((u) => u.coach));
     return { crowd: [...here].flatMap(([k, all]): CoachNow[] => { const c = crowdNow(all, t), [coach, nth] = k.split('|') as [string, string]; return c ? [{ coach, nth: Number(nth), ...c }] : []; }).sort((a, b) => (a.coach < b.coach ? -1 : a.coach > b.coach ? 1 : a.nth - b.nth)), usual: [...usual, ...((await provider.crowd?.(train)) ?? []).filter((x) => !told.has(x.coach)).map((x) => ({ ...x, people: 0, source: 'SAMPLE' as const }))] };
   };
-  const note = (account: string, kind: string, subject: string, value: string) => db.query('insert into notes values ($1,$2,$3,$4,$5) on conflict (account, kind, subject) do update set value=excluded.value, at=excluded.at', [account, kind, subject, value, now()]);
+  /** Only the day and the kind. The trial needs to know if this is used, and nothing about who. */
+  const told = (kind: string) => db.query('insert into tally values ($1,$2)', [today(), `TOLD_${kind}`]);
+  const note = async (account: string, kind: string, subject: string, value: string) => { await db.query('insert into notes values ($1,$2,$3,$4,$5) on conflict (account, kind, subject) do update set value=excluded.value, at=excluded.at', [account, kind, subject, value, now()]); await told(kind); };
   const helper = async (req: FastifyRequest) => { const account = await who(req); limit(`note:${account}`, 40, 1440); return account; };
 
   // Reading needs no account.
@@ -51,7 +53,7 @@ export function guideRoutes(app: FastifyInstance, { db, now, today, provider, wh
   });
   app.post('/api/guide/landmark', { schema: { body: obj({ station: STATION, platform: PLATFORM, kind: { enum: LANDMARKS }, at: { type: 'integer', minimum: 0, maximum: 1500 } }) } }, async (req, reply) => {
     const b = req.body as { station: string; platform: string; kind: string; at: number }; await helper(req); limit(`place:${b.station}`, 60, 1440); const near = (await db.query('select id from landmarks where station=$1 and platform=$2 and kind=$3 and abs(at_m-$4) <= 24 limit 1', [b.station, b.platform, b.kind, b.at])).rows[0]; if (near) return { id: near.id };
-    const id = randomUUID(); await db.query('insert into landmarks values ($1,$2,$3,$4,$5,$6)', [id, b.station, b.platform, b.kind, b.at, now()]); return reply.status(201).send({ id });
+    const id = randomUUID(); await db.query('insert into landmarks values ($1,$2,$3,$4,$5,$6)', [id, b.station, b.platform, b.kind, b.at, now()]); await told('LANDMARK'); return reply.status(201).send({ id });
   });
   /** "My coach is this full." Only for a train that is running. */
   app.post('/api/guide/crowd', { schema: { body: obj({ train: TRAIN, day: DAY, station: STATION, coach: { type: 'string', maxLength: 12 }, nth: { type: 'integer', minimum: 0, maximum: 30 }, level: { enum: CROWDS } }) } }, async (req, reply) => {
