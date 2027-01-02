@@ -10,3 +10,14 @@
 6. **Release vetoes.** None open.
 7. **Known limits.** Empty until passengers use it. Someone who ignores the note beside the date can still pick the wrong day. A few people working together could give a false delay or platform, so the page keeps saying to check the board. No alert is sent while the page is closed. It does not find the next train after a missed connection. The Hindi is an unreviewed draft.
 8. **Next.** The owner chooses: the private trial; a photo of a food rate list; one real station measured; sending the question in `docs/DATA_PROVIDERS.md`; or sharing a journey with family, which needs a privacy decision. **Approval:** given by the owner on 2 January 2027.
+
+## Found after approval, 2 January 2027
+
+While the trial guide was being updated, the random offline test found a real fault in the demo's website and phone app. It had been there since offline use was added on 30 December 2026.
+
+- **What could happen.** Someone accepted, and the reply was lost on the way back. Without a signal they then declined, accepted again and cancelled. The phone had forgotten that the first acceptance might have arrived, so it dropped the cancellation without telling the server. **The first acceptance still counted.** That breaks the rule that nobody is held to something they cancelled.
+- **Two more ways into the same fault** were found: a reply that arrived before the connection dropped, and a retry while the server was busy.
+- **The fix.** A new choice remembers that an earlier acceptance of the same plan may have reached the server. The cancellation is then always sent, and the phone says "we do not know" instead of "not sent".
+- **Tests.** Every order of four choices is now tried after each kind of connection, not only random ones.
+- **Not affected.** The real-trips app, which saves no choices for later, and the online showcase, which has none. A phone app built before this date still has the fault.
+- Also: the trial now counts, without names, how often passengers tell each other things. Six waits in tests were too short on a busy computer.

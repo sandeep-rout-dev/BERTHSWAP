@@ -9,7 +9,7 @@ export type Send = (r: Request) => Promise<Reply>;
 export type Action = 'accept' | 'decline' | 'withdraw';
 export type IntentState = 'NOT_SENT' | 'SENDING' | 'UNKNOWN' | 'ACKNOWLEDGED' | 'REFUSED';
 /** Something the rider chose, tied to the exact plan they were looking at. `id` is also the idempotency key. */
-interface Intent { readonly id: string; readonly planId: string; readonly version: number; readonly digest: string; readonly runRevision: number; readonly action: Action; readonly order: number; readonly state: IntentState; readonly reason?: string }
+interface Intent { readonly id: string; readonly planId: string; readonly version: number; readonly digest: string; readonly runRevision: number; readonly action: Action; readonly order: number; readonly state: IntentState; readonly reason?: string; /** An acceptance of this same version may have reached the server, from this choice or one it replaced. Only the server can undo that. */ readonly mayStand?: boolean }
 interface PlanCopy { readonly id: string; readonly version: number; readonly state: string; readonly reason?: string; readonly digest?: string; readonly runRevision?: number; readonly myDecision?: string | null; readonly expiresAt?: string; readonly changedFields?: readonly string[]; readonly [more: string]: unknown }
 /** A call for help. Kept here until demo support has it. */
 interface HelpNote { readonly id: string; readonly kind: string; readonly text: string; readonly planId?: string; readonly order: number; readonly state: 'SAVED' | 'REFUSED' }
@@ -81,7 +81,7 @@ export class Device {
     const cache = await this.cache(), clock = (await this.store.get('clock')) as Clock | undefined;
     const intents = await this.intents();
     const server = clock ? this.now() + clock.offset : this.now();
-    const label = (i: Intent): Label => i.state === 'NOT_SENT' ? (i.action === 'accept' ? 'SAVED_NOT_SENT' : 'CANCEL_NOT_SENT') : i.state === 'ACKNOWLEDGED' ? (i.action === 'accept' ? 'RECEIVED' : 'CANCELLED') : i.state === 'REFUSED' ? 'NOT_USED' : 'CHECKING';
+    const label = (i: Intent): Label => i.state === 'NOT_SENT' ? (i.action === 'accept' ? (i.mayStand ? 'CHECKING' : 'SAVED_NOT_SENT') : 'CANCEL_NOT_SENT') : i.state === 'ACKNOWLEDGED' ? (i.action === 'accept' ? 'RECEIVED' : 'CANCELLED') : i.state === 'REFUSED' ? 'NOT_USED' : 'CHECKING';
     return {
       signedIn: (await this.token()) !== null, online: this.online, serverNow: server, ageMinutes: clock ? Math.max(0, Math.floor((this.now() - clock.syncedAt) / 60_000)) : null,
       nextTryMs: this.failures ? Math.min(60_000, 1000 * 2 ** this.failures) : CALM_MS, journeys: cache.journeys, inbox: cache.inbox, requests: cache.requests,
@@ -107,10 +107,11 @@ export class Device {
       if (!this.acceptable(p, this.now() + clock.offset)) return { ok: false, why: OPEN.includes(p.state) ? 'EXPIRED' : 'ENDED' };
     }
     const unsentAccept = open.some((i) => i.action === 'accept' && i.state === 'NOT_SENT');
+    const mayStand = old.some((i) => i.version === p.version && (i.mayStand || (i.action === 'accept' && ['SENDING', 'UNKNOWN', 'ACKNOWLEDGED'].includes(i.state))));
     // A newer choice replaces every older one for this plan, so an old acceptance can never be sent after a cancellation.
     for (const i of old) await this.store.delete(`intent:${i.id}`);
-    if (action === 'withdraw' && unsentAccept && p.myDecision !== 'ACCEPTED') return { ok: true };
-    const intent: Intent = { id: this.newId(), planId, version: p.version, digest: p.digest ?? '', runRevision: p.runRevision ?? 0, action, order: this.now(), state: 'NOT_SENT' };
+    if (action === 'withdraw' && unsentAccept && !mayStand && p.myDecision !== 'ACCEPTED') return { ok: true };
+    const intent: Intent = { id: this.newId(), planId, version: p.version, digest: p.digest ?? '', runRevision: p.runRevision ?? 0, action, order: this.now(), state: 'NOT_SENT', ...(mayStand && { mayStand }) };
     await this.store.set(`intent:${intent.id}`, intent);
     // A sync already under way may have read the list before this was added, so wait for it and run another.
     await this.running;
@@ -245,7 +246,7 @@ export class Device {
       if (r.status === 200) await this.mark(i, 'ACKNOWLEDGED');
       else if (r.status === 401) throw new SignedOut();
       else if (r.status >= 500) await this.mark(i, 'UNKNOWN');
-      else if (TRY_LATER.includes(code)) await this.mark(i, 'NOT_SENT');
+      else if (TRY_LATER.includes(code)) await this.mark(i.action === 'accept' && i.state !== 'NOT_SENT' ? { ...i, mayStand: true } : i, 'NOT_SENT');
       else await this.mark(i, 'REFUSED', code);
     }
     return sent;
