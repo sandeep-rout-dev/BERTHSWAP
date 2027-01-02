@@ -3,3 +3,4 @@
 .strip [data-engine] b { background: var(--deep); color: var(--on-deep); } .strip [data-mine] b { background: var(--act); color: var(--on-act); outline: 3px solid var(--mark); outline-offset: -3px; } .strip .mark { border-top: 3px solid var(--act); padding-top: .2rem; width: 100%; }
 main > .stack { min-width: 0; } .strip b, nav.bar a { white-space: nowrap; }
 .strip .full { display: grid; line-height: 1.25; }
+.step { display: flex; justify-content: space-between; align-items: center; gap: .75rem; } .step .value { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; } .row button[aria-pressed=true] { background: var(--act); color: var(--on-act); }
