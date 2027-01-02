@@ -9,4 +9,4 @@
 5. **Trying to break it.** 20 deliberate bugs. All were noticed.
 6. **Release vetoes.** None open.
 7. **Known limits.** Empty until passengers use it. Someone who ignores the note beside the date can still pick the wrong day. A few people working together could give a false delay or platform, so the page keeps saying to check the board. No alert is sent while the page is closed. It does not find the next train after a missed connection. The Hindi is an unreviewed draft.
-8. **Next.** The owner chooses: the private trial; a photo of a food rate list; one real station measured; sending the question in `docs/DATA_PROVIDERS.md`; or sharing a journey with family, which needs a privacy decision. **Approval:** waiting for the owner.
+8. **Next.** The owner chooses: the private trial; a photo of a food rate list; one real station measured; sending the question in `docs/DATA_PROVIDERS.md`; or sharing a journey with family, which needs a privacy decision. **Approval:** given by the owner on 2 January 2027.
