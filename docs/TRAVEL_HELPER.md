@@ -12,7 +12,7 @@ On 1 January 2027 the owner asked for BerthSwap to be rebuilt with more of what 
 | **Swap berth** | Asks people on the same trip if they would swap. See [REAL_TRIPS.md](REAL_TRIPS.md) | Yes |
 | **Report** | Writes the complaint. The passenger sends it on Rail Madad | No |
 | **What should food cost?** | Part of Report. Three confirmed prices, and a check of what was asked | No |
-| **Book** | A card with the plan, and a plain link to IRCTC | No |
+| **Book** | A booking form. IRCTC opens, and each detail is ready to paste there | No |
 | **Help** | Which official help to use; 139 and 112 | No |
 
 English and Hindi, except swapping, which stays in English until someone has reviewed the Hindi for giving consent. All the Hindi is a draft. It opens without a connection, and journeys looked up before still work.
@@ -52,6 +52,16 @@ There is no free official source that other programs may use. So passengers type
 - The official enquiry is linked beside it.
 
 **Which date?** A train belongs to the day it leaves its **first** station. A night train can reach you the next day, while the next day's train with the same number is already running behind it. The page now says this beside the date. Trains that started up to three days ago can be looked up.
+
+## Booking a ticket
+
+1. The passenger fills in the trip here: from, to, date, class, quota, and the train if they know it. Mistakes are found before IRCTC opens.
+2. **Book on IRCTC** opens the official site in a new tab, with the first station already copied.
+3. Back here, each detail has its own copy button, in the order of IRCTC's form and with its way of writing the date.
+
+**Why it is not filled in automatically.** No way was found to give IRCTC these details in a link. Only IRCTC and its licensed partners may sell tickets, and filling in its pages for people is against our rules. IRCTC has [a policy for partners](https://contents.irctc.co.in/en/New_B2C_Policy.pdf), with fees and an agreement. That would be a business decision, not a programming one.
+
+Checked on IRCTC's own page on 2 January 2027, without signing in: the link opens its search form, the order and the date format match, and a station name brings up its list to choose from. Station codes and a real booking were not tried. The plan stays on the device, and only the number of taps is counted.
 
 ## Food prices
 

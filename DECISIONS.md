@@ -103,6 +103,7 @@ Section A wins over Section B; the stricter safety rule wins over both.
 | D-88 | No live-data provider until one says where its data comes from | Two were compared. Neither states a permission from the railway. Buying scraped data would break our own rule against scraping |
 | D-89 | The date of a train is the day it leaves its first station | Trains with one number run every day, and a night train overlaps with the next one. Any other date would mix two trains |
 | D-90 | Delays are shown as what happened at a station, with no arrival time for the reader | A guess could make someone miss the train |
+| D-91 | Each booking detail is copied by itself, the first station at once | The brief said to copy everything together. IRCTC has separate boxes, so one long text cannot be pasted there |
 
 ## Open
 
