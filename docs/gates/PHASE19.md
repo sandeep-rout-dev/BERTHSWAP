@@ -21,3 +21,4 @@ While the trial guide was being updated, the random offline test found a real fa
 - **Tests.** Every order of four choices is now tried after each kind of connection, not only random ones.
 - **Not affected.** The real-trips app, which saves no choices for later, and the online showcase, which has none. A phone app built before this date still has the fault.
 - Also: the trial now counts, without names, how often passengers tell each other things. Six waits in tests were too short on a busy computer.
+- **Result.** All 1,244 tests pass here and from a clean copy, with the 24 saved cases and the 8 phone tests. 1,800 longer random journeys also passed.
